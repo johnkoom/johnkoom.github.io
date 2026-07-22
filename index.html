@@ -3,10 +3,609 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JOHNKOOM</title>
+  <meta name="theme-color" content="#05070b">
+  <meta name="description" content="JOHNKOOM — AI GLIM Developer. Structured binary language modeling and efficient AI architectures.">
+  <title>JOHNKOOM — AI GLIM Developer</title>
+
+  <style>
+    :root{
+      --bg:#05070b;
+      --panel:rgba(255,255,255,.055);
+      --panel-strong:rgba(255,255,255,.085);
+      --line:rgba(255,255,255,.12);
+      --text:#f4f7fb;
+      --muted:#9aa5b5;
+      --accent:#68a8ff;
+      --accent2:#8d78ff;
+      --max:1180px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(50,108,255,.22), transparent 28%),
+        radial-gradient(circle at 80% 12%, rgba(126,70,255,.17), transparent 24%),
+        linear-gradient(180deg,#04060a 0%,#080b12 52%,#05070b 100%);
+      font-family:Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x:hidden;
+    }
+
+    body:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.28;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size:42px 42px;
+      mask-image:linear-gradient(to bottom,black,transparent 85%);
+    }
+
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(var(--max), calc(100% - 40px));margin:auto}
+
+    nav{
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter:blur(18px);
+      background:rgba(5,7,11,.65);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .nav-inner{
+      height:72px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:24px;
+    }
+
+    .brand{
+      font-weight:900;
+      letter-spacing:.16em;
+      font-size:.95rem;
+    }
+
+    .nav-links{
+      display:flex;
+      gap:24px;
+      color:var(--muted);
+      font-size:.92rem;
+    }
+
+    .nav-links a:hover{color:var(--text)}
+
+    .hero{
+      min-height:calc(100vh - 72px);
+      display:grid;
+      place-items:center;
+      padding:96px 0 72px;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:56px;
+      align-items:center;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 12px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:#dfe7f4;
+      background:rgba(255,255,255,.035);
+      font-size:.82rem;
+      letter-spacing:.11em;
+      text-transform:uppercase;
+    }
+
+    .dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 22px var(--accent);
+    }
+
+    h1{
+      margin:26px 0 18px;
+      font-size:clamp(4rem,10vw,8.4rem);
+      line-height:.86;
+      letter-spacing:-.075em;
+      font-weight:950;
+    }
+
+    .gradient{
+      background:linear-gradient(90deg,#fff 0%,#a9c7ff 46%,#9a82ff 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .hero-copy{
+      max-width:760px;
+      color:#b5c0cf;
+      font-size:clamp(1.05rem,1.7vw,1.28rem);
+      line-height:1.75;
+    }
+
+    .hero-copy strong{color:#fff}
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:34px;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:48px;
+      padding:0 18px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:#eef4ff;
+      font-weight:700;
+      transition:.2s ease;
+    }
+
+    .btn.primary{
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border-color:transparent;
+      color:#05070b;
+      box-shadow:0 14px 50px rgba(85,126,255,.25);
+    }
+
+    .btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
+
+    .visual{
+      position:relative;
+      aspect-ratio:1;
+      display:grid;
+      place-items:center;
+    }
+
+    .orb{
+      position:absolute;
+      width:78%;
+      aspect-ratio:1;
+      border-radius:50%;
+      background:
+        radial-gradient(circle at 35% 32%, rgba(255,255,255,.22), transparent 12%),
+        radial-gradient(circle at 50% 50%, rgba(87,139,255,.6), rgba(90,54,181,.18) 48%, transparent 70%);
+      filter:blur(.2px);
+      box-shadow:
+        inset 0 0 80px rgba(255,255,255,.05),
+        0 0 110px rgba(69,103,255,.18);
+    }
+
+    .ring,.ring2{
+      position:absolute;
+      border-radius:50%;
+      border:1px solid rgba(164,194,255,.26);
+      animation:spin 18s linear infinite;
+    }
+
+    .ring{width:92%;height:38%;transform:rotate(-18deg)}
+    .ring2{width:62%;height:96%;transform:rotate(30deg);animation-duration:25s;animation-direction:reverse}
+
+    .binary{
+      position:relative;
+      z-index:2;
+      width:72%;
+      padding:28px;
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.15);
+      background:linear-gradient(180deg,rgba(8,12,22,.85),rgba(7,9,14,.5));
+      backdrop-filter:blur(20px);
+      box-shadow:0 30px 90px rgba(0,0,0,.35);
+      font-family:"SFMono-Regular",Consolas,monospace;
+      color:#dbe8ff;
+      line-height:1.7;
+      font-size:clamp(.68rem,1.15vw,.98rem);
+    }
+
+    .binary .accent{color:#8bb9ff}
+    .binary .violet{color:#b39aff}
+
+    @keyframes spin{
+      from{transform:rotate(0deg)}
+      to{transform:rotate(360deg)}
+    }
+
+    section{padding:104px 0}
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:end;
+      gap:28px;
+      margin-bottom:34px;
+    }
+
+    .kicker{
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      font-size:.78rem;
+      font-weight:800;
+    }
+
+    h2{
+      margin:8px 0 0;
+      font-size:clamp(2rem,5vw,4rem);
+      letter-spacing:-.05em;
+      line-height:1;
+    }
+
+    .section-note{
+      max-width:480px;
+      color:var(--muted);
+      line-height:1.7;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+
+    .card{
+      min-height:270px;
+      padding:26px;
+      border-radius:22px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,var(--panel-strong),var(--panel));
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card:after{
+      content:"";
+      position:absolute;
+      right:-70px;
+      bottom:-70px;
+      width:170px;
+      height:170px;
+      border-radius:50%;
+      background:radial-gradient(circle,rgba(91,130,255,.2),transparent 68%);
+    }
+
+    .num{
+      color:#6f7b8e;
+      font-size:.8rem;
+      font-family:monospace;
+    }
+
+    .card h3{
+      margin:34px 0 14px;
+      font-size:1.28rem;
+    }
+
+    .card p{
+      color:#aeb9c8;
+      line-height:1.75;
+      margin:0;
+    }
+
+    .quote{
+      margin-top:20px;
+      padding:28px;
+      border-left:2px solid var(--accent);
+      background:rgba(255,255,255,.035);
+      color:#dce5f2;
+      font-size:clamp(1.18rem,2vw,1.55rem);
+      line-height:1.65;
+      border-radius:0 18px 18px 0;
+    }
+
+    .profile{
+      display:grid;
+      grid-template-columns:.9fr 1.1fr;
+      gap:18px;
+    }
+
+    .profile-panel{
+      padding:30px;
+      border:1px solid var(--line);
+      border-radius:22px;
+      background:var(--panel);
+    }
+
+    .profile-title{
+      color:var(--muted);
+      font-size:.8rem;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      margin-bottom:18px;
+    }
+
+    .profile-panel p{
+      margin:0;
+      color:#c1cad7;
+      line-height:1.85;
+    }
+
+    .tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:22px;
+    }
+
+    .tag{
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:#d7e2f3;
+      background:rgba(255,255,255,.03);
+      font-size:.84rem;
+    }
+
+    .contact{
+      text-align:center;
+      padding:92px 28px;
+      border:1px solid var(--line);
+      border-radius:30px;
+      background:
+        radial-gradient(circle at 50% 0%,rgba(91,131,255,.2),transparent 48%),
+        rgba(255,255,255,.035);
+    }
+
+    .contact p{
+      max-width:620px;
+      margin:20px auto 30px;
+      color:var(--muted);
+      line-height:1.7;
+    }
+
+    footer{
+      padding:34px 0 50px;
+      color:#737f90;
+      font-size:.88rem;
+    }
+
+    .footer-inner{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:28px;
+    }
+
+    @media(max-width:860px){
+      .nav-links{display:none}
+      .hero{min-height:auto}
+      .hero-grid,.profile{grid-template-columns:1fr}
+      .visual{max-width:520px;margin:10px auto 0;width:100%}
+      .cards{grid-template-columns:1fr}
+      .section-head{align-items:start;flex-direction:column}
+      h1{font-size:clamp(4rem,19vw,7rem)}
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      *{scroll-behavior:auto}
+      .ring,.ring2{animation:none}
+      .btn{transition:none}
+    }
+  </style>
 </head>
+
 <body>
-  <h1>JOHNKOOM</h1>
-  <p>AI GLIM Developer</p>
+  <nav>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">JOHNKOOM</a>
+      <div class="nav-links">
+        <a href="#glim">GLIM</a>
+        <a href="#principles">Principles</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> AI GLIM Developer</div>
+          <h1><span class="gradient">STRUCTURE<br>BEFORE SCALE.</span></h1>
+          <p class="hero-copy">
+            I design language models from the representation layer upward.
+            <strong>GLIM</strong> explores a structured 58-bit language representation inspired by Hangul composition,
+            binary geometry, and efficient sequence modeling.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#glim">Explore GLIM</a>
+            <a class="btn" href="https://github.com/johnkoom" target="_blank" rel="noreferrer">GitHub</a>
+          </div>
+        </div>
+
+        <div class="visual" aria-hidden="true">
+          <div class="orb"></div>
+          <div class="ring"></div>
+          <div class="ring2"></div>
+          <div class="binary">
+            <div><span class="accent">INPUT</span> → 58-bit structural code</div>
+            <div><span class="violet">STATE</span> → recurrent sequence dynamics</div>
+            <div><span class="accent">TRANSFER</span> → reusable relations</div>
+            <div><span class="violet">GOAL</span> → smaller, clearer, efficient LM</div>
+            <br>
+            <div>010010 · 001101 · 111000 · 101011</div>
+            <div>ㅣ · ㅇ · geometry · composition</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="glim">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">GLIM</div>
+            <h2>A language model built from structure.</h2>
+          </div>
+          <p class="section-note">
+            GLIM is not merely another tokenizer. It is an attempt to expose reusable internal structure
+            before the model begins its main computation.
+          </p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="num">01 / REPRESENTATION</div>
+            <h3>58-bit fixed structure</h3>
+            <p>
+              Tokens are represented as compact structural binary patterns rather than opaque IDs alone.
+              The representation is designed to preserve compositional information.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="num">02 / SEQUENCE</div>
+            <h3>Efficient recurrent dynamics</h3>
+            <p>
+              GLIM investigates RWKV and linear-time sequence models for smaller memory footprints,
+              interpretable state transitions, and edge-oriented deployment.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="num">03 / EVIDENCE</div>
+            <h3>Structure must survive ablation</h3>
+            <p>
+              Claims are tested against shuffled representations, matched-parameter baselines,
+              and transfer tasks. Structure is not decoration. It must earn its place.
+            </p>
+          </article>
+        </div>
+
+        <div class="quote">
+          “A model should not merely memorize symbols. It should inherit the structure that makes those symbols reusable.”
+        </div>
+      </div>
+    </section>
+
+    <section id="principles">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Research Principles</div>
+            <h2>Small models. Hard evidence.</h2>
+          </div>
+          <p class="section-note">
+            The research direction favors efficient models, explicit controls, failed-experiment records,
+            and architectural claims that can be disproved.
+          </p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="num">A</div>
+            <h3>Architecture over ornament</h3>
+            <p>
+              Add complexity only when the causal contribution can be isolated.
+              A named layer is not evidence that its intended function actually emerged.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="num">B</div>
+            <h3>Transfer over familiarity</h3>
+            <p>
+              True structural learning should survive changes in words, symbols, order, and domain.
+              Near-transfer is useful. Far-transfer is the real stress test.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="num">C</div>
+            <h3>Failure is an asset</h3>
+            <p>
+              Failed runs are preserved as design constraints. A clean negative result is more valuable
+              than a flattering metric with no causal explanation.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">About</div>
+            <h2>JOHNKOOM</h2>
+          </div>
+          <p class="section-note">
+            Linguistic structure, binary representation, efficient AI architecture, and systems thinking.
+          </p>
+        </div>
+
+        <div class="profile">
+          <div class="profile-panel">
+            <div class="profile-title">Identity</div>
+            <p>
+              Independent AI researcher and developer focused on structured language representation,
+              compact sequence models, and the engineering of transferable relations.
+            </p>
+            <div class="tags">
+              <span class="tag">Hangul structure</span>
+              <span class="tag">Binary encoding</span>
+              <span class="tag">RWKV</span>
+              <span class="tag">State-space models</span>
+              <span class="tag">Analogical transfer</span>
+            </div>
+          </div>
+
+          <div class="profile-panel">
+            <div class="profile-title">Current Work</div>
+            <p>
+              Developing GLIM as a layered research program: structured input encoding,
+              efficient recurrent language modeling, binary computation, and later-stage
+              vector-symbolic extensions. The central question is simple:
+              can representation-level structure improve the quality-efficiency frontier?
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <div class="contact">
+          <div class="kicker">Contact</div>
+          <h2>Build from the bottom layer.</h2>
+          <p>
+            Research collaboration, technical discussion, and GLIM-related inquiries.
+            Replace the email address below with your preferred public contact address.
+          </p>
+          <div class="actions" style="justify-content:center">
+            <a class="btn primary" href="mailto:hello@johnkoom.com">hello@johnkoom.com</a>
+            <a class="btn" href="https://github.com/johnkoom" target="_blank" rel="noreferrer">github.com/johnkoom</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© 2026 JOHNKOOM</span>
+      <span>Structure before scale.</span>
+    </div>
+  </footer>
 </body>
 </html>
