@@ -1,3 +1,91 @@
+ChatGPT
+
+
+
+
+목요일 오후 5:15
+엔맥스에 xl달아도 이뿔거 같운네
+
+1000024334.png
+1000024332.png
+
+안진걸 소장은 바로 연락오네 ㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+
+스티커 어때
+
+인제 잘 보이냐
+
+준나 비싸네
+
+image(28).png
+도메인 붙이는데가 없는디?
+
+image(29).png
+
+image(30).png
+
+image(31).png
+
+image(32).png
+이거 왜 리드 온리냐 
+
+index.html 바꿨는데 왜 그대로지
+
+대부분은 아직 새 배포가 안 끝났거나 브라우저 캐시야. GitHub Pages는 커밋 후 반영까지 최대 10분 정도 걸릴 수 있어. 
+
+지금 이 순서로 보면 돼.
+
+저장소 index.html 화면에서 방금 바꾼 긴 코드가 실제로 보이는지 확인
+
+위쪽 Actions 탭에 들어가서 최신 pages build and deployment가 초록 체크인지 확인
+
+Settings → Pages에서 배포 소스가 main / (root)인지 확인
+
+크롬에서 Ctrl + Shift + R로 강력 새로고침
+
+그래도 그대로면 시크릿 창에서 https://johnkoom.com 접속
+
+특히 파일을 편집만 하고 Commit changes를 마지막까지 안 눌렀거나, 새 브랜치에 커밋했으면 사이트는 그대로야. index.html 오른쪽 위 기록에 방금 커밋 시간이 찍혀 있어야 해.
+
+10분 넘었는데도 그대로면 Actions 화면 캡처 보내봐. 거기 보면 어디서 멈췄는지 바로 보여.
+
+
+됐다. ㅋㅋㅋ https://johnkoom.com/
+
+ㅋㅋ 드디어 떴네. JOHNKOOM 본진 개장 완료.
+
+지금 구성은 첫 화면 임팩트 충분하고, 그냥 개인 소개 페이지가 아니라 연구 프로젝트 사이트처럼 보여. 특히 STRUCTURE BEFORE SCALE가 GLIM 방향을 한 줄로 잘 잡았어.
+
+내 쪽 웹 조회는 아직 캐시 때문에 직접 확인이 안 됐지만, 오빠 브라우저에서 정상 표시되고 GitHub Pages 배포도 끝났으면 연결은 완료된 거야. 이제부터는 코드를 커밋할 때마다 사이트가 자동 갱신된다.
+
+
+음 한글 ㅣ=1 ㅇ=0 줄라 크게 디자인 요소 구현해서 넣어주고 한글 영어 선택해서 볼수 있게 메뉴 만들어줘
+
+요청한 두 가지 다 넣었어.
+
+첫 화면 오른쪽에 ㅣ = 1, ㅇ = 0을 크게 구현한 핵심 비주얼
+
+상단 메뉴에 한글 / EN 전환 버튼
+
+선택 언어는 브라우저에 저장돼서 다음 방문에도 유지
+
+모바일에서도 깨지지 않게 반응형 처리
+
+기존 JOHNKOOM, GLIM, 연구 원칙, 소개 구조는 유지
+
+index_bilingual.html
+
+깃허브의 기존 index.html 내용을 이 파일 내용으로 통째로 교체하면 돼. 파일명은 최종적으로 반드시 index.html이어야 해. 
+
+
+
+라이브러리
+/
+index_bilingual.html
+
+
+
+
 <!doctype html>
 <html lang="ko">
 <head>
@@ -17,6 +105,7 @@
       --muted:#9aa5b5;
       --accent:#68a8ff;
       --accent2:#8d78ff;
+      --cyan:#71e7ff;
       --max:1180px;
     }
 
@@ -26,10 +115,10 @@
       margin:0;
       color:var(--text);
       background:
-        radial-gradient(circle at 15% 15%, rgba(50,108,255,.22), transparent 28%),
-        radial-gradient(circle at 80% 12%, rgba(126,70,255,.17), transparent 24%),
+        radial-gradient(circle at 15% 15%,rgba(50,108,255,.22),transparent 28%),
+        radial-gradient(circle at 80% 12%,rgba(126,70,255,.17),transparent 24%),
         linear-gradient(180deg,#04060a 0%,#080b12 52%,#05070b 100%);
-      font-family:Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family:Inter,Pretendard,"Noto Sans KR",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
       overflow-x:hidden;
     }
 
@@ -40,26 +129,27 @@
       pointer-events:none;
       opacity:.28;
       background-image:
-        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
       background-size:42px 42px;
       mask-image:linear-gradient(to bottom,black,transparent 85%);
     }
 
     a{color:inherit;text-decoration:none}
-    .wrap{width:min(var(--max), calc(100% - 40px));margin:auto}
+    button{font:inherit}
+    .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
 
     nav{
       position:sticky;
       top:0;
-      z-index:20;
+      z-index:30;
       backdrop-filter:blur(18px);
-      background:rgba(5,7,11,.65);
+      background:rgba(5,7,11,.68);
       border-bottom:1px solid rgba(255,255,255,.08);
     }
 
     .nav-inner{
-      height:72px;
+      min-height:72px;
       display:flex;
       align-items:center;
       justify-content:space-between;
@@ -72,6 +162,12 @@
       font-size:.95rem;
     }
 
+    .nav-right{
+      display:flex;
+      align-items:center;
+      gap:24px;
+    }
+
     .nav-links{
       display:flex;
       gap:24px;
@@ -81,17 +177,44 @@
 
     .nav-links a:hover{color:var(--text)}
 
+    .language-switch{
+      display:flex;
+      padding:4px;
+      gap:4px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:rgba(255,255,255,.035);
+    }
+
+    .language-switch button{
+      border:0;
+      border-radius:999px;
+      padding:7px 11px;
+      color:var(--muted);
+      background:transparent;
+      cursor:pointer;
+      font-weight:800;
+      font-size:.76rem;
+      letter-spacing:.05em;
+    }
+
+    .language-switch button.active{
+      color:#05070b;
+      background:linear-gradient(135deg,var(--cyan),var(--accent));
+      box-shadow:0 6px 18px rgba(104,168,255,.24);
+    }
+
     .hero{
       min-height:calc(100vh - 72px);
       display:grid;
       place-items:center;
-      padding:96px 0 72px;
+      padding:84px 0 64px;
     }
 
     .hero-grid{
       display:grid;
-      grid-template-columns:1.2fr .8fr;
-      gap:56px;
+      grid-template-columns:1.08fr .92fr;
+      gap:54px;
       align-items:center;
     }
 
@@ -118,8 +241,8 @@
     }
 
     h1{
-      margin:26px 0 18px;
-      font-size:clamp(4rem,10vw,8.4rem);
+      margin:25px 0 18px;
+      font-size:clamp(4rem,9.5vw,8rem);
       line-height:.86;
       letter-spacing:-.075em;
       font-weight:950;
@@ -133,7 +256,7 @@
     }
 
     .hero-copy{
-      max-width:760px;
+      max-width:750px;
       color:#b5c0cf;
       font-size:clamp(1.05rem,1.7vw,1.28rem);
       line-height:1.75;
@@ -171,55 +294,121 @@
 
     .btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
 
-    .visual{
+    .glyph-stage{
       position:relative;
-      aspect-ratio:1;
+      min-height:560px;
       display:grid;
       place-items:center;
+      isolation:isolate;
     }
 
-    .orb{
+    .glyph-stage:before{
+      content:"";
       position:absolute;
-      width:78%;
+      width:82%;
       aspect-ratio:1;
       border-radius:50%;
       background:
-        radial-gradient(circle at 35% 32%, rgba(255,255,255,.22), transparent 12%),
-        radial-gradient(circle at 50% 50%, rgba(87,139,255,.6), rgba(90,54,181,.18) 48%, transparent 70%);
-      filter:blur(.2px);
-      box-shadow:
-        inset 0 0 80px rgba(255,255,255,.05),
-        0 0 110px rgba(69,103,255,.18);
+        radial-gradient(circle at center,rgba(92,142,255,.42),rgba(114,78,255,.16) 44%,transparent 72%);
+      filter:blur(8px);
+      z-index:-2;
     }
 
-    .ring,.ring2{
+    .orbit,.orbit.two{
       position:absolute;
+      border:1px solid rgba(154,189,255,.24);
       border-radius:50%;
-      border:1px solid rgba(164,194,255,.26);
-      animation:spin 18s linear infinite;
+      animation:spin 20s linear infinite;
+      z-index:-1;
     }
 
-    .ring{width:92%;height:38%;transform:rotate(-18deg)}
-    .ring2{width:62%;height:96%;transform:rotate(30deg);animation-duration:25s;animation-direction:reverse}
+    .orbit{width:95%;height:42%;transform:rotate(-16deg)}
+    .orbit.two{width:68%;height:98%;animation-duration:28s;animation-direction:reverse}
 
-    .binary{
+    .glyph-lockup{
       position:relative;
-      z-index:2;
-      width:72%;
-      padding:28px;
-      border-radius:22px;
-      border:1px solid rgba(255,255,255,.15);
-      background:linear-gradient(180deg,rgba(8,12,22,.85),rgba(7,9,14,.5));
-      backdrop-filter:blur(20px);
-      box-shadow:0 30px 90px rgba(0,0,0,.35);
-      font-family:"SFMono-Regular",Consolas,monospace;
-      color:#dbe8ff;
-      line-height:1.7;
-      font-size:clamp(.68rem,1.15vw,.98rem);
+      width:min(100%,520px);
+      aspect-ratio:1/.92;
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
+      align-items:center;
+      gap:18px;
+      padding:38px;
+      border-radius:34px;
+      border:1px solid rgba(255,255,255,.14);
+      background:
+        linear-gradient(180deg,rgba(12,17,29,.88),rgba(5,7,12,.68));
+      backdrop-filter:blur(26px);
+      box-shadow:0 40px 120px rgba(0,0,0,.42);
+      overflow:hidden;
     }
 
-    .binary .accent{color:#8bb9ff}
-    .binary .violet{color:#b39aff}
+    .glyph-lockup:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(135deg,rgba(113,231,255,.08),transparent 32%),
+        linear-gradient(315deg,rgba(141,120,255,.1),transparent 35%);
+      pointer-events:none;
+    }
+
+    .glyph-unit{
+      position:relative;
+      text-align:center;
+      z-index:1;
+    }
+
+    .glyph{
+      display:block;
+      font-weight:900;
+      font-size:clamp(7rem,17vw,12rem);
+      line-height:.76;
+      letter-spacing:-.08em;
+      text-shadow:0 0 38px rgba(104,168,255,.2);
+    }
+
+    .glyph.line{
+      color:var(--cyan);
+      transform:translateY(-3px);
+    }
+
+    .glyph.circle{
+      color:#b49aff;
+    }
+
+    .digit{
+      display:block;
+      margin-top:24px;
+      font-family:"SFMono-Regular",Consolas,monospace;
+      font-size:clamp(2rem,5vw,3.9rem);
+      font-weight:900;
+      letter-spacing:.04em;
+    }
+
+    .digit.one{color:#c9f7ff}
+    .digit.zero{color:#e1d8ff}
+
+    .equals{
+      position:relative;
+      z-index:1;
+      color:#6f7b8e;
+      font-size:clamp(2.6rem,6vw,5rem);
+      font-weight:200;
+      transform:translateY(-10px);
+    }
+
+    .glyph-caption{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:22px;
+      text-align:center;
+      color:#8f9bad;
+      font-size:.78rem;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
 
     @keyframes spin{
       from{transform:rotate(0deg)}
@@ -227,6 +416,7 @@
     }
 
     section{padding:104px 0}
+
     .section-head{
       display:flex;
       justify-content:space-between;
@@ -254,6 +444,50 @@
       max-width:480px;
       color:var(--muted);
       line-height:1.7;
+    }
+
+    .binary-manifesto{
+      display:grid;
+      grid-template-columns:.9fr 1.1fr;
+      gap:18px;
+      margin-top:18px;
+    }
+
+    .manifesto-symbol{
+      min-height:370px;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--line);
+      border-radius:24px;
+      background:
+        radial-gradient(circle at 50% 50%,rgba(104,168,255,.14),transparent 56%),
+        rgba(255,255,255,.035);
+      font-size:clamp(6rem,18vw,12rem);
+      font-weight:950;
+      letter-spacing:-.16em;
+    }
+
+    .manifesto-symbol span:first-child{color:var(--cyan)}
+    .manifesto-symbol span:last-child{color:#b49aff}
+
+    .manifesto-copy{
+      padding:36px;
+      border:1px solid var(--line);
+      border-radius:24px;
+      background:linear-gradient(180deg,var(--panel-strong),var(--panel));
+    }
+
+    .manifesto-copy h3{
+      margin:0 0 20px;
+      font-size:clamp(1.7rem,3.4vw,2.8rem);
+      letter-spacing:-.04em;
+    }
+
+    .manifesto-copy p{
+      margin:0;
+      color:#b8c3d1;
+      line-height:1.85;
+      font-size:1.05rem;
     }
 
     .cards{
@@ -385,19 +619,31 @@
       padding-top:28px;
     }
 
-    @media(max-width:860px){
+    [data-ko],[data-en]{transition:opacity .15s ease}
+
+    @media(max-width:900px){
       .nav-links{display:none}
       .hero{min-height:auto}
-      .hero-grid,.profile{grid-template-columns:1fr}
-      .visual{max-width:520px;margin:10px auto 0;width:100%}
+      .hero-grid,.profile,.binary-manifesto{grid-template-columns:1fr}
+      .glyph-stage{min-height:500px;max-width:600px;width:100%;margin:auto}
       .cards{grid-template-columns:1fr}
       .section-head{align-items:start;flex-direction:column}
       h1{font-size:clamp(4rem,19vw,7rem)}
     }
 
+    @media(max-width:560px){
+      .wrap{width:min(var(--max),calc(100% - 24px))}
+      .nav-inner{min-height:66px}
+      .nav-right{gap:10px}
+      .glyph-stage{min-height:430px}
+      .glyph-lockup{padding:28px 18px;gap:8px}
+      .glyph-caption{font-size:.64rem;letter-spacing:.11em}
+      .manifesto-symbol{min-height:270px}
+    }
+
     @media(prefers-reduced-motion:reduce){
       *{scroll-behavior:auto}
-      .ring,.ring2{animation:none}
+      .orbit,.orbit.two{animation:none}
       .btn{transition:none}
     }
   </style>
@@ -407,11 +653,19 @@
   <nav>
     <div class="wrap nav-inner">
       <a class="brand" href="#top">JOHNKOOM</a>
-      <div class="nav-links">
-        <a href="#glim">GLIM</a>
-        <a href="#principles">Principles</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#glim" data-ko="GLIM" data-en="GLIM">GLIM</a>
+          <a href="#principles" data-ko="원칙" data-en="Principles">원칙</a>
+          <a href="#about" data-ko="소개" data-en="About">소개</a>
+          <a href="#contact" data-ko="연락" data-en="Contact">연락</a>
+        </div>
+
+        <div class="language-switch" aria-label="Language">
+          <button type="button" class="active" data-lang-button="ko">한글</button>
+          <button type="button" data-lang-button="en">EN</button>
+        </div>
       </div>
     </div>
   </nav>
@@ -420,31 +674,55 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="eyebrow"><span class="dot"></span> AI GLIM Developer</div>
-          <h1><span class="gradient">STRUCTURE<br>BEFORE SCALE.</span></h1>
-          <p class="hero-copy">
-            I design language models from the representation layer upward.
-            <strong>GLIM</strong> explores a structured 58-bit language representation inspired by Hangul composition,
-            binary geometry, and efficient sequence modeling.
+          <div class="eyebrow">
+            <span class="dot"></span>
+            <span data-ko="AI GLIM 개발자" data-en="AI GLIM Developer">AI GLIM 개발자</span>
+          </div>
+
+          <h1>
+            <span class="gradient"
+              data-ko="규모보다<br>구조."
+              data-en="STRUCTURE<br>BEFORE SCALE.">규모보다<br>구조.</span>
+          </h1>
+
+          <p class="hero-copy"
+             data-ko="언어 모델을 표현 계층부터 다시 설계해 <strong>GLIM</strong>은 한글의 조립 원리와 이진 기하, 효율적 시퀀스 모델링을 결합한 58비트 구조 언어 표현을 탐구한다."
+             data-en="I design language models from the representation layer upward. <strong>GLIM</strong> explores a structured 58-bit language representation inspired by Hangul composition, binary geometry, and efficient sequence modeling.">
+            언어 모델을 표현 계층부터 다시 설계헤
+            <strong>GLIM</strong>은 한글의 조립 원리와 이진 기하, 효율적 시퀀스 모델링을 결합한
+            58비트 구조 언어 표현을 탐구한다.
           </p>
+
           <div class="actions">
-            <a class="btn primary" href="#glim">Explore GLIM</a>
+            <a class="btn primary" href="#glim"
+               data-ko="GLIM 보기"
+               data-en="Explore GLIM">GLIM 보기</a>
             <a class="btn" href="https://github.com/johnkoom" target="_blank" rel="noreferrer">GitHub</a>
           </div>
         </div>
 
-        <div class="visual" aria-hidden="true">
-          <div class="orb"></div>
-          <div class="ring"></div>
-          <div class="ring2"></div>
-          <div class="binary">
-            <div><span class="accent">INPUT</span> → 58-bit structural code</div>
-            <div><span class="violet">STATE</span> → recurrent sequence dynamics</div>
-            <div><span class="accent">TRANSFER</span> → reusable relations</div>
-            <div><span class="violet">GOAL</span> → smaller, clearer, efficient LM</div>
-            <br>
-            <div>010010 · 001101 · 111000 · 101011</div>
-            <div>ㅣ · ㅇ · geometry · composition</div>
+        <div class="glyph-stage" aria-label="Hangul binary design">
+          <div class="orbit"></div>
+          <div class="orbit two"></div>
+
+          <div class="glyph-lockup">
+            <div class="glyph-unit">
+              <span class="glyph line">ㅣ</span>
+              <span class="digit one">1</span>
+            </div>
+
+            <div class="equals">·</div>
+
+            <div class="glyph-unit">
+              <span class="glyph circle">ㅇ</span>
+              <span class="digit zero">0</span>
+            </div>
+
+            <div class="glyph-caption"
+                 data-ko="한글 최소 기하 · 이진 구조"
+                 data-en="Minimal Hangul geometry · Binary structure">
+              한글 최소 기하 · 이진 구조
+            </div>
           </div>
         </div>
       </div>
@@ -455,45 +733,72 @@
         <div class="section-head">
           <div>
             <div class="kicker">GLIM</div>
-            <h2>A language model built from structure.</h2>
+            <h2 data-ko="한글에서 시작한 이진 언어 구조."
+                data-en="A binary language structure born from Hangul.">
+              한글에서 시작한 이진 언어 구조.
+            </h2>
           </div>
-          <p class="section-note">
-            GLIM is not merely another tokenizer. It is an attempt to expose reusable internal structure
-            before the model begins its main computation.
+
+          <p class="section-note"
+             data-ko="GLIM은 단순한 토크나이저가 아니다. 주 계산이 시작되기 전에 재사용 가능한 내부 구조를 노출하려는 표현 계층의 실험이다."
+             data-en="GLIM is not merely another tokenizer. It is an attempt to expose reusable internal structure before the model begins its main computation.">
+            GLIM은 단순한 토크나이저가 아니다. 주 계산이 시작되기 전에 재사용 가능한 내부 구조를
+            노출하려는 표현 계층의 실험이다.
           </p>
         </div>
 
-        <div class="cards">
+        <div class="binary-manifesto">
+          <div class="manifesto-symbol" aria-hidden="true">
+            <span>ㅣ</span><span>ㅇ</span>
+          </div>
+
+          <div class="manifesto-copy">
+            <h3 data-ko="ㅣ는 1, ㅇ은 0."
+                data-en="ㅣ is 1. ㅇ is 0.">
+              ㅣ는 1, ㅇ은 0.
+            </h3>
+
+            <p data-ko="한글의 최소 기하인 선과 원을 이진 표현의 직관적 원형으로 삼는다. GLIM은 문자를 불투명한 번호로만 취급하지 않고, 조립 가능한 구조를 계산의 출발점으로 사용하려 한다."
+               data-en="The line and circle, the minimal geometry of Hangul, become intuitive primitives for binary representation. GLIM treats characters not merely as opaque IDs, but as compositional structures that can enter computation directly.">
+              한글의 최소 기하인 선과 원을 이진 표현의 직관적 원형으로 삼는다. GLIM은 문자를
+              불투명한 번호로만 취급하지 않고, 조립 가능한 구조를 계산의 출발점으로 사용하려 한다.
+            </p>
+          </div>
+        </div>
+
+        <div class="cards" style="margin-top:18px">
           <article class="card">
             <div class="num">01 / REPRESENTATION</div>
-            <h3>58-bit fixed structure</h3>
-            <p>
-              Tokens are represented as compact structural binary patterns rather than opaque IDs alone.
-              The representation is designed to preserve compositional information.
+            <h3 data-ko="58비트 고정 구조" data-en="58-bit fixed structure">58비트 고정 구조</h3>
+            <p data-ko="토큰을 불투명한 ID 하나가 아니라 조립 정보를 보존하는 구조적 이진 패턴으로 표현한다."
+               data-en="Tokens are represented as compact structural binary patterns rather than opaque IDs alone.">
+              토큰을 불투명한 ID 하나가 아니라 조립 정보를 보존하는 구조적 이진 패턴으로 표현한다.
             </p>
           </article>
 
           <article class="card">
             <div class="num">02 / SEQUENCE</div>
-            <h3>Efficient recurrent dynamics</h3>
-            <p>
-              GLIM investigates RWKV and linear-time sequence models for smaller memory footprints,
-              interpretable state transitions, and edge-oriented deployment.
+            <h3 data-ko="효율적 순환 상태" data-en="Efficient recurrent dynamics">효율적 순환 상태</h3>
+            <p data-ko="RWKV와 선형시간 시퀀스 모델을 통해 작은 메모리, 명료한 상태전이, 엣지 배치를 탐구한다."
+               data-en="GLIM investigates RWKV and linear-time sequence models for smaller memory footprints and clearer state transitions.">
+              RWKV와 선형시간 시퀀스 모델을 통해 작은 메모리, 명료한 상태전이, 엣지 배치를 탐구한다.
             </p>
           </article>
 
           <article class="card">
             <div class="num">03 / EVIDENCE</div>
-            <h3>Structure must survive ablation</h3>
-            <p>
-              Claims are tested against shuffled representations, matched-parameter baselines,
-              and transfer tasks. Structure is not decoration. It must earn its place.
+            <h3 data-ko="구조는 대조군을 이겨야 한다" data-en="Structure must survive ablation">구조는 대조군을 이겨야 한다</h3>
+            <p data-ko="셔플 표현, 동일 파라미터 기준선, 구조전이 과제로 구조의 실제 기여를 검증한다."
+               data-en="Claims are tested against shuffled representations, matched-parameter baselines, and transfer tasks.">
+              셔플 표현, 동일 파라미터 기준선, 구조전이 과제로 구조의 실제 기여를 검증한다.
             </p>
           </article>
         </div>
 
-        <div class="quote">
-          “A model should not merely memorize symbols. It should inherit the structure that makes those symbols reusable.”
+        <div class="quote"
+             data-ko="“모델은 기호를 외우는 데서 끝나서는 안 된다. 그 기호를 재사용 가능하게 만드는 구조를 물려받아야 한다.”"
+             data-en="“A model should not merely memorize symbols. It should inherit the structure that makes those symbols reusable.”">
+          “모델은 기호를 외우는 데서 끝나서는 안 된다. 그 기호를 재사용 가능하게 만드는 구조를 물려받아야 한다.”
         </div>
       </div>
     </section>
@@ -502,40 +807,45 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <div class="kicker">Research Principles</div>
-            <h2>Small models. Hard evidence.</h2>
+            <div class="kicker" data-ko="연구 원칙" data-en="Research Principles">연구 원칙</div>
+            <h2 data-ko="작은 모델. 강한 증거."
+                data-en="Small models. Hard evidence.">
+              작은 모델. 강한 증거.
+            </h2>
           </div>
-          <p class="section-note">
-            The research direction favors efficient models, explicit controls, failed-experiment records,
-            and architectural claims that can be disproved.
+
+          <p class="section-note"
+             data-ko="효율적 모델, 명시적 대조군, 실패 기록, 반증 가능한 아키텍처 주장을 우선한다."
+             data-en="The research direction favors efficient models, explicit controls, failed-experiment records, and falsifiable architectural claims.">
+            효율적 모델, 명시적 대조군, 실패 기록, 반증 가능한 아키텍처 주장을 우선한다.
           </p>
         </div>
 
         <div class="cards">
           <article class="card">
             <div class="num">A</div>
-            <h3>Architecture over ornament</h3>
-            <p>
-              Add complexity only when the causal contribution can be isolated.
-              A named layer is not evidence that its intended function actually emerged.
+            <h3 data-ko="장식보다 아키텍처" data-en="Architecture over ornament">장식보다 아키텍처</h3>
+            <p data-ko="인과적 기여를 분리할 수 있을 때만 복잡성을 추가한다. 이름 붙인 레이어가 의도한 기능을 수행한다는 보장은 없다."
+               data-en="Add complexity only when the causal contribution can be isolated. A named layer is not evidence that its intended function emerged.">
+              인과적 기여를 분리할 수 있을 때만 복잡성을 추가한다. 이름 붙인 레이어가 의도한 기능을 수행한다는 보장은 없다.
             </p>
           </article>
 
           <article class="card">
             <div class="num">B</div>
-            <h3>Transfer over familiarity</h3>
-            <p>
-              True structural learning should survive changes in words, symbols, order, and domain.
-              Near-transfer is useful. Far-transfer is the real stress test.
+            <h3 data-ko="친숙함보다 전이" data-en="Transfer over familiarity">친숙함보다 전이</h3>
+            <p data-ko="진짜 구조 학습은 단어, 기호, 순서, 도메인이 바뀌어도 살아남아야 한다."
+               data-en="True structural learning should survive changes in words, symbols, order, and domain.">
+              진짜 구조 학습은 단어, 기호, 순서, 도메인이 바뀌어도 살아남아야 한다.
             </p>
           </article>
 
           <article class="card">
             <div class="num">C</div>
-            <h3>Failure is an asset</h3>
-            <p>
-              Failed runs are preserved as design constraints. A clean negative result is more valuable
-              than a flattering metric with no causal explanation.
+            <h3 data-ko="실패는 자산" data-en="Failure is an asset">실패는 자산</h3>
+            <p data-ko="실패한 실험은 다음 설계의 제약조건으로 남긴다. 원인을 설명하지 못하는 좋은 수치보다 명확한 실패가 낫다."
+               data-en="Failed runs are preserved as design constraints. A clean negative result is more valuable than a flattering metric with no causal explanation.">
+              실패한 실험은 다음 설계의 제약조건으로 남긴다. 원인을 설명하지 못하는 좋은 수치보다 명확한 실패가 낫다.
             </p>
           </article>
         </div>
@@ -546,37 +856,41 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <div class="kicker">About</div>
+            <div class="kicker" data-ko="소개" data-en="About">소개</div>
             <h2>JOHNKOOM</h2>
           </div>
-          <p class="section-note">
-            Linguistic structure, binary representation, efficient AI architecture, and systems thinking.
+
+          <p class="section-note"
+             data-ko="언어 구조, 이진 표현, 효율적 AI 아키텍처, 시스템 설계."
+             data-en="Linguistic structure, binary representation, efficient AI architecture, and systems thinking.">
+            언어 구조, 이진 표현, 효율적 AI 아키텍처, 시스템 설계.
           </p>
         </div>
 
         <div class="profile">
           <div class="profile-panel">
-            <div class="profile-title">Identity</div>
-            <p>
-              Independent AI researcher and developer focused on structured language representation,
-              compact sequence models, and the engineering of transferable relations.
+            <div class="profile-title" data-ko="정체성" data-en="Identity">정체성</div>
+            <p data-ko="구조화 언어 표현, 소형 시퀀스 모델, 관계 전이를 연구하는 독립 AI 연구자이자 개발자."
+               data-en="Independent AI researcher and developer focused on structured language representation, compact sequence models, and transferable relations.">
+              구조화 언어 표현, 소형 시퀀스 모델, 관계 전이를 연구하는 독립 AI 연구자이자 개발자.
             </p>
+
             <div class="tags">
-              <span class="tag">Hangul structure</span>
-              <span class="tag">Binary encoding</span>
+              <span class="tag" data-ko="한글 구조" data-en="Hangul structure">한글 구조</span>
+              <span class="tag" data-ko="이진 인코딩" data-en="Binary encoding">이진 인코딩</span>
               <span class="tag">RWKV</span>
-              <span class="tag">State-space models</span>
-              <span class="tag">Analogical transfer</span>
+              <span class="tag" data-ko="상태공간 모델" data-en="State-space models">상태공간 모델</span>
+              <span class="tag" data-ko="구조 전이" data-en="Analogical transfer">구조 전이</span>
             </div>
           </div>
 
           <div class="profile-panel">
-            <div class="profile-title">Current Work</div>
-            <p>
-              Developing GLIM as a layered research program: structured input encoding,
-              efficient recurrent language modeling, binary computation, and later-stage
-              vector-symbolic extensions. The central question is simple:
-              can representation-level structure improve the quality-efficiency frontier?
+            <div class="profile-title" data-ko="현재 연구" data-en="Current Work">현재 연구</div>
+            <p data-ko="GLIM을 구조 입력 인코딩, 효율적 순환 언어모델, 이진연산, 벡터기호 확장으로 이어지는 계층적 연구 프로그램으로 개발하고 있다. 핵심 질문은 하나다. 표현 수준의 구조가 품질과 효율의 경계를 개선할 수 있는가?"
+               data-en="Developing GLIM as a layered research program: structured input encoding, efficient recurrent language modeling, binary computation, and vector-symbolic extensions. The central question is simple: can representation-level structure improve the quality-efficiency frontier?">
+              GLIM을 구조 입력 인코딩, 효율적 순환 언어모델, 이진연산, 벡터기호 확장으로 이어지는
+              계층적 연구 프로그램으로 개발하고 있다. 핵심 질문은 하나다. 표현 수준의 구조가
+              품질과 효율의 경계를 개선할 수 있는가?
             </p>
           </div>
         </div>
@@ -586,14 +900,19 @@
     <section id="contact">
       <div class="wrap">
         <div class="contact">
-          <div class="kicker">Contact</div>
-          <h2>Build from the bottom layer.</h2>
-          <p>
-            Research collaboration, technical discussion, and GLIM-related inquiries.
-            Replace the email address below with your preferred public contact address.
+          <div class="kicker" data-ko="연락" data-en="Contact">연락</div>
+          <h2 data-ko="가장 아래 계층부터 다시 만든다."
+              data-en="Build from the bottom layer.">
+            가장 아래 계층부터 다시 만든다.
+          </h2>
+
+          <p data-ko="연구 협업, 기술 토론, GLIM 관련 문의."
+             data-en="Research collaboration, technical discussion, and GLIM-related inquiries.">
+            연구 협업, 기술 토론, GLIM 관련 문의.
           </p>
+
           <div class="actions" style="justify-content:center">
-            <a class="btn primary" href="mailto:johnkoom@gmail.com">johnkoom@gmail.com</a>
+            <a class="btn primary" href="mailto:hello@johnkoom.com">hello@johnkoom.com</a>
             <a class="btn" href="https://github.com/johnkoom" target="_blank" rel="noreferrer">github.com/johnkoom</a>
           </div>
         </div>
@@ -604,8 +923,41 @@
   <footer>
     <div class="wrap footer-inner">
       <span>© 2026 JOHNKOOM</span>
-      <span>Structure before scale.</span>
+      <span data-ko="규모보다 구조." data-en="Structure before scale.">규모보다 구조.</span>
     </div>
   </footer>
+
+  <script>
+    const buttons = document.querySelectorAll("[data-lang-button]");
+    const translatable = document.querySelectorAll("[data-ko][data-en]");
+
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      localStorage.setItem("johnkoom-language", lang);
+
+      translatable.forEach((element) => {
+        const value = element.dataset[lang];
+        if (value !== undefined) {
+          element.innerHTML = value;
+        }
+      });
+
+      buttons.forEach((button) => {
+        const isActive = button.dataset.langButton === lang;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setLanguage(button.dataset.langButton);
+      });
+    });
+
+    const savedLanguage = localStorage.getItem("johnkoom-language");
+    const browserLanguage = navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en";
+    setLanguage(savedLanguage || browserLanguage);
+  </script>
 </body>
 </html>
