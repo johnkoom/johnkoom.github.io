@@ -1,0 +1,2108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Stick and Circle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eceef1;
+        --stage: #fbfbfc;
+        --surface: #ffffff;
+        --ink: #14161b;
+        --muted: #717785;
+        --line: #e0e3e9;
+        --line-strong: #c9ced9;
+        --stick: #2440d8;
+        --circle: #dd3f24;
+        --short: #cf8a0a;
+        --dot: rgba(20, 22, 27, 0.09);
+        --guide: rgba(20, 22, 27, 0.28);
+        --shadow: 0 18px 44px rgba(20, 26, 48, 0.09), 0 2px 8px rgba(20, 26, 48, 0.05);
+        --shadow-sm: 0 6px 20px rgba(20, 26, 48, 0.07);
+        --overlay: rgba(236, 238, 241, 0.82);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d0f13;
+          --stage: #14171d;
+          --surface: #1a1e26;
+          --ink: #f1f2f5;
+          --muted: #99a1b1;
+          --line: #262c38;
+          --line-strong: #394254;
+          --stick: #7d94ff;
+          --circle: #ff7a5c;
+          --short: #e5ad45;
+          --dot: rgba(241, 242, 245, 0.08);
+          --guide: rgba(241, 242, 245, 0.32);
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.3);
+          --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.32);
+          --overlay: rgba(13, 15, 19, 0.82);
+        }
+      }
+      * { box-sizing: border-box; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font: inherit; cursor: pointer; color: inherit; background: none; border: none; }
+      button:focus-visible { outline: 2px solid var(--stick); outline-offset: 3px; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      .game {
+        max-width: 980px;
+        height: 100dvh;
+        margin: 0 auto;
+        padding: 18px 20px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* ---------- HUD ---------- */
+      .hud { display: flex; align-items: center; gap: 16px; padding: 0 2px; }
+      .icon-btn {
+        flex: none;
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        transition: border-color 0.2s ease, transform 0.15s ease;
+      }
+      .icon-btn:hover { border-color: var(--line-strong); }
+      .icon-btn:active { transform: scale(0.94); }
+      .icon-btn svg { width: 20px; height: 20px; }
+      .progress {
+        flex: 1; height: 3px; border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%; width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--stick), var(--circle));
+        transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .stars {
+        flex: none;
+        display: inline-flex; align-items: baseline; gap: 5px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.92rem; font-weight: 500;
+      }
+      .stars .star { color: var(--short); font-size: 1rem; line-height: 1; align-self: center; }
+      .stars .of { color: var(--muted); font-size: 0.8rem; }
+      .stars.bump { animation: bump 0.5s ease; }
+      @keyframes bump { 35% { transform: scale(1.22); } }
+
+      /* ---------- Stage ---------- */
+      .stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        background-color: var(--stage);
+        background-image: radial-gradient(var(--dot) 1.2px, transparent 1.35px);
+        background-size: 27px 27px;
+        background-position: center;
+      }
+      .frame {
+        position: absolute; inset: 14px; z-index: 1;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        pointer-events: none;
+      }
+      .frame::before, .frame::after {
+        content: "+";
+        position: absolute;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 14px; line-height: 1;
+        color: var(--muted);
+        opacity: 0.65;
+      }
+      .frame::before { top: -8px; left: -5px; }
+      .frame::after { bottom: -8px; right: -5px; }
+
+      .level-pill {
+        position: absolute; top: 28px; left: 30px; z-index: 6;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.85rem; letter-spacing: 0.08em;
+        color: var(--muted);
+        display: inline-flex; gap: 10px; align-items: center;
+        pointer-events: none;
+      }
+      .level-pill .dir { color: var(--short); font-size: 1.05rem; line-height: 1; }
+      .level-pill[hidden] { display: none; }
+
+      /* mix equation: 그 + 오 → 고 */
+      .mix-eq {
+        position: absolute; top: 64px; left: 50%; z-index: 6;
+        transform: translateX(-50%);
+        display: flex; align-items: center; gap: 9px;
+        pointer-events: none;
+      }
+      .mix-eq[hidden] { display: none; }
+      .mix-eq.pop { animation: eqIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes eqIn {
+        from { opacity: 0; transform: translate(-50%, -10px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+      }
+      .mix-chip {
+        width: 54px; height: 54px; border-radius: 16px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        font-size: 1.6rem; font-weight: 700; line-height: 1;
+        color: var(--muted);
+        transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      }
+      .mix-chip.active {
+        border-color: var(--short); color: var(--ink);
+        transform: translateY(-3px) scale(1.07);
+      }
+      .mix-chip.done { color: var(--ink); opacity: 0.62; }
+      .mix-chip.result { border-style: dashed; border-color: var(--line-strong); }
+      .mix-chip.result.filled {
+        border-style: solid; border-color: var(--ink);
+        background: var(--ink); color: var(--stage);
+        transform: translateY(-3px) scale(1.07);
+      }
+      .mix-op {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 1.05rem; font-weight: 500; color: var(--muted);
+      }
+
+      .board {
+        position: absolute; inset: 0; z-index: 3;
+        display: grid; place-items: center;
+        padding: 24px 24px 8%;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .board:focus-visible { outline: 2px solid var(--stick); outline-offset: -6px; border-radius: 26px; }
+      .board svg.letter {
+        width: min(440px, 82%, calc(100dvh - 340px));
+        min-width: 210px;
+        aspect-ratio: 1;
+        overflow: visible;
+      }
+      .board .stroke { fill: none; stroke-linecap: round; stroke-width: 16; }
+      .board .guide { stroke: var(--guide); stroke-width: 4.5; stroke-dasharray: 0.1 19; transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease; }
+      .board .guide.next-guide { stroke: var(--short); opacity: 0.85; stroke-width: 6.5; }
+      .board .guide.target-hot { stroke-width: 11; opacity: 1; }
+      .board .guide.target-wrong { stroke: var(--circle); opacity: 0.9; stroke-width: 8; }
+      .board .ink { opacity: 0.92; pointer-events: none; }
+      .board .demo { stroke: var(--short); opacity: 0.85; pointer-events: none; }
+      .board .start-dot {
+        fill: var(--short); stroke: var(--stage); stroke-width: 3;
+        pointer-events: none;
+        transform-box: fill-box; transform-origin: center;
+        animation: startPulse 1.3s ease-in-out infinite;
+      }
+      @keyframes startPulse { 50% { transform: scale(1.5); opacity: 0.55; } }
+      .board .s-stick { stroke: var(--stick); filter: drop-shadow(0 10px 16px rgba(36, 64, 216, 0.18)); }
+      .board .s-circle { stroke: var(--circle); filter: drop-shadow(0 10px 16px rgba(221, 63, 36, 0.16)); }
+      .board .s-short { stroke: var(--short); filter: drop-shadow(0 10px 16px rgba(207, 138, 10, 0.18)); }
+      .board[hidden] { display: none; }
+      .board.celebrate svg.letter { animation: letterSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes letterSettle {
+        0% { transform: scale(1); }
+        35% { transform: scale(1.045); }
+        65% { transform: scale(0.99); }
+        100% { transform: scale(1); }
+      }
+
+      /* corner shapes */
+      .mascot { position: absolute; bottom: 30px; z-index: 5; pointer-events: none; }
+      .mascot.left { left: 34px; width: 30px; }
+      .mascot.right { right: 34px; width: 56px; }
+      .mascot svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .mascot .bob { animation: bob 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+      .mascot.right .bob { animation-delay: -1.7s; }
+      @keyframes bob { 50% { transform: translateY(-5px); } }
+      .mascot.jump .bob { animation: jump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes jump {
+        35% { transform: translateY(-20px); }
+        65% { transform: translateY(0) scale(1.06, 0.92); }
+        85% { transform: translateY(-5px); }
+      }
+      .mascot.wobble .bob { animation: wobble 0.5s ease; }
+      @keyframes wobble {
+        20% { transform: rotate(-6deg); } 45% { transform: rotate(5deg); }
+        70% { transform: rotate(-3deg); } 90% { transform: rotate(2deg); }
+      }
+
+      /* completion badge */
+      .badge {
+        position: absolute; z-index: 7;
+        left: 50%; bottom: 11%;
+        transform: translate(-50%, 16px);
+        opacity: 0; pointer-events: none;
+        display: flex; align-items: center; gap: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 10px 8px 28px;
+        box-shadow: var(--shadow);
+        transition: transform 0.5s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.3s ease;
+      }
+      .badge[hidden] { display: none; }
+      .badge.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+      .badge .glyph { font-size: 2.3rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+      .badge .roman {
+        font-family: "Newsreader", Georgia, serif;
+        font-style: italic; font-size: 1.55rem; font-weight: 500; color: var(--muted);
+        padding-right: 16px;
+        border-right: 1px solid var(--line);
+      }
+      .badge .say {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--ink); display: grid; place-items: center;
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+      .badge .say:hover { opacity: 0.85; }
+      .badge .say:active { transform: scale(0.92); }
+      .badge .say svg { width: 22px; height: 22px; }
+      .badge.phrase { max-width: calc(100% - 28px); }
+      .badge.phrase .glyph { font-size: 1.75rem; white-space: nowrap; }
+      .badge.phrase .roman { font-size: 1.08rem; white-space: nowrap; }
+
+      /* intro */
+      .intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 10px; padding: 24px 24px 9%;
+        text-align: center;
+      }
+      .intro[hidden] { display: none; }
+      .intro .caption {
+        display: flex; align-items: center; gap: 14px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em;
+        color: var(--muted);
+        animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro .caption::before, .intro .caption::after {
+        content: ""; width: 34px; height: 1px; background: var(--line-strong);
+      }
+      .intro h1 {
+        margin: 2px 0 0;
+        font-size: clamp(2.7rem, 8vw, 4.7rem);
+        font-weight: 700; letter-spacing: -0.035em; line-height: 1.02;
+        animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro h1 .amp {
+        font-family: "Newsreader", Georgia, serif;
+        font-style: italic; font-weight: 500;
+        color: var(--short);
+        letter-spacing: 0;
+        padding: 0 0.06em;
+      }
+      .intro .marks {
+        font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 700;
+        letter-spacing: 0.42em; text-indent: 0.42em; line-height: 1.2;
+        animation: rise 0.7s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro .marks .m-stick { color: var(--stick); }
+      .intro .marks .m-circle { color: var(--circle); }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .intro-duo {
+        display: flex; align-items: flex-end; gap: clamp(30px, 7vw, 64px);
+        margin-top: 26px;
+        animation: rise 0.7s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro-duo button { padding: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+      .intro-duo .duo-art { display: block; }
+      .intro-duo .duo-stick .duo-art { width: clamp(58px, 13vw, 80px); }
+      .intro-duo .duo-circle .duo-art { width: clamp(118px, 26vw, 160px); }
+      .intro-duo svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .intro-duo .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+      .intro-duo .duo-circle .bob { animation-delay: -1.6s; }
+      .intro-duo button.squash .bob { animation: jump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      .intro-duo .duo-label {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.3em; text-indent: 0.3em;
+        color: var(--muted);
+      }
+      .intro-duo .duo-label .kr-stick { color: var(--stick); letter-spacing: 0; }
+      .intro-duo .duo-label .kr-circle { color: var(--circle); letter-spacing: 0; }
+
+      /* cross-directions intro: a short animated lesson before the vowels */
+      .cross-intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 4px; padding: 24px 24px 6%;
+        text-align: center;
+      }
+      .cross-intro[hidden] { display: none; }
+      .cross-caption {
+        display: flex; align-items: center; gap: 14px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em;
+        color: var(--muted);
+        animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .cross-caption::before, .cross-caption::after {
+        content: ""; width: 34px; height: 1px; background: var(--line-strong);
+      }
+      .cross-scene {
+        width: min(470px, 100%, calc(100dvh - 372px));
+        min-width: 232px;
+        aspect-ratio: 1;
+        animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .cross-scene svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .cross-guide {
+        stroke: var(--guide); stroke-width: 5; stroke-linecap: round;
+        stroke-dasharray: 0.1 17; fill: none;
+      }
+      .cross-center {
+        fill: var(--stage); stroke: var(--circle); stroke-width: 15;
+        transform-box: fill-box; transform-origin: center;
+      }
+      .cross-center.pulse { animation: centerPulse 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes centerPulse { 35% { transform: scale(1.14); } }
+      .cross-arm .arm-line {
+        stroke: var(--short); stroke-width: 14; stroke-linecap: round; fill: none;
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      }
+      .cross-arm .arm-head {
+        stroke: var(--short); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; fill: none;
+        opacity: 0;
+        transition: opacity 0.3s ease 0.32s;
+      }
+      .cross-arm.active .arm-line, .cross-arm.done .arm-line { stroke-dashoffset: 0; }
+      .cross-arm.active .arm-head { opacity: 1; }
+      .cross-arm.done .arm-line { opacity: 0.42; }
+      .cross-arm.done .arm-head { opacity: 0.42; transition-delay: 0s; }
+      .cross-chip {
+        opacity: 0; transform: scale(0.5);
+        transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.35s ease 0.3s, transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) 0.3s;
+      }
+      .cross-arm.active .cross-chip { opacity: 1; transform: scale(1.12); }
+      .cross-arm.done .cross-chip { opacity: 1; transform: scale(1); transition-delay: 0s; }
+      .cross-chip circle {
+        fill: var(--surface); stroke: var(--line-strong); stroke-width: 2;
+        transition: stroke 0.3s ease, stroke-width 0.3s ease;
+      }
+      .cross-arm.active .cross-chip circle { stroke: var(--short); stroke-width: 4; }
+      .cross-chip text {
+        font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+        font-size: 46px; font-weight: 700; fill: var(--ink);
+        text-anchor: middle; dominant-baseline: central;
+      }
+      .cross-word-row {
+        min-height: 56px;
+        display: flex; align-items: baseline; justify-content: center; gap: 16px;
+      }
+      .cross-word-row.pop { animation: wordPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      @keyframes wordPop {
+        0% { opacity: 0; transform: translateY(12px) scale(0.94); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .cross-arrow { color: var(--short); font-size: 2rem; font-weight: 700; line-height: 1; min-width: 1em; }
+      .cross-word {
+        font-size: clamp(1.55rem, 5vw, 2.3rem); font-weight: 700;
+        letter-spacing: 0.16em; line-height: 1.1;
+      }
+      .cross-glyph { font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 700; line-height: 1.05; }
+      .cross-roman {
+        font-family: "Newsreader", Georgia, serif;
+        font-style: italic; font-size: 1.45rem; font-weight: 500; color: var(--muted);
+      }
+      .cross-dots { display: flex; gap: 9px; margin-top: 2px; }
+      .cross-dots span {
+        width: 9px; height: 9px; border-radius: 50%;
+        border: 1.5px solid var(--line-strong);
+        transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+      }
+      .cross-dots span.on { background: var(--short); border-color: var(--short); transform: scale(1.25); }
+
+      /* final parade */
+      .final {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 22px; padding: 30px 28px 10%;
+        text-align: center;
+      }
+      .final[hidden] { display: none; }
+      .final .big-star { font-size: clamp(2.2rem, 6vw, 3rem); color: var(--short); line-height: 1; animation: starTurn 2.6s ease-in-out infinite; }
+      @keyframes starTurn { 50% { transform: rotate(16deg) scale(1.08); } }
+      .parade {
+        display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+        width: min(660px, 100%);
+      }
+      .parade span {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        font-size: clamp(1.15rem, 3.6vw, 1.75rem); font-weight: 700;
+        padding: 10px 2px 8px;
+        animation: paradeFloat 2.2s ease-in-out infinite;
+      }
+      @keyframes paradeFloat { 50% { transform: translateY(-6px); } }
+
+      /* confetti + burst */
+      .confetti { position: absolute; z-index: 8; pointer-events: none; top: -30px; }
+      .confetti.stick-piece { width: 6px; height: 22px; border-radius: 3px; }
+      .confetti.circle-piece { width: 16px; height: 16px; border-radius: 50%; border: 5px solid; background: transparent; }
+      .burst { position: absolute; z-index: 8; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; }
+
+      /* ---------- Tray ---------- */
+      .tray {
+        display: flex; align-items: center; justify-content: center;
+        gap: 14px; min-height: 104px;
+      }
+      .draw-cue {
+        min-width: 216px; height: 96px; padding: 0 30px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow-sm);
+        display: flex; align-items: center; justify-content: center; gap: 16px;
+      }
+      .draw-cue[hidden], .round-btn[hidden] { display: none; }
+      .cue-pencil { font-size: 1.45rem; line-height: 1; color: var(--short); transform: rotate(-10deg); }
+      .cue-shape { font-size: 2.7rem; font-weight: 700; line-height: 1; min-width: 1.05em; text-align: center; }
+      .cue-shape.c-stick { color: var(--stick); }
+      .cue-shape.c-circle { color: var(--circle); }
+      .cue-shape.c-short { color: var(--short); font-size: 1.8rem; }
+      .cue-shape.c-syllable { color: var(--ink); font-size: 2.3rem; }
+      .cue-label {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.74rem; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--muted);
+      }
+      .draw-cue.shake, .trace-pad.shake { animation: shake 0.42s ease; }
+      @keyframes shake {
+        20% { transform: translateX(-7px); }
+        45% { transform: translateX(6px); }
+        70% { transform: translateX(-4px); }
+        90% { transform: translateX(2px); }
+      }
+      .round-btn svg { width: 24px; height: 24px; }
+      #btn-show:active { transform: scale(0.94); }
+      .round-btn {
+        flex: none; width: 52px; height: 52px; border-radius: 50%;
+        background: var(--surface); box-shadow: var(--shadow-sm);
+        border: 1px solid var(--line);
+        display: grid; place-items: center;
+        font-size: 1.35rem; color: var(--muted);
+        transition: border-color 0.2s ease, transform 0.25s ease;
+      }
+      .round-btn:hover { border-color: var(--line-strong); }
+      .round-btn:active { transform: rotate(-50deg) scale(0.94); }
+      .big-btn {
+        min-width: 216px; height: 68px; padding: 0 44px;
+        border-radius: 999px;
+        background: var(--ink); color: var(--stage);
+        font-size: 1.05rem; font-weight: 600; letter-spacing: 0.32em; text-indent: 0.32em;
+        box-shadow: var(--shadow);
+        display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+      .big-btn:hover { transform: translateY(-2px); }
+      .big-btn:active { transform: translateY(0) scale(0.98); }
+      .big-btn[hidden] { display: none; }
+      .big-btn .tri { font-size: 0.85rem; line-height: 1; letter-spacing: 0; text-indent: 0; }
+
+      /* NEXT is always on screen, top-right of the stage */
+      .next-btn {
+        position: absolute; top: 22px; right: 28px; z-index: 8;
+        height: 44px; padding: 0 18px 0 23px;
+        border-radius: 999px;
+        background: var(--ink); color: var(--stage);
+        font-size: 0.85rem; font-weight: 700; letter-spacing: 0.24em;
+        box-shadow: var(--shadow-sm);
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+      .next-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+      .next-btn:active { transform: scale(0.96); }
+      .next-btn .tri { font-size: 0.68rem; line-height: 1; letter-spacing: 0; }
+
+      /* ---------- Draw hint ---------- */
+      .draw-hint {
+        position: absolute; left: 50%; bottom: 26px; z-index: 6;
+        transform: translate(-50%, 10px);
+        opacity: 0; visibility: hidden; pointer-events: none;
+        display: inline-flex; align-items: center; gap: 10px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 10px 19px 10px 16px;
+        box-shadow: var(--shadow-sm);
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted);
+        transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s;
+      }
+      .draw-hint.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+      .draw-hint .dh-pencil { color: var(--short); font-size: 1rem; letter-spacing: 0; line-height: 1; animation: dhBob 1s ease-in-out infinite; }
+      @keyframes dhBob { 50% { transform: translateY(-3.5px) rotate(-10deg); } }
+
+      /* ---------- Phrase board ---------- */
+      .phrase-board {
+        position: absolute; inset: 0; z-index: 3;
+        display: grid; place-items: center;
+        padding: 18px 20px 9%;
+      }
+      .phrase-board[hidden] { display: none; }
+      .phrase-inner { text-align: center; animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .phrase-caption {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.32em; text-indent: 0.32em; color: var(--muted);
+      }
+      .phrase-caption .kr { color: var(--short); letter-spacing: 0.1em; }
+      .phrase-meaning {
+        margin-top: 8px;
+        font-family: "Newsreader", Georgia, serif;
+        font-style: italic; font-weight: 500;
+        font-size: clamp(1.8rem, 5.5vw, 2.7rem); line-height: 1.1; letter-spacing: -0.01em;
+      }
+      .slots { display: flex; justify-content: center; gap: 9px; margin-top: 20px; }
+      .slot {
+        width: clamp(46px, 11vw, 66px);
+        aspect-ratio: 0.92;
+        border: 1.5px dashed var(--line-strong);
+        border-radius: 16px;
+        display: grid; place-items: center;
+        font-size: clamp(1.45rem, 5vw, 2.05rem); font-weight: 700; line-height: 1;
+        color: var(--guide);
+        transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .slot.space-after { margin-right: 20px; }
+      .slot.next { border-color: var(--short); animation: slotPulse 1.25s ease-in-out infinite; }
+      @keyframes slotPulse { 50% { box-shadow: 0 0 0 5px rgba(207, 138, 10, 0.15); } }
+      .slot.filled {
+        border-style: solid; border-color: var(--line);
+        background: var(--surface); color: var(--ink);
+        box-shadow: var(--shadow-sm);
+      }
+      .slot.just-filled { animation: slotPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      @keyframes slotPop { 35% { transform: scale(1.16) translateY(-4px); } }
+      .phrase-board.celebrate .slots { animation: letterSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+
+      /* trace the syllable by hand */
+      .trace-pad {
+        position: relative;
+        width: min(300px, 72vw, 40dvh);
+        aspect-ratio: 1;
+        margin: 18px auto 0;
+        background: var(--surface);
+        border: 1.5px dashed var(--line-strong);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+        touch-action: none;
+        cursor: crosshair;
+        transition: border-color 0.25s ease;
+      }
+      .trace-pad:focus-visible { outline: 2px solid var(--stick); outline-offset: 3px; }
+      .trace-pad.good { border-color: var(--short); border-style: solid; }
+      .trace-glyph {
+        position: absolute; inset: 0;
+        display: grid; place-items: center;
+        font-size: min(212px, 51vw, 28dvh);
+        font-weight: 700; line-height: 1;
+        color: var(--ink); opacity: 0.13;
+        pointer-events: none; user-select: none; -webkit-user-select: none;
+        transition: opacity 0.25s ease;
+      }
+      .trace-svg {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        overflow: visible; pointer-events: none;
+      }
+      .trace-ink {
+        fill: none; stroke: var(--stick); stroke-width: 17;
+        stroke-linecap: round; stroke-linejoin: round; opacity: 0.92;
+      }
+
+      /* final phrase chips */
+      .parade-phrases { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; width: min(660px, 100%); }
+      .parade-phrases span {
+        background: var(--ink); color: var(--stage);
+        border-radius: 999px; padding: 11px 22px 10px;
+        font-size: clamp(1rem, 3.4vw, 1.25rem); font-weight: 700; letter-spacing: 0.04em;
+        animation: paradeFloat 2.2s ease-in-out infinite;
+      }
+      .map-label {
+        grid-column: 1 / -1;
+        margin-top: 10px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.7rem; letter-spacing: 0.3em; color: var(--muted);
+      }
+      .map-grid button.wide { grid-column: span 2; }
+      .map-grid button.wide .g { font-size: 1.18rem; letter-spacing: 0.03em; padding-top: 5px; }
+      .map-grid button.wide .r { font-size: 0.86rem; }
+
+      /* ---------- Map overlay ---------- */
+      .map {
+        position: fixed; inset: 0; z-index: 50;
+        background: var(--overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: grid; place-items: center;
+        padding: 20px;
+      }
+      .map[hidden] { display: none; }
+      .map-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 24px; box-shadow: var(--shadow);
+        padding: 26px; width: min(600px, 100%);
+        max-height: calc(100dvh - 40px); overflow: auto;
+        animation: mapIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes mapIn { from { transform: translateY(22px); opacity: 0; } }
+      .map-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+      .map-head .map-title { font-size: 1.45rem; font-weight: 700; letter-spacing: 0.18em; }
+      .map-head .map-title .m-stick { color: var(--stick); }
+      .map-head .map-title .m-circle { color: var(--circle); }
+      .map-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+      .map-grid button {
+        position: relative;
+        border-radius: 14px; padding: 14px 2px 10px;
+        background: var(--stage);
+        border: 1px solid var(--line);
+        transition: border-color 0.2s ease, transform 0.15s ease;
+      }
+      .map-grid button:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+      .map-grid button:active { transform: scale(0.97); }
+      .map-grid .g { display: block; font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+      .map-grid .r {
+        display: block; color: var(--muted); margin-top: 4px;
+        font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: 0.98rem;
+      }
+      .map-grid .done-star {
+        position: absolute; top: 6px; right: 8px;
+        color: var(--short); font-size: 0.85rem; line-height: 1;
+      }
+      .map-grid button.current { border-color: var(--ink); }
+
+      @media (max-width: 640px) {
+        .game { padding: 12px 12px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); gap: 12px; }
+        .hud { gap: 12px; }
+        .frame { inset: 10px; border-radius: 13px; }
+        .level-pill { top: 22px; left: 24px; }
+        .mascot { bottom: 24px; }
+        .mascot.left { left: 26px; width: 24px; }
+        .mascot.right { right: 26px; width: 44px; }
+        .board svg.letter { width: min(86%, calc(100dvh - 330px)); }
+        .tray { min-height: 96px; gap: 10px; }
+        .draw-cue { flex: 1; min-width: 0; height: 90px; padding: 0 16px; }
+        .round-btn { width: 48px; height: 48px; }
+        .big-btn { min-width: 200px; height: 62px; }
+        .badge { bottom: 13%; padding-left: 22px; gap: 13px; }
+        .badge .glyph { font-size: 2rem; }
+        .badge .roman { font-size: 1.35rem; padding-right: 13px; }
+        .parade { grid-template-columns: repeat(6, 1fr); }
+        .map-grid { grid-template-columns: repeat(4, 1fr); }
+        .map-card { padding: 20px; }
+        .slots { gap: 7px; margin-top: 24px; }
+        .slot { border-radius: 14px; }
+        .slot.space-after { margin-right: 14px; }
+        .draw-hint { bottom: 20px; }
+        .mix-eq { top: 58px; gap: 7px; }
+        .mix-chip { width: 48px; height: 48px; border-radius: 14px; font-size: 1.42rem; }
+        .next-btn { top: 16px; right: 20px; height: 40px; padding: 0 15px 0 20px; font-size: 0.8rem; }
+        .badge.phrase { padding-left: 19px; gap: 11px; }
+        .badge.phrase .glyph { font-size: 1.38rem; }
+        .badge.phrase .roman { font-size: 0.94rem; white-space: normal; line-height: 1.18; padding-right: 11px; }
+      }
+      @media (max-height: 560px) {
+        .tray { min-height: 80px; }
+        .draw-cue { height: 74px; }
+        .cue-shape { font-size: 2rem; }
+        .big-btn { height: 56px; }
+        .intro-duo { margin-top: 14px; }
+        .intro-duo .duo-stick .duo-art { width: 46px; }
+        .intro-duo .duo-circle .duo-art { width: 92px; }
+        .mascot.left { width: 20px; }
+        .mascot.right { width: 38px; }
+        .trace-pad { width: min(240px, 60vw, 30dvh); margin-top: 12px; }
+        .trace-glyph { font-size: min(170px, 42vw, 21dvh); }
+        .phrase-meaning { font-size: 1.7rem; }
+        .slots { margin-top: 16px; }
+        .cross-scene { width: min(300px, 72vw, 52dvh); }
+        .cross-word-row { min-height: 42px; gap: 12px; }
+        .cross-arrow { font-size: 1.5rem; }
+        .cross-word { font-size: 1.35rem; }
+        .cross-glyph { font-size: 1.7rem; }
+        .cross-roman { font-size: 1.15rem; }
+        .mix-eq { top: 50px; }
+        .mix-chip { width: 42px; height: 42px; font-size: 1.25rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game">
+      <!-- HUD -->
+      <div class="hud">
+        <button type="button" class="icon-btn" id="btn-map" aria-label="Open the letter map">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="3" width="4.5" height="18" rx="2.25" fill="var(--stick)"/>
+            <circle cx="16" cy="12" r="6.5" fill="none" stroke="var(--circle)" stroke-width="3.6"/>
+          </svg>
+        </button>
+        <div class="progress" role="progressbar" aria-label="Letters built" aria-valuemin="0" aria-valuemax="28" aria-valuenow="0" id="progress">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="stars" id="stars" aria-label="Stars earned"><span class="star" aria-hidden="true">★</span><span id="star-count">0</span><span class="of">/ 28</span></div>
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="Turn sound off" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" id="sound-icon">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="var(--ink)"/>
+            <path class="wave" d="M15.5 9.5c1 1.4 1 3.6 0 5M18 7c1.9 2.7 1.9 7.3 0 10" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Stage -->
+      <div class="stage" id="stage">
+        <div class="frame" aria-hidden="true"></div>
+
+        <div class="level-pill" id="level-pill" hidden>
+          <span class="dir" id="level-dir" aria-hidden="true"></span>
+          <span id="level-num">01 / 28</span>
+        </div>
+
+        <!-- Mix equation: consonant sound + vowel sound → syllable -->
+        <div class="mix-eq" id="mix-eq" hidden aria-live="polite">
+          <span class="mix-chip" id="mix-cons">그</span>
+          <span class="mix-op" aria-hidden="true">+</span>
+          <span class="mix-chip" id="mix-vowel">오</span>
+          <span class="mix-op" aria-hidden="true">→</span>
+          <span class="mix-chip result" id="mix-result">?</span>
+        </div>
+
+        <!-- Intro -->
+        <div class="intro" id="intro">
+          <div class="caption">HANGUL · TWO SHAPES</div>
+          <h1>Stick <span class="amp">&amp;</span> Circle</h1>
+          <div class="marks" aria-hidden="true"><span class="m-stick">ㅣ</span><span class="m-circle">ㅇ</span></div>
+          <div class="intro-duo">
+            <button type="button" class="duo-stick" id="duo-stick" aria-label="Tap the stick">
+              <span class="duo-art" id="duo-stick-art"></span>
+              <span class="duo-label">STICK <span class="kr-stick">ㅣ</span></span>
+            </button>
+            <button type="button" class="duo-circle" id="duo-circle" aria-label="Tap the circle">
+              <span class="duo-art" id="duo-circle-art"></span>
+              <span class="duo-label">CIRCLE <span class="kr-circle">ㅇ</span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cross-directions intro: plays once, before the vowel game -->
+        <div class="cross-intro" id="cross-intro" hidden role="img"
+             aria-label="The four directions: up 오, down 우, left 어, right 아">
+          <div class="cross-caption">FOUR DIRECTIONS</div>
+          <div class="cross-scene" aria-hidden="true">
+            <svg viewBox="0 0 520 520">
+              <line class="cross-guide" x1="260" y1="72" x2="260" y2="448"/>
+              <line class="cross-guide" x1="72" y1="260" x2="448" y2="260"/>
+              <g class="cross-arm" data-dir="up">
+                <line class="arm-line" x1="260" y1="212" x2="260" y2="130" pathLength="100"/>
+                <polyline class="arm-head" points="237,146 260,120 283,146"/>
+                <g transform="translate(260 72)"><g class="cross-chip"><circle r="45"/><text y="3">오</text></g></g>
+              </g>
+              <g class="cross-arm" data-dir="down">
+                <line class="arm-line" x1="260" y1="308" x2="260" y2="390" pathLength="100"/>
+                <polyline class="arm-head" points="237,374 260,400 283,374"/>
+                <g transform="translate(260 448)"><g class="cross-chip"><circle r="45"/><text y="3">우</text></g></g>
+              </g>
+              <g class="cross-arm" data-dir="left">
+                <line class="arm-line" x1="212" y1="260" x2="130" y2="260" pathLength="100"/>
+                <polyline class="arm-head" points="146,237 120,260 146,283"/>
+                <g transform="translate(72 260)"><g class="cross-chip"><circle r="45"/><text y="3">어</text></g></g>
+              </g>
+              <g class="cross-arm" data-dir="right">
+                <line class="arm-line" x1="308" y1="260" x2="390" y2="260" pathLength="100"/>
+                <polyline class="arm-head" points="374,237 400,260 374,283"/>
+                <g transform="translate(448 260)"><g class="cross-chip"><circle r="45"/><text y="3">아</text></g></g>
+              </g>
+              <circle class="cross-center" id="cross-center" cx="260" cy="260" r="35"/>
+            </svg>
+          </div>
+          <div class="cross-word-row" id="cross-word-row" aria-live="polite">
+            <span class="cross-arrow" id="cross-arrow"></span>
+            <span class="cross-word" id="cross-word"></span>
+            <span class="cross-glyph" id="cross-glyph"></span>
+            <span class="cross-roman" id="cross-roman"></span>
+          </div>
+          <div class="cross-dots" id="cross-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <!-- Letter board -->
+        <div class="board" id="board" hidden tabindex="0" aria-label="Drawing board. Draw the glowing stroke, or press Enter to draw it automatically.">
+          <svg class="letter" id="letter-svg" viewBox="0 0 360 360" role="img" aria-label="Letter being built"></svg>
+        </div>
+
+        <!-- Phrase board -->
+        <div class="phrase-board" id="phrase-board" hidden>
+          <div class="phrase-inner">
+            <div class="phrase-caption">SAY IT · <span class="kr">말해요</span></div>
+            <div class="phrase-meaning" id="phrase-meaning">hello</div>
+            <div class="slots" id="slots" aria-label="Phrase being built"></div>
+            <div class="trace-pad" id="trace-pad" tabindex="0" aria-label="Draw the syllable here, or press Enter to complete it automatically.">
+              <span class="trace-glyph" id="trace-glyph" aria-hidden="true">안</span>
+              <svg class="trace-svg" id="trace-svg" viewBox="0 0 360 360" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="draw-hint" id="draw-hint" aria-hidden="true"><span class="dh-pencil">✎</span>DRAW</div>
+
+        <!-- Final parade -->
+        <div class="final" id="final" hidden>
+          <div class="big-star" aria-hidden="true">★</div>
+          <div class="parade" id="parade" aria-label="All the letters you built"></div>
+          <div class="parade-phrases" id="parade-phrases" aria-label="All the phrases you built"></div>
+        </div>
+
+        <!-- Corner shapes -->
+        <div class="mascot left" id="mascot-stick" aria-hidden="true"></div>
+        <div class="mascot right" id="mascot-circle" aria-hidden="true"></div>
+
+        <!-- Completion badge -->
+        <div class="badge" id="badge" hidden>
+          <span class="glyph" id="badge-glyph">아</span>
+          <span class="roman" id="badge-roman">a</span>
+          <button type="button" class="say" id="btn-say" aria-label="Hear it">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="var(--stage)"/>
+              <path d="M15.5 9.5c1 1.4 1 3.6 0 5M18 7c1.9 2.7 1.9 7.3 0 10" stroke="var(--stage)" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Always visible: skip ahead any time -->
+        <button type="button" class="next-btn" id="btn-next" aria-label="Go to the next letter">NEXT<span class="tri" aria-hidden="true">▶</span></button>
+      </div>
+
+      <!-- Tray -->
+      <div class="tray">
+        <button type="button" class="round-btn" id="btn-reset" aria-label="Start this letter over" hidden>↺</button>
+        <div class="draw-cue" id="draw-cue" hidden role="status" aria-label="Draw a stick">
+          <span class="cue-pencil" aria-hidden="true">✎</span>
+          <span class="cue-shape c-stick" id="cue-shape" aria-hidden="true">ㅣ</span>
+          <span class="cue-label" aria-hidden="true">DRAW</span>
+        </div>
+        <button type="button" class="round-btn" id="btn-show" aria-label="Show me how to draw it" hidden>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke="var(--ink)" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="3.2" fill="var(--short)"/>
+          </svg>
+        </button>
+        <button type="button" class="big-btn" id="btn-play"><span class="tri" aria-hidden="true">▶</span>PLAY</button>
+        <button type="button" class="big-btn" id="btn-skip" hidden>SKIP<span class="tri" aria-hidden="true">▶▶</span></button>
+        <button type="button" class="big-btn" id="btn-replay" hidden><span class="tri" aria-hidden="true">↺</span>AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Letter map -->
+    <div class="map" id="map" hidden role="dialog" aria-modal="true" aria-label="Letter map">
+      <div class="map-card">
+        <div class="map-head">
+          <span class="map-title"><span class="m-stick">ㅣ</span> <span class="m-circle">ㅇ</span></span>
+          <button type="button" class="icon-btn" id="btn-map-close" aria-label="Close the letter map">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="map-grid" id="map-grid"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Shape artwork: pure stick & circle, no faces ---------- */
+        function stickSVG() {
+          return '<svg viewBox="0 0 80 172" aria-hidden="true">' +
+            '<ellipse cx="40" cy="166" rx="24" ry="4.5" fill="var(--ink)" opacity="0.1"/>' +
+            '<g class="bob"><rect x="27" y="4" width="26" height="156" rx="13" fill="var(--stick)"/></g></svg>';
+        }
+        function circleSVG() {
+          return '<svg viewBox="0 0 160 172" aria-hidden="true">' +
+            '<ellipse cx="80" cy="166" rx="42" ry="4.5" fill="var(--ink)" opacity="0.1"/>' +
+            '<g class="bob"><circle cx="80" cy="80" r="62" fill="none" stroke="var(--circle)" stroke-width="26"/></g></svg>';
+        }
+        document.getElementById("duo-stick-art").innerHTML = stickSVG();
+        document.getElementById("duo-circle-art").innerHTML = circleSVG();
+        document.getElementById("mascot-stick").innerHTML = stickSVG();
+        document.getElementById("mascot-circle").innerHTML = circleSVG();
+
+        /* ---------- Letter data ---------- */
+        function circlePath(cx, cy, r) {
+          /* start at the top, draw clockwise, like writing ㅇ */
+          return "M " + cx + " " + (cy - r) +
+            " a " + r + " " + r + " 0 1 1 0 " + (2 * r) +
+            " a " + r + " " + r + " 0 1 1 0 " + (-2 * r);
+        }
+        function line(x1, y1, x2, y2) { return "M " + x1 + " " + y1 + " L " + x2 + " " + y2; }
+        function S(d) { return { type: "stick", d: d, cls: "s-stick" }; }
+        function SH(d) { return { type: "stick", d: d, cls: "s-short" }; }
+        function C(d) { return { type: "circle", d: d, cls: "s-circle" }; }
+
+        var LEVELS = [
+          /* Cross vowels: up, down, left, right */
+          /* 오 is built ㅇ → ㅣ → ㅡ: circle, up-stick, then the long stick */
+          { glyph: "오", roman: "o", say: "오", dir: "↑", parts: [C(circlePath(180, 100, 56)), SH(line(180, 262, 180, 192)), S(line(72, 262, 288, 262))] },
+          { glyph: "우", roman: "u", say: "우", dir: "↓", parts: [C(circlePath(180, 92, 56)), S(line(72, 212, 288, 212)), SH(line(180, 212, 180, 292))] },
+          /* 어 is built ㅇ → ㅡ → ㅣ: circle, left-stick, then the long stick */
+          { glyph: "어", roman: "eo", say: "어", dir: "←", parts: [C(circlePath(102, 180, 56)), SH(line(262, 180, 192, 180)), S(line(262, 58, 262, 302))] },
+          { glyph: "아", roman: "a", say: "아", dir: "→", parts: [C(circlePath(92, 180, 56)), S(line(222, 58, 222, 302)), SH(line(222, 180, 302, 180))] },
+          /* Consonants are sounded with ㅡ (ㄱ = 그), so ㄱ + ㅏ reads 그 + 아 → 가. */
+          /* Basic consonants */
+          { glyph: "ㄱ", roman: "geu", say: "그", parts: [S(line(82, 102, 278, 102)), S(line(278, 102, 278, 282))] },
+          { glyph: "ㄴ", roman: "neu", say: "느", parts: [S(line(92, 82, 92, 272)), S(line(92, 272, 272, 272))] },
+          { glyph: "ㄷ", roman: "deu", say: "드", parts: [S(line(92, 92, 272, 92)), S(line(92, 92, 92, 272)), S(line(92, 272, 272, 272))] },
+          { glyph: "ㅁ", roman: "meu", say: "므", parts: [S(line(92, 92, 268, 92)), S(line(268, 92, 268, 268)), S(line(268, 268, 92, 268)), S(line(92, 268, 92, 92))] },
+          { glyph: "ㅅ", roman: "seu", say: "스", parts: [S(line(180, 82, 92, 282)), S(line(180, 82, 268, 282))] },
+          { glyph: "ㅇ", roman: "eu", say: "으", parts: [C(circlePath(180, 180, 84))] },
+          /* One more stick */
+          { glyph: "ㅋ", roman: "keu", say: "크", parts: [S(line(82, 92, 278, 92)), S(line(278, 92, 278, 282)), SH(line(148, 186, 278, 186))] },
+          { glyph: "ㅌ", roman: "teu", say: "트", parts: [S(line(92, 82, 272, 82)), S(line(92, 82, 92, 278)), S(line(92, 278, 272, 278)), SH(line(92, 180, 238, 180))] },
+          { glyph: "ㅈ", roman: "jeu", say: "즈", parts: [S(line(82, 92, 278, 92)), S(line(180, 92, 92, 282)), S(line(180, 92, 268, 282))] },
+          { glyph: "ㅂ", roman: "beu", say: "브", parts: [S(line(102, 82, 102, 278)), S(line(258, 82, 258, 278)), S(line(102, 180, 258, 180)), S(line(102, 278, 258, 278))] },
+          { glyph: "ㅎ", roman: "heu", say: "흐", parts: [SH(line(180, 52, 180, 108)), S(line(92, 140, 268, 140)), C(circlePath(180, 238, 54))] },
+          /* Longer / split */
+          { glyph: "ㅊ", roman: "cheu", say: "츠", parts: [SH(line(180, 46, 180, 92)), S(line(82, 126, 278, 126)), S(line(180, 126, 92, 292)), S(line(180, 126, 268, 292))] },
+          { glyph: "ㅍ", roman: "peu", say: "프", parts: [S(line(72, 92, 288, 92)), S(line(124, 92, 124, 268)), S(line(236, 92, 236, 268)), S(line(72, 268, 288, 268))] },
+          /* The path */
+          { glyph: "ㄹ", roman: "reu", say: "르", parts: [S(line(92, 78, 268, 78)), S(line(268, 78, 268, 162)), S(line(268, 162, 92, 162)), S(line(92, 162, 92, 282)), S(line(92, 282, 268, 282))] },
+          /* Mix it: consonant + vowel become one syllable — 그 + 오 → 고.
+             First the vowel sits below (ㅗ), then beside (ㅏ); 사·하 lead into the phrases. */
+          { glyph: "고", roman: "go", say: "고", dir: "+", mix: { cons: "그", vowel: "오", consCount: 2 },
+            parts: [S(line(82, 78, 262, 78)), S(line(262, 78, 262, 182)), SH(line(180, 262, 180, 202)), S(line(72, 262, 288, 262))] },
+          { glyph: "노", roman: "no", say: "노", dir: "+", mix: { cons: "느", vowel: "오", consCount: 2 },
+            parts: [S(line(92, 72, 92, 182)), S(line(92, 182, 262, 182)), SH(line(180, 262, 180, 202)), S(line(72, 262, 288, 262))] },
+          { glyph: "가", roman: "ga", say: "가", dir: "+", mix: { cons: "그", vowel: "아", consCount: 2 },
+            parts: [S(line(58, 108, 188, 108)), S(line(188, 108, 188, 252)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] },
+          { glyph: "나", roman: "na", say: "나", dir: "+", mix: { cons: "느", vowel: "아", consCount: 2 },
+            parts: [S(line(68, 88, 68, 252)), S(line(68, 252, 198, 252)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] },
+          { glyph: "사", roman: "sa", say: "사", dir: "+", mix: { cons: "스", vowel: "아", consCount: 2 },
+            parts: [S(line(128, 82, 52, 268)), S(line(128, 82, 204, 268)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] },
+          { glyph: "하", roman: "ha", say: "하", dir: "+", mix: { cons: "흐", vowel: "아", consCount: 3 },
+            parts: [SH(line(128, 52, 128, 102)), S(line(58, 132, 198, 132)), C(circlePath(128, 218, 52)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] }
+        ];
+
+        /* Next learning: say it — trace each syllable by hand */
+        var PHRASES = [
+          { glyph: "안녕하세요", roman: "annyeonghaseyo", meaning: "hello", say: "안녕하세요",
+            syllables: [["안", "an"], ["녕", "nyeong"], ["하", "ha"], ["세", "se"], ["요", "yo"]] },
+          { glyph: "감사합니다", roman: "gamsahamnida", meaning: "thank you", say: "감사합니다",
+            syllables: [["감", "gam"], ["사", "sa"], ["합", "ham"], ["니", "ni"], ["다", "da"]] },
+          { glyph: "사랑해요", roman: "saranghaeyo", meaning: "I love you", say: "사랑해요",
+            syllables: [["사", "sa"], ["랑", "rang"], ["해", "hae"], ["요", "yo"]] },
+          { glyph: "잘 자요", roman: "jal jayo", meaning: "good night", say: "잘 자요", spaces: [0],
+            syllables: [["잘", "jal"], ["자", "ja"], ["요", "yo"]] }
+        ];
+        var TOTAL = LEVELS.length + PHRASES.length;
+        function isPhraseLevel(i) { return i >= LEVELS.length && i < TOTAL; }
+        function currentItem() {
+          return isPhraseLevel(level) ? PHRASES[level - LEVELS.length] : LEVELS[level];
+        }
+        function totalSteps() {
+          return isPhraseLevel(level) ? currentItem().syllables.length : LEVELS[level].parts.length;
+        }
+
+        /* ---------- Elements ---------- */
+        var stage = document.getElementById("stage");
+        var introEl = document.getElementById("intro");
+        var boardEl = document.getElementById("board");
+        var finalEl = document.getElementById("final");
+        var letterSvg = document.getElementById("letter-svg");
+        var levelPill = document.getElementById("level-pill");
+        var levelDir = document.getElementById("level-dir");
+        var levelNum = document.getElementById("level-num");
+        var badge = document.getElementById("badge");
+        var badgeGlyph = document.getElementById("badge-glyph");
+        var badgeRoman = document.getElementById("badge-roman");
+        var drawCue = document.getElementById("draw-cue");
+        var cueShape = document.getElementById("cue-shape");
+        var btnShow = document.getElementById("btn-show");
+        var btnReset = document.getElementById("btn-reset");
+        var btnPlay = document.getElementById("btn-play");
+        var btnNext = document.getElementById("btn-next");
+        var btnReplay = document.getElementById("btn-replay");
+        var mascotStick = document.getElementById("mascot-stick");
+        var mascotCircle = document.getElementById("mascot-circle");
+        var starCount = document.getElementById("star-count");
+        var starsEl = document.getElementById("stars");
+        var progressEl = document.getElementById("progress");
+        var progressFill = document.getElementById("progress-fill");
+        var mapEl = document.getElementById("map");
+        var mapGrid = document.getElementById("map-grid");
+        var phraseBoard = document.getElementById("phrase-board");
+        var phraseMeaning = document.getElementById("phrase-meaning");
+        var slotsEl = document.getElementById("slots");
+        var tracePad = document.getElementById("trace-pad");
+        var traceGlyph = document.getElementById("trace-glyph");
+        var traceSvg = document.getElementById("trace-svg");
+        var drawHint = document.getElementById("draw-hint");
+        var crossEl = document.getElementById("cross-intro");
+        var crossCenter = document.getElementById("cross-center");
+        var crossWordRow = document.getElementById("cross-word-row");
+        var crossArrow = document.getElementById("cross-arrow");
+        var crossWord = document.getElementById("cross-word");
+        var crossGlyph = document.getElementById("cross-glyph");
+        var crossRoman = document.getElementById("cross-roman");
+        var crossDots = document.getElementById("cross-dots").children;
+        var crossArms = crossEl.querySelectorAll(".cross-arm");
+        var btnSkip = document.getElementById("btn-skip");
+        var mixEq = document.getElementById("mix-eq");
+        var mixCons = document.getElementById("mix-cons");
+        var mixVowel = document.getElementById("mix-vowel");
+        var mixResult = document.getElementById("mix-result");
+
+        /* ---------- State ---------- */
+        var level = -1; /* -1 intro, 0..TOTAL-1 play, TOTAL final */
+        var step = 0;
+        var wrongs = 0;
+        var locked = false;
+        var done = {};
+        var soundOn = true;
+        var hintTimer = null;
+        var drawLearned = false;
+        var crossSeen = false; /* the directions intro plays once, before the vowels */
+        var crossPlaying = false;
+        var crossTimers = [];
+        var mixSayTimer = null;
+
+        /* ---------- Sound ---------- */
+        var audioCtx = null;
+        function ensureAudio() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        }
+        function tone(freq, at, dur, type, vol) {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime + at;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.05);
+        }
+        function popSound() {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, t);
+          osc.frequency.exponentialRampToValueAtTime(880, t + 0.12);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.22);
+        }
+        function wrongSound() { tone(160, 0, 0.22, "triangle", 0.14); tone(130, 0.09, 0.24, "triangle", 0.12); }
+        function winSound() {
+          [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.34, "sine", 0.17); });
+        }
+        function speak(text) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "ko-KR";
+            u.rate = 0.82;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { u.voice = voices[i]; break; }
+            }
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is a bonus */ }
+        }
+        /* "그. 오." — the two sounds that are about to mix, queued in order */
+        function speakSeq(texts) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var voices = window.speechSynthesis.getVoices();
+            var koVoice = null;
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { koVoice = voices[i]; break; }
+            }
+            texts.forEach(function (text) {
+              var u = new SpeechSynthesisUtterance(text);
+              u.lang = "ko-KR";
+              u.rate = 0.78;
+              if (koVoice) u.voice = koVoice;
+              window.speechSynthesis.speak(u);
+            });
+          } catch (e) { /* speech is a bonus */ }
+        }
+        /* "Up. 오." — the English direction, then the vowel it makes */
+        function speakDirection(en, ko) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var uEn = new SpeechSynthesisUtterance(en);
+            uEn.lang = "en-US";
+            uEn.rate = 0.92;
+            var uKo = new SpeechSynthesisUtterance(ko);
+            uKo.lang = "ko-KR";
+            uKo.rate = 0.82;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { uKo.voice = voices[i]; break; }
+            }
+            window.speechSynthesis.speak(uEn);
+            window.speechSynthesis.speak(uKo);
+          } catch (e) { /* speech is a bonus */ }
+        }
+
+        /* ---------- FX ---------- */
+        var FX_COLORS = ["var(--stick)", "var(--circle)", "var(--short)"];
+        function confetti(count) {
+          if (reduced) return;
+          var rect = stage.getBoundingClientRect();
+          for (var i = 0; i < count; i++) {
+            var el = document.createElement("span");
+            var isCircle = Math.random() < 0.4;
+            el.className = "confetti " + (isCircle ? "circle-piece" : "stick-piece");
+            var color = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+            if (isCircle) el.style.borderColor = color; else el.style.background = color;
+            el.style.left = (Math.random() * rect.width) + "px";
+            stage.appendChild(el);
+            var drift = (Math.random() - 0.5) * 140;
+            var fall = rect.height + 80;
+            var spin = (Math.random() - 0.5) * 540;
+            var anim = el.animate([
+              { transform: "translate(0,-40px) rotate(0deg)", opacity: 0 },
+              { opacity: 1, offset: 0.12 },
+              { transform: "translate(" + drift + "px," + fall + "px) rotate(" + spin + "deg)", opacity: 0.85 }
+            ], { duration: 1900 + Math.random() * 1300, delay: Math.random() * 350, easing: "cubic-bezier(0.2,0.6,0.6,1)" });
+            (function (node) { anim.onfinish = function () { node.remove(); }; })(el);
+          }
+        }
+        function burst() {
+          if (reduced) return;
+          var rect = stage.getBoundingClientRect();
+          var cx = rect.width / 2, cy = rect.height * 0.42;
+          for (var i = 0; i < 10; i++) {
+            var el = document.createElement("span");
+            el.className = "burst";
+            el.style.background = FX_COLORS[i % FX_COLORS.length];
+            el.style.left = cx + "px";
+            el.style.top = cy + "px";
+            stage.appendChild(el);
+            var angle = (i / 10) * Math.PI * 2;
+            var dist = 60 + Math.random() * 50;
+            var anim = el.animate([
+              { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+              { transform: "translate(" + (Math.cos(angle) * dist - 4) + "px," + (Math.sin(angle) * dist - 4) + "px) scale(0.2)", opacity: 0 }
+            ], { duration: 520, easing: "ease-out" });
+            (function (node) { anim.onfinish = function () { node.remove(); }; })(el);
+          }
+        }
+        function react(mascot, cls) {
+          mascot.classList.remove("jump", "wobble");
+          void mascot.offsetWidth;
+          mascot.classList.add(cls);
+          setTimeout(function () { mascot.classList.remove(cls); }, 650);
+        }
+
+        /* ---------- Rendering ---------- */
+        function strokeEl(d, cls, plain) {
+          return '<path class="stroke ' + cls + '" d="' + d + '"' + (plain ? "" : ' pathLength="100"') + "/>";
+        }
+        function updateHud() {
+          var count = Object.keys(done).length;
+          starCount.textContent = count;
+          progressFill.style.width = (count / TOTAL * 100) + "%";
+          progressEl.setAttribute("aria-valuenow", count);
+        }
+        function showTray(mode) {
+          btnPlay.hidden = mode !== "intro";
+          btnSkip.hidden = mode !== "cross";
+          btnReplay.hidden = mode !== "final";
+          var playing = mode === "play" || mode === "phrase";
+          drawCue.hidden = !playing;
+          btnShow.hidden = !playing;
+          btnReset.hidden = !(playing || mode === "complete");
+          /* btnNext lives on the stage and is never hidden */
+        }
+        function clearHint() {
+          if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+        }
+        function hintCorrect() {
+          if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
+          if (isPhraseLevel(level)) flashGlyph();
+          else demoStroke();
+        }
+        function armHint() {
+          clearHint();
+          if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
+          hintTimer = setTimeout(hintCorrect, 5200);
+        }
+        /* 그 + 오 → ? — the side being drawn lights up; the result lands last */
+        function updateMixEq() {
+          var lv = LEVELS[level];
+          if (!lv || !lv.mix) { mixEq.hidden = true; return; }
+          mixEq.hidden = false;
+          mixCons.textContent = lv.mix.cons;
+          mixVowel.textContent = lv.mix.vowel;
+          var consDone = step >= lv.mix.consCount;
+          var allDone = step >= lv.parts.length;
+          mixCons.className = "mix-chip" + (consDone ? " done" : " active");
+          mixVowel.className = "mix-chip" + (allDone ? " done" : consDone ? " active" : "");
+          mixResult.textContent = allDone ? lv.glyph : "?";
+          mixResult.className = "mix-chip result" + (allDone ? " filled" : "");
+          mixEq.setAttribute("aria-label",
+            lv.mix.cons + " plus " + lv.mix.vowel + (allDone ? " makes " + lv.glyph : ""));
+        }
+        function renderLevel(animateLast) {
+          var lv = LEVELS[level];
+          var html = "";
+          lv.parts.forEach(function (p) { html += strokeEl(p.d, "guide", true); });
+          for (var i = 0; i < step; i++) html += strokeEl(lv.parts[i].d, lv.parts[i].cls);
+          letterSvg.innerHTML = html;
+          demoEl = null;
+          letterSvg.setAttribute("aria-label", "Draw the letter " + lv.glyph);
+          if (step < lv.parts.length) {
+            var guidePaths = letterSvg.querySelectorAll("path");
+            if (guidePaths[step]) {
+              guidePaths[step].classList.add("next-guide");
+              var startPt = guidePaths[step].getPointAtLength(0);
+              var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              dot.setAttribute("class", "start-dot");
+              dot.setAttribute("cx", startPt.x);
+              dot.setAttribute("cy", startPt.y);
+              dot.setAttribute("r", 11);
+              letterSvg.appendChild(dot);
+            }
+          }
+          if (animateLast && step > 0 && !reduced) {
+            var paths = letterSvg.querySelectorAll("path");
+            var last = paths[paths.length - 1];
+            if (last) {
+              last.style.strokeDasharray = "100";
+              last.style.strokeDashoffset = "100";
+              last.getBoundingClientRect();
+              last.animate(
+                [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }],
+                { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+              );
+            }
+          }
+          levelNum.textContent = ("0" + (level + 1)).slice(-2) + " / " + TOTAL;
+          levelDir.textContent = lv.dir || "";
+          levelDir.style.display = lv.dir ? "" : "none";
+          updateMixEq();
+          updateCue();
+        }
+        function hideBadge() {
+          badge.classList.remove("show");
+          badge.hidden = true;
+        }
+        function renderSlots(justPlaced) {
+          var ph = currentItem();
+          slotsEl.innerHTML = "";
+          ph.syllables.forEach(function (syl, i) {
+            var slot = document.createElement("span");
+            slot.className = "slot" +
+              (i < step ? " filled" : "") +
+              (justPlaced && i === step - 1 ? " just-filled" : "") +
+              (i === step ? " next" : "") +
+              (ph.spaces && ph.spaces.indexOf(i) !== -1 ? " space-after" : "");
+            slot.textContent = syl[0];
+            slotsEl.appendChild(slot);
+          });
+        }
+        function setupPhrase() {
+          var ph = currentItem();
+          phraseMeaning.textContent = ph.meaning;
+          phraseBoard.classList.remove("celebrate");
+          levelNum.textContent = ("0" + (level + 1)).slice(-2) + " / " + TOTAL;
+          levelDir.textContent = "→";
+          levelDir.style.display = "";
+          renderSlots(false);
+          setupTrace();
+        }
+        function goLevel(i) {
+          stopCross();
+          level = i;
+          step = 0;
+          wrongs = 0;
+          locked = false;
+          cancelDrawing();
+          introEl.hidden = true;
+          finalEl.hidden = true;
+          hideBadge();
+          levelPill.hidden = false;
+          mascotStick.style.display = "";
+          mascotCircle.style.display = "";
+          drawHint.classList.toggle("show", !drawLearned);
+          if (mixSayTimer) { clearTimeout(mixSayTimer); mixSayTimer = null; }
+          if (isPhraseLevel(i)) {
+            boardEl.hidden = true;
+            phraseBoard.hidden = false;
+            mixEq.hidden = true;
+            setupPhrase();
+            showTray("phrase");
+          } else {
+            phraseBoard.hidden = true;
+            boardEl.hidden = false;
+            boardEl.classList.remove("celebrate");
+            showTray("play");
+            renderLevel(false);
+            if (LEVELS[i].mix) {
+              mixEq.classList.remove("pop");
+              void mixEq.offsetWidth;
+              mixEq.classList.add("pop");
+              /* hear the two sounds first: 그, 오 — then draw them together */
+              var mixLevel = i;
+              mixSayTimer = setTimeout(function () {
+                if (level === mixLevel && step === 0) {
+                  speakSeq([LEVELS[mixLevel].mix.cons, LEVELS[mixLevel].mix.vowel]);
+                }
+              }, 450);
+            }
+          }
+          armHint();
+        }
+        function goIntro() {
+          stopCross();
+          level = -1;
+          introEl.hidden = false;
+          boardEl.hidden = true;
+          phraseBoard.hidden = true;
+          finalEl.hidden = true;
+          hideBadge();
+          mixEq.hidden = true;
+          levelPill.hidden = true;
+          drawHint.classList.remove("show");
+          mascotStick.style.display = "none";
+          mascotCircle.style.display = "none";
+          showTray("intro");
+          clearHint();
+        }
+        function goFinal() {
+          stopCross();
+          level = TOTAL;
+          introEl.hidden = true;
+          boardEl.hidden = true;
+          phraseBoard.hidden = true;
+          finalEl.hidden = false;
+          hideBadge();
+          mixEq.hidden = true;
+          levelPill.hidden = true;
+          drawHint.classList.remove("show");
+          mascotStick.style.display = "";
+          mascotCircle.style.display = "";
+          showTray("final");
+          clearHint();
+          confetti(56);
+          winSound();
+          react(mascotStick, "jump");
+          react(mascotCircle, "jump");
+        }
+
+        /* ---------- Cross-directions intro (once, before the vowel game) ---------- */
+        var CROSS_DIRS = [
+          { arrow: "↑", word: "UP", say: "Up", glyph: "오", roman: "o", tones: [523, 784] },
+          { arrow: "↓", word: "DOWN", say: "Down", glyph: "우", roman: "u", tones: [784, 523] },
+          { arrow: "←", word: "LEFT", say: "Left", glyph: "어", roman: "eo", tones: [587, 440] },
+          { arrow: "→", word: "RIGHT", say: "Right", glyph: "아", roman: "a", tones: [659, 880] }
+        ];
+        function crossAt(ms, fn) { crossTimers.push(setTimeout(fn, ms)); }
+        function stopCross() {
+          crossTimers.forEach(function (t) { clearTimeout(t); });
+          crossTimers = [];
+          if (crossPlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          crossPlaying = false;
+          crossEl.hidden = true;
+        }
+        function setCrossWord(arrow, word, glyph, roman) {
+          crossArrow.textContent = arrow;
+          crossWord.textContent = word;
+          crossGlyph.textContent = glyph;
+          crossRoman.textContent = roman;
+          crossWordRow.classList.remove("pop");
+          void crossWordRow.offsetWidth;
+          crossWordRow.classList.add("pop");
+        }
+        function startCrossIntro() {
+          crossSeen = true;
+          crossPlaying = true;
+          level = -2; /* between the title (-1) and the first vowel (0) */
+          step = 0;
+          locked = false;
+          cancelDrawing();
+          clearHint();
+          introEl.hidden = true;
+          boardEl.hidden = true;
+          phraseBoard.hidden = true;
+          finalEl.hidden = true;
+          hideBadge();
+          levelPill.hidden = true;
+          drawHint.classList.remove("show");
+          mascotStick.style.display = "";
+          mascotCircle.style.display = "";
+          for (var i = 0; i < crossArms.length; i++) crossArms[i].classList.remove("active", "done");
+          for (var j = 0; j < crossDots.length; j++) crossDots[j].classList.remove("on");
+          crossArrow.textContent = "";
+          crossWord.textContent = "";
+          crossGlyph.textContent = "";
+          crossRoman.textContent = "";
+          crossEl.hidden = false;
+          showTray("cross");
+
+          var lead = reduced ? 250 : 750;
+          var stepDur = reduced ? 600 : 1500;
+          var hold = reduced ? 700 : 1600;
+          CROSS_DIRS.forEach(function (dir, i) {
+            crossAt(lead + i * stepDur, function () {
+              if (!crossPlaying) return;
+              if (i > 0) {
+                crossArms[i - 1].classList.remove("active");
+                crossArms[i - 1].classList.add("done");
+              }
+              crossArms[i].classList.add("active");
+              crossDots[i].classList.add("on");
+              crossCenter.classList.remove("pulse");
+              void crossCenter.getBoundingClientRect();
+              crossCenter.classList.add("pulse");
+              setCrossWord(dir.arrow, dir.word, dir.glyph, dir.roman);
+              tone(dir.tones[0], 0, 0.28, "sine", 0.15);
+              tone(dir.tones[1], 0.15, 0.34, "sine", 0.15);
+              speakDirection(dir.say, dir.glyph);
+            });
+          });
+          crossAt(lead + CROSS_DIRS.length * stepDur, function () {
+            if (!crossPlaying) return;
+            for (var k = 0; k < crossArms.length; k++) {
+              crossArms[k].classList.remove("done");
+              crossArms[k].classList.add("active");
+            }
+            setCrossWord("✎", "YOUR TURN", "오", "o");
+            [523, 659, 784].forEach(function (f, i) { tone(f, i * 0.11, 0.34, "sine", 0.16); });
+            react(mascotStick, "jump");
+            react(mascotCircle, "jump");
+          });
+          crossAt(lead + CROSS_DIRS.length * stepDur + hold, finishCrossIntro);
+        }
+        function finishCrossIntro() {
+          stopCross();
+          goLevel(0); /* straight into the first vowel: 오, up */
+        }
+        /* PLAY (and NEXT from the title) runs the intro once, then the game */
+        function startGame() {
+          if (crossSeen) goLevel(0);
+          else startCrossIntro();
+        }
+
+        /* ---------- Gameplay ---------- */
+        function completeLevel() {
+          var lv = currentItem();
+          var isNew = !done[level];
+          done[level] = true;
+          updateHud();
+          if (isNew) {
+            starsEl.classList.remove("bump");
+            void starsEl.offsetWidth;
+            starsEl.classList.add("bump");
+          }
+          clearHint();
+          drawHint.classList.remove("show");
+          boardEl.classList.remove("celebrate");
+          phraseBoard.classList.remove("celebrate");
+          void boardEl.offsetWidth;
+          boardEl.classList.add("celebrate");
+          phraseBoard.classList.add("celebrate");
+          badge.classList.toggle("phrase", isPhraseLevel(level));
+          badgeGlyph.textContent = lv.glyph;
+          badgeRoman.textContent = isPhraseLevel(level) ? lv.roman + " · " + lv.meaning : lv.roman;
+          badge.hidden = false;
+          requestAnimationFrame(function () { badge.classList.add("show"); });
+          showTray("complete");
+          confetti(26);
+          winSound();
+          react(mascotStick, "jump");
+          react(mascotCircle, "jump");
+          var sayLevel = level;
+          setTimeout(function () { if (level === sayLevel) speak(lv.say); }, 420);
+        }
+        function placePiece() {
+          step++;
+          wrongs = 0;
+          drawLearned = true;
+          drawHint.classList.remove("show");
+          renderLevel(true);
+          burst();
+          popSound();
+          react(step % 2 ? mascotStick : mascotCircle, "jump");
+          /* mixing: finishing each side says its sound — 그, then 오, then 고 */
+          var mixLv = LEVELS[level];
+          if (mixLv.mix && step === mixLv.mix.consCount) speak(mixLv.mix.cons);
+          else if (mixLv.mix && step === mixLv.parts.length) speak(mixLv.mix.vowel);
+          if (step >= LEVELS[level].parts.length) {
+            var doneLevel = level;
+            setTimeout(function () {
+              if (level === doneLevel && step >= totalSteps()) completeLevel();
+            }, reduced ? 60 : 360);
+          } else {
+            armHint();
+          }
+        }
+        function shakeBtn(el) {
+          el.classList.remove("shake");
+          void el.offsetWidth;
+          el.classList.add("shake");
+        }
+        function wrongStroke() {
+          wrongs++;
+          wrongSound();
+          react(step % 2 ? mascotCircle : mascotStick, "wobble");
+          shakeBtn(drawCue);
+          if (wrongs >= 2) {
+            wrongs = 0;
+            setTimeout(function () {
+              if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
+              if (isPhraseLevel(level)) flashGlyph(); else demoStroke();
+            }, 380);
+          } else {
+            armHint();
+          }
+        }
+        function placeSyllable() {
+          var ph = currentItem();
+          var placed = ph.syllables[step][0];
+          step++;
+          wrongs = 0;
+          drawLearned = true;
+          drawHint.classList.remove("show");
+          renderSlots(true);
+          popSound();
+          burst();
+          react(step % 2 ? mascotStick : mascotCircle, "jump");
+          if (step >= ph.syllables.length) {
+            traceStrokes = [];
+            traceSvg.innerHTML = "";
+            traceGlyph.style.opacity = "0.92";
+            tracePad.classList.add("good");
+            var doneLevel = level;
+            setTimeout(function () {
+              if (level === doneLevel && step >= totalSteps()) completeLevel();
+            }, reduced ? 60 : 560);
+          } else {
+            speak(placed);
+            setupTrace();
+            armHint();
+          }
+        }
+        /* Show me: watch the stroke draw itself */
+        btnShow.addEventListener("click", function () {
+          ensureAudio();
+          clearHint();
+          if (isPhraseLevel(level)) flashGlyph();
+          else demoStroke();
+          armHint();
+        });
+        /* Keyboard: Enter draws it for you */
+        boardEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            ensureAudio();
+            autoDrawStroke();
+          }
+        });
+        tracePad.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            ensureAudio();
+            if (isPhraseLevel(level) && step < totalSteps() && !locked) placeSyllable();
+          }
+        });
+        btnReset.addEventListener("click", function () {
+          ensureAudio();
+          if (level < 0 || level >= TOTAL) return;
+          if (isPhraseLevel(level) && step < totalSteps() && (traceStrokes.length || drawing)) {
+            cancelDrawing();
+            clearTrace();
+            armHint();
+            return;
+          }
+          goLevel(level);
+        });
+        btnPlay.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          startGame();
+        });
+        btnSkip.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          finishCrossIntro();
+        });
+        btnNext.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          if (level === -2) finishCrossIntro(); /* NEXT skips the intro video */
+          else if (level < 0) startGame();
+          else if (level >= TOTAL) goIntro();
+          else if (level + 1 >= TOTAL) goFinal();
+          else goLevel(level + 1);
+        });
+        btnReplay.addEventListener("click", function () {
+          ensureAudio();
+          done = {};
+          updateHud();
+          startGame(); /* intro already seen: straight back to 오 */
+        });
+        document.getElementById("btn-say").addEventListener("click", function () {
+          ensureAudio();
+          if (level >= 0 && level < TOTAL) speak(currentItem().say);
+        });
+
+        /* ---------- Draw it yourself ---------- */
+        var NS = "http://www.w3.org/2000/svg";
+        var drawing = null; /* the stroke under the finger right now */
+        var demoEl = null;
+        var traceStrokes = []; /* finished strokes of the current syllable */
+        var traceMask = []; /* sampled points of the syllable glyph */
+        var traceCov = 0;
+        var flashTimer = null;
+
+        function cancelDrawing() {
+          if (drawing) { drawing.el.remove(); drawing = null; }
+          demoEl = null;
+        }
+        function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        function svgPoint(e, el) {
+          var r = el.getBoundingClientRect();
+          return {
+            x: clamp((e.clientX - r.left) / r.width * 360, -24, 384),
+            y: clamp((e.clientY - r.top) / r.height * 360, -24, 384)
+          };
+        }
+        function pointsToPath(points) {
+          var d = "M " + points[0].x.toFixed(1) + " " + points[0].y.toFixed(1);
+          for (var i = 1; i < points.length; i++) {
+            d += " L " + points[i].x.toFixed(1) + " " + points[i].y.toFixed(1);
+          }
+          return d;
+        }
+        function ptDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+        /* How much of targetPts lies within radius of the drawn points */
+        function coverageOf(targetPts, drawnPts, radius) {
+          if (!targetPts.length || !drawnPts.length) return 0;
+          var hit = 0;
+          for (var i = 0; i < targetPts.length; i++) {
+            for (var j = 0; j < drawnPts.length; j++) {
+              if (ptDist(targetPts[i], drawnPts[j]) <= radius) { hit++; break; }
+            }
+          }
+          return hit / targetPts.length;
+        }
+        function fadeOut(el) {
+          if (reduced || !el.animate) { el.remove(); return; }
+          var anim = el.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+          anim.onfinish = function () { el.remove(); };
+        }
+        function updateCue() {
+          if (level < 0 || level >= TOTAL) return;
+          if (isPhraseLevel(level)) {
+            var syl = currentItem().syllables[Math.min(step, totalSteps() - 1)][0];
+            cueShape.textContent = syl;
+            cueShape.className = "cue-shape c-syllable";
+            drawCue.setAttribute("aria-label", "Draw " + syl);
+          } else {
+            var part = LEVELS[level].parts[Math.min(step, LEVELS[level].parts.length - 1)];
+            cueShape.textContent = part.type === "circle" ? "ㅇ" : "ㅣ";
+            cueShape.className = "cue-shape " +
+              (part.type === "circle" ? "c-circle" : part.cls === "s-short" ? "c-short" : "c-stick");
+            drawCue.setAttribute("aria-label", part.type === "circle" ? "Draw a circle" : "Draw a stick");
+          }
+        }
+
+        /* Watch the next stroke draw itself */
+        function demoStroke() {
+          if (level < 0 || level >= LEVELS.length || step >= LEVELS[level].parts.length) return;
+          if (demoEl) demoEl.remove();
+          var el = document.createElementNS(NS, "path");
+          el.setAttribute("class", "stroke demo");
+          el.setAttribute("d", LEVELS[level].parts[step].d);
+          el.setAttribute("pathLength", "100");
+          letterSvg.appendChild(el);
+          demoEl = el;
+          if (reduced) {
+            setTimeout(function () { if (demoEl === el) { el.remove(); demoEl = null; } }, 1000);
+            return;
+          }
+          el.style.strokeDasharray = "100";
+          el.style.strokeDashoffset = "100";
+          var anim = el.animate(
+            [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }],
+            { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+          );
+          anim.onfinish = function () {
+            setTimeout(function () {
+              if (demoEl === el) { fadeOut(el); demoEl = null; }
+            }, 380);
+          };
+        }
+        function autoDrawStroke() {
+          if (locked || level < 0 || level >= LEVELS.length) return;
+          if (step >= LEVELS[level].parts.length) return;
+          var atLevel = level, atStep = step;
+          demoStroke();
+          locked = true;
+          setTimeout(function () {
+            locked = false;
+            if (level === atLevel && step === atStep) placePiece();
+          }, reduced ? 60 : 760);
+        }
+
+        /* ----- letter strokes ----- */
+        function startLetterStroke(e) {
+          if (drawing || locked) return;
+          if (level < 0 || level >= LEVELS.length || step >= LEVELS[level].parts.length) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          ensureAudio();
+          clearHint();
+          var guide = letterSvg.querySelectorAll("path")[step];
+          if (!guide) return;
+          var total = guide.getTotalLength();
+          var n = Math.max(10, Math.round(total / 9));
+          var samples = [];
+          for (var i = 0; i <= n; i++) {
+            var gp = guide.getPointAtLength(total * i / n);
+            samples.push({ x: gp.x, y: gp.y });
+          }
+          var pt = svgPoint(e, letterSvg);
+          var el = document.createElementNS(NS, "path");
+          el.setAttribute("class", "stroke ink " + LEVELS[level].parts[step].cls);
+          el.setAttribute("d", pointsToPath([pt]));
+          letterSvg.appendChild(el);
+          var dot = letterSvg.querySelector(".start-dot");
+          if (dot) dot.style.opacity = "0";
+          drawing = {
+            kind: "letter", id: e.pointerId, points: [pt], el: el, len: 0,
+            level: level, step: step, guide: guide,
+            target: { points: samples, length: total }
+          };
+          if (boardEl.setPointerCapture) {
+            try { boardEl.setPointerCapture(e.pointerId); } catch (err) { /* window still gets moves */ }
+          }
+          e.preventDefault();
+        }
+        function endLetterStroke(cancelled) {
+          var d = drawing;
+          drawing = null;
+          if (cancelled || level !== d.level || step !== d.step) {
+            d.el.remove();
+            if (!cancelled) return;
+            armHint();
+            return;
+          }
+          if (d.len < 14) { /* a tap asks: show me */
+            d.el.remove();
+            demoStroke();
+            armHint();
+            return;
+          }
+          var part = LEVELS[d.level].parts[d.step];
+          var cov = coverageOf(d.target.points, d.points, 40);
+          var prec = coverageOf(d.points, d.target.points, 48);
+          var ratio = d.len / Math.max(1, d.target.length);
+          var covNeed = part.cls === "s-short" ? 0.62 : 0.7;
+          if (cov >= covNeed && prec >= 0.38 && ratio >= 0.42 && ratio <= 2.8) {
+            placePiece(); /* the clean stroke snaps in over the ink */
+          } else {
+            fadeOut(d.el);
+            d.guide.classList.add("target-wrong");
+            setTimeout(function () { d.guide.classList.remove("target-wrong"); }, 480);
+            wrongStroke();
+          }
+        }
+
+        /* ----- phrase tracing ----- */
+        function buildTraceMask(glyph) {
+          traceMask = [];
+          try {
+            var c = document.createElement("canvas");
+            c.width = 360; c.height = 360;
+            var ctx = c.getContext("2d");
+            ctx.font = '700 252px "Pretendard Variable", Pretendard, sans-serif';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#000";
+            ctx.fillText(glyph, 180, 186);
+            var data = ctx.getImageData(0, 0, 360, 360).data;
+            for (var y = 3; y < 360; y += 6) {
+              for (var x = 3; x < 360; x += 6) {
+                if (data[(y * 360 + x) * 4 + 3] > 120) traceMask.push({ x: x, y: y });
+              }
+            }
+          } catch (err) { traceMask = []; }
+        }
+        function setupTrace() {
+          var syl = currentItem().syllables[step][0];
+          traceStrokes = [];
+          traceCov = 0;
+          traceSvg.innerHTML = "";
+          traceGlyph.textContent = syl;
+          traceGlyph.style.opacity = "0.13";
+          tracePad.classList.remove("good");
+          tracePad.setAttribute("aria-label",
+            "Draw " + syl + " here, or press Enter to complete it automatically.");
+          buildTraceMask(syl);
+          updateCue();
+        }
+        function clearTrace() {
+          traceStrokes = [];
+          traceCov = 0;
+          traceSvg.innerHTML = "";
+          traceGlyph.style.opacity = "0.13";
+          tracePad.classList.remove("good");
+        }
+        function flashGlyph() {
+          if (!isPhraseLevel(level)) return;
+          traceGlyph.style.opacity = "0.55";
+          if (flashTimer) clearTimeout(flashTimer);
+          flashTimer = setTimeout(function () {
+            traceGlyph.style.opacity = String(0.13 + traceCov * 0.55);
+          }, 680);
+        }
+        function allTracePoints(extra) {
+          var pts = [];
+          traceStrokes.forEach(function (stroke) { pts = pts.concat(stroke); });
+          if (extra) pts = pts.concat(extra);
+          return pts;
+        }
+        function livePhraseFeedback(extra) {
+          if (!traceMask.length) return;
+          traceCov = coverageOf(traceMask, allTracePoints(extra), 27);
+          traceGlyph.style.opacity = String(0.13 + traceCov * 0.55);
+          tracePad.classList.toggle("good", traceCov >= 0.5);
+        }
+        function startPhraseStroke(e) {
+          if (drawing || locked) return;
+          if (!isPhraseLevel(level) || step >= totalSteps()) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          ensureAudio();
+          clearHint();
+          var pt = svgPoint(e, traceSvg);
+          var el = document.createElementNS(NS, "path");
+          el.setAttribute("class", "trace-ink");
+          el.setAttribute("d", pointsToPath([pt]));
+          traceSvg.appendChild(el);
+          drawing = {
+            kind: "phrase", id: e.pointerId, points: [pt], el: el, len: 0,
+            level: level, step: step, lastLive: 0
+          };
+          if (tracePad.setPointerCapture) {
+            try { tracePad.setPointerCapture(e.pointerId); } catch (err) { /* window still gets moves */ }
+          }
+          e.preventDefault();
+        }
+        function endPhraseStroke(cancelled) {
+          var d = drawing;
+          drawing = null;
+          if (cancelled || level !== d.level || step !== d.step) {
+            d.el.remove();
+            if (cancelled) { livePhraseFeedback(null); armHint(); }
+            return;
+          }
+          if (d.len < 10) { /* a tap asks: show me */
+            d.el.remove();
+            flashGlyph();
+            armHint();
+            return;
+          }
+          traceStrokes.push(d.points);
+          var all = allTracePoints(null);
+          if (!traceMask.length) { /* no mask: enough ink counts */
+            var inkLen = 0;
+            traceStrokes.forEach(function (stroke) {
+              for (var i = 1; i < stroke.length; i++) inkLen += ptDist(stroke[i], stroke[i - 1]);
+            });
+            if (inkLen > 460) { placeSyllable(); return; }
+            armHint();
+            return;
+          }
+          livePhraseFeedback(null);
+          var prec = coverageOf(all, traceMask, 36);
+          if (traceCov >= 0.6 && prec >= 0.42) {
+            placeSyllable();
+          } else if ((traceCov >= 0.6 && prec < 0.42) || traceStrokes.length >= 14) {
+            /* scribbled over it: wipe and try clean */
+            shakeBtn(tracePad);
+            clearTrace();
+            wrongStroke();
+          } else {
+            armHint(); /* keep going, strokes add up */
+          }
+        }
+
+        /* ----- shared pointer handling ----- */
+        boardEl.addEventListener("pointerdown", startLetterStroke);
+        tracePad.addEventListener("pointerdown", startPhraseStroke);
+        window.addEventListener("pointermove", function (e) {
+          if (!drawing || e.pointerId !== drawing.id) return;
+          var pt = svgPoint(e, drawing.kind === "letter" ? letterSvg : traceSvg);
+          var last = drawing.points[drawing.points.length - 1];
+          var moved = ptDist(pt, last);
+          if (moved < 3.5) return;
+          drawing.len += moved;
+          drawing.points.push(pt);
+          drawing.el.setAttribute("d", pointsToPath(drawing.points));
+          if (drawing.kind === "letter") {
+            var cov = coverageOf(drawing.target.points, drawing.points, 40);
+            drawing.guide.classList.toggle("target-hot", cov > 0.5);
+          } else if (Date.now() - drawing.lastLive > 90) {
+            drawing.lastLive = Date.now();
+            livePhraseFeedback(drawing.points);
+          }
+          e.preventDefault();
+        }, { passive: false });
+        function finishDrawing(e, cancelled) {
+          if (!drawing || e.pointerId !== drawing.id) return;
+          if (drawing.kind === "letter") endLetterStroke(cancelled);
+          else endPhraseStroke(cancelled);
+        }
+        window.addEventListener("pointerup", function (e) { finishDrawing(e, false); });
+        window.addEventListener("pointercancel", function (e) { finishDrawing(e, true); });
+
+        /* Intro duo taps */
+        [["duo-stick", 660], ["duo-circle", 520]].forEach(function (pair) {
+          var el = document.getElementById(pair[0]);
+          el.addEventListener("click", function () {
+            ensureAudio();
+            tone(pair[1], 0, 0.25, "sine", 0.18);
+            tone(pair[1] * 1.5, 0.09, 0.28, "sine", 0.14);
+            el.classList.remove("squash");
+            void el.offsetWidth;
+            el.classList.add("squash");
+            burst();
+          });
+        });
+
+        /* ---------- Sound toggle ---------- */
+        var btnSound = document.getElementById("btn-sound");
+        btnSound.addEventListener("click", function () {
+          soundOn = !soundOn;
+          btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          btnSound.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+          var waves = btnSound.querySelectorAll(".wave");
+          for (var i = 0; i < waves.length; i++) waves[i].style.opacity = soundOn ? "1" : "0.18";
+          if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          if (soundOn) { ensureAudio(); popSound(); }
+        });
+
+        /* ---------- Map ---------- */
+        function renderMap() {
+          mapGrid.innerHTML = "";
+          LEVELS.concat(PHRASES).forEach(function (lv, i) {
+            if (lv.mix && (i === 0 || !LEVELS[i - 1].mix)) {
+              var mixLab = document.createElement("div");
+              mixLab.className = "map-label";
+              mixLab.textContent = "MIX IT · 섞어요";
+              mapGrid.appendChild(mixLab);
+            }
+            if (i === LEVELS.length) {
+              var lab = document.createElement("div");
+              lab.className = "map-label";
+              lab.textContent = "SAY IT · 말해요";
+              mapGrid.appendChild(lab);
+            }
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = (i >= LEVELS.length ? "wide " : "") + (i === level ? "current" : "");
+            b.setAttribute("aria-label", "Play " + (i >= LEVELS.length ? "phrase " : "letter ") + lv.glyph + ", " + lv.roman);
+            b.innerHTML =
+              (done[i] ? '<span class="done-star" aria-hidden="true">★</span>' : "") +
+              '<span class="g">' + lv.glyph + '</span><span class="r">' + lv.roman + "</span>";
+            b.addEventListener("click", function () {
+              ensureAudio();
+              mapEl.hidden = true;
+              goLevel(i);
+            });
+            mapGrid.appendChild(b);
+          });
+        }
+        document.getElementById("btn-map").addEventListener("click", function () {
+          ensureAudio();
+          renderMap();
+          mapEl.hidden = false;
+          document.getElementById("btn-map-close").focus();
+        });
+        document.getElementById("btn-map-close").addEventListener("click", function () {
+          mapEl.hidden = true;
+        });
+        mapEl.addEventListener("click", function (e) {
+          if (e.target === mapEl) mapEl.hidden = true;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") mapEl.hidden = true;
+        });
+
+        /* ---------- Final parade ---------- */
+        var parade = document.getElementById("parade");
+        LEVELS.forEach(function (lv, i) {
+          var s = document.createElement("span");
+          s.textContent = lv.glyph;
+          s.style.animationDelay = (i * 0.08) + "s";
+          parade.appendChild(s);
+        });
+        var paradePhrases = document.getElementById("parade-phrases");
+        PHRASES.forEach(function (ph, i) {
+          var s = document.createElement("span");
+          s.textContent = ph.glyph;
+          s.style.animationDelay = (i * 0.13) + "s";
+          paradePhrases.appendChild(s);
+        });
+
+        updateHud();
+        goIntro();
+      })();
+    </script>
+  </body>
+</html>
