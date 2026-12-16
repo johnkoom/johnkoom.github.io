@@ -689,7 +689,8 @@
       .phrase-board {
         position: absolute; inset: 0; z-index: 3;
         display: grid; place-items: center;
-        padding: 18px 20px 9%;
+        padding: 88px 20px 6%;
+        container-type: size;
       }
       .phrase-board[hidden] { display: none; }
       .phrase-inner { text-align: center; animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -704,19 +705,33 @@
         font-style: italic; font-weight: 500;
         font-size: clamp(1.8rem, 5.5vw, 2.7rem); line-height: 1.1; letter-spacing: -0.01em;
       }
-      .slots { display: flex; justify-content: center; gap: 9px; margin-top: 20px; }
+      /* the whole word, small at the top; the syllable being written is big below */
+      .slots {
+        position: absolute; top: 76px; left: 50%; z-index: 6;
+        transform: translateX(-50%);
+        display: flex; justify-content: center; gap: 8px;
+        animation: slotsIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes slotsIn {
+        from { opacity: 0; transform: translate(-50%, -10px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+      }
       .slot {
-        width: clamp(46px, 11vw, 66px);
+        width: clamp(44px, 10vw, 58px);
         aspect-ratio: 0.92;
         border: 1.5px dashed var(--line-strong);
-        border-radius: 16px;
+        border-radius: 15px;
         display: grid; place-items: center;
-        font-size: clamp(1.45rem, 5vw, 2.05rem); font-weight: 700; line-height: 1;
-        color: var(--guide);
+        font-size: clamp(1.35rem, 4.6vw, 1.85rem); font-weight: 700; line-height: 1;
+        color: var(--muted);
         transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
       }
       .slot.space-after { margin-right: 20px; }
-      .slot.next { border-color: var(--short); animation: slotPulse 1.25s ease-in-out infinite; }
+      .slot.next {
+        border-color: var(--short); color: var(--ink); background: var(--surface);
+        transform: translateY(-3px) scale(1.07);
+        animation: slotPulse 1.25s ease-in-out infinite;
+      }
       @keyframes slotPulse { 50% { box-shadow: 0 0 0 5px rgba(207, 138, 10, 0.15); } }
       .slot.filled {
         border-style: solid; border-color: var(--line);
@@ -725,12 +740,52 @@
       }
       .slot.just-filled { animation: slotPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
       @keyframes slotPop { 35% { transform: scale(1.16) translateY(-4px); } }
-      .phrase-board.celebrate .slots { animation: letterSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+      .phrase-board.celebrate .slots { animation: slotsSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes slotsSettle {
+        0% { transform: translateX(-50%) scale(1); }
+        35% { transform: translateX(-50%) scale(1.045); }
+        65% { transform: translateX(-50%) scale(0.99); }
+        100% { transform: translateX(-50%) scale(1); }
+      }
+
+      /* syllable breakdown: ㅂ 브 + ㅣ 이 → 비, lit up as each sound is spoken */
+      .break-eq {
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+        margin-top: 16px;
+      }
+      .break-eq[hidden] { display: none; }
+      .break-eq.pop { animation: breakIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes breakIn {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .break-chip {
+        min-width: 84px; height: 54px; padding: 0 16px; border-radius: 16px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        font-size: 1.45rem; font-weight: 700; line-height: 1; color: var(--muted);
+        transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      }
+      .break-chip small { font-size: 0.95rem; font-weight: 600; color: var(--muted); opacity: 0.75; }
+      .break-chip.active {
+        border-color: var(--short); color: var(--ink);
+        transform: translateY(-3px) scale(1.06);
+      }
+      .break-chip.active small { color: var(--short); opacity: 1; }
+      .break-chip.done { color: var(--ink); opacity: 0.62; }
+      .break-chip.result { min-width: 62px; border-style: dashed; border-color: var(--line-strong); }
+      .break-chip.result.filled {
+        border-style: solid; border-color: var(--ink);
+        background: var(--ink); color: var(--stage);
+        transform: translateY(-3px) scale(1.06);
+      }
 
       /* trace the syllable by hand */
       .trace-pad {
         position: relative;
-        width: min(300px, 72vw, 40dvh);
+        width: min(300px, 72vw, 34dvh);
+        width: min(300px, 72vw, 46cqh);
         aspect-ratio: 1;
         margin: 18px auto 0;
         background: var(--surface);
@@ -746,7 +801,8 @@
       .trace-glyph {
         position: absolute; inset: 0;
         display: grid; place-items: center;
-        font-size: min(212px, 51vw, 28dvh);
+        font-size: min(212px, 51vw, 24dvh);
+        font-size: min(212px, 51vw, 33cqh);
         font-weight: 700; line-height: 1;
         color: var(--ink); opacity: 0.13;
         pointer-events: none; user-select: none; -webkit-user-select: none;
@@ -841,8 +897,12 @@
         .parade { grid-template-columns: repeat(6, 1fr); }
         .map-grid { grid-template-columns: repeat(4, 1fr); }
         .map-card { padding: 20px; }
-        .slots { gap: 7px; margin-top: 24px; }
+        .phrase-board { padding: 80px 16px 5%; }
+        .slots { top: 68px; gap: 7px; }
         .slot { border-radius: 14px; }
+        .break-eq { gap: 7px; margin-top: 13px; }
+        .break-chip { min-width: 72px; height: 50px; padding: 0 12px; font-size: 1.3rem; }
+        .break-chip.result { min-width: 56px; }
         .slot.space-after { margin-right: 14px; }
         .draw-hint { bottom: 20px; }
         .mix-eq { top: 58px; gap: 7px; }
@@ -851,6 +911,14 @@
         .badge.phrase { padding-left: 19px; gap: 11px; }
         .badge.phrase .glyph { font-size: 1.38rem; }
         .badge.phrase .roman { font-size: 0.94rem; white-space: normal; line-height: 1.18; padding-right: 11px; }
+      }
+      @media (max-height: 700px) {
+        .phrase-board { padding-top: 78px; }
+        .slots { top: 64px; }
+        .phrase-meaning { font-size: 1.55rem; margin-top: 5px; }
+        .break-eq { margin-top: 11px; }
+        .break-chip { height: 46px; }
+        .trace-pad { margin-top: 12px; }
       }
       @media (max-height: 560px) {
         .tray { min-height: 80px; }
@@ -862,10 +930,15 @@
         .intro-duo .duo-circle .duo-art { width: 92px; }
         .mascot.left { width: 20px; }
         .mascot.right { width: 38px; }
-        .trace-pad { width: min(240px, 60vw, 30dvh); margin-top: 12px; }
+        .trace-pad { width: min(240px, 60vw, 30dvh); margin-top: 10px; }
         .trace-glyph { font-size: min(170px, 42vw, 21dvh); }
-        .phrase-meaning { font-size: 1.7rem; }
-        .slots { margin-top: 16px; }
+        .phrase-board { padding-top: 70px; }
+        .phrase-meaning { font-size: 1.45rem; }
+        .slots { top: 56px; }
+        .slot { width: 42px; font-size: 1.25rem; }
+        .break-eq { margin-top: 9px; }
+        .break-chip { min-width: 64px; height: 42px; font-size: 1.15rem; }
+        .break-chip.result { min-width: 50px; }
         .opening-line-wrap { min-height: 92px; }
         .opening-line { font-size: 1.6rem; }
         .opening-sub { font-size: 1.1rem; }
@@ -1006,14 +1079,22 @@
           <svg class="letter" id="letter-svg" viewBox="0 0 360 360" role="img" aria-label="Letter being built"></svg>
         </div>
 
-        <!-- Phrase board -->
+        <!-- Phrase board: the whole word small at the top, one syllable big to write -->
         <div class="phrase-board" id="phrase-board" hidden>
+          <div class="slots" id="slots" aria-label="Phrase being built"></div>
           <div class="phrase-inner">
             <div class="phrase-caption">SAY IT · <span class="kr">말해요</span></div>
-            <div class="phrase-meaning" id="phrase-meaning">hello</div>
-            <div class="slots" id="slots" aria-label="Phrase being built"></div>
+            <div class="phrase-meaning" id="phrase-meaning">BTS</div>
+            <!-- 비티에스 breakdown: ㅂ 브 + ㅣ 이 → 비 -->
+            <div class="break-eq" id="break-eq" hidden aria-live="polite">
+              <span class="break-chip" id="break-cons"><small>ㅂ</small>브</span>
+              <span class="mix-op" aria-hidden="true">+</span>
+              <span class="break-chip" id="break-vowel"><small>ㅣ</small>이</span>
+              <span class="mix-op" aria-hidden="true">→</span>
+              <span class="break-chip result" id="break-result">비</span>
+            </div>
             <div class="trace-pad" id="trace-pad" tabindex="0" aria-label="Draw the syllable here, or press Enter to complete it automatically.">
-              <span class="trace-glyph" id="trace-glyph" aria-hidden="true">안</span>
+              <span class="trace-glyph" id="trace-glyph" aria-hidden="true">비</span>
               <svg class="trace-svg" id="trace-svg" viewBox="0 0 360 360" aria-hidden="true"></svg>
             </div>
           </div>
@@ -1163,8 +1244,17 @@
 
         /* Next learning: say it — trace each syllable by hand */
         var PHRASES = [
-          { glyph: "안녕하세요", roman: "annyeonghaseyo", meaning: "hello", say: "안녕하세요",
-            syllables: [["안", "an"], ["녕", "nyeong"], ["하", "ha"], ["세", "se"], ["요", "yo"]] },
+          /* 비티에스 (BTS): each syllable is heard as consonant + vowel → syllable,
+             ㅂ 브~ ㅣ 이~ 비~, then 티, 에, 스 the same way. The whole word stays
+             small at the top while the syllable being written is big below. */
+          { glyph: "비티에스", roman: "biti-eseu", meaning: "BTS", say: "비티에스",
+            syllables: [["비", "bi"], ["티", "ti"], ["에", "e"], ["스", "seu"]],
+            breakdown: [
+              { consJamo: "ㅂ", cons: "브", vowelJamo: "ㅣ", vowel: "이" },
+              { consJamo: "ㅌ", cons: "트", vowelJamo: "ㅣ", vowel: "이" },
+              { consJamo: "ㅇ", cons: "으", vowelJamo: "ㅔ", vowel: "에" },
+              { consJamo: "ㅅ", cons: "스", vowelJamo: "ㅡ", vowel: "으" }
+            ] },
           { glyph: "감사합니다", roman: "gamsahamnida", meaning: "thank you", say: "감사합니다",
             syllables: [["감", "gam"], ["사", "sa"], ["합", "ham"], ["니", "ni"], ["다", "da"]] },
           { glyph: "사랑해요", roman: "saranghaeyo", meaning: "I love you", say: "사랑해요",
@@ -1211,6 +1301,10 @@
         var phraseBoard = document.getElementById("phrase-board");
         var phraseMeaning = document.getElementById("phrase-meaning");
         var slotsEl = document.getElementById("slots");
+        var breakEq = document.getElementById("break-eq");
+        var breakCons = document.getElementById("break-cons");
+        var breakVowel = document.getElementById("break-vowel");
+        var breakResult = document.getElementById("break-result");
         var tracePad = document.getElementById("trace-pad");
         var traceGlyph = document.getElementById("trace-glyph");
         var traceSvg = document.getElementById("trace-svg");
@@ -1297,6 +1391,7 @@
           [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.34, "sine", 0.17); });
         }
         function speak(text) {
+          cancelBreakdown();
           if (!soundOn || !("speechSynthesis" in window)) return;
           try {
             window.speechSynthesis.cancel();
@@ -1312,6 +1407,7 @@
         }
         /* "그. 오." — the two sounds that are about to mix, queued in order */
         function speakSeq(texts) {
+          cancelBreakdown();
           if (!soundOn || !("speechSynthesis" in window)) return;
           try {
             window.speechSynthesis.cancel();
@@ -1400,6 +1496,83 @@
             if (enVoice) u.voice = enVoice;
             window.speechSynthesis.speak(u);
           } catch (e) { /* speech is a bonus */ }
+        }
+
+        /* 비티에스, one syllable at a time: ㅂ 브~ … ㅣ 이~ … 비~
+           Each sound is spoken slowly on its own, with silence between,
+           and its chip lights up as it is heard. 티·에·스 go the same way. */
+        var breakToken = 0;
+        var breakTimers = [];
+        function cancelBreakdown() {
+          breakToken++;
+          breakTimers.forEach(function (t) { clearTimeout(t); });
+          breakTimers = [];
+        }
+        function currentBreakdown() {
+          if (!isPhraseLevel(level)) return null;
+          var ph = currentItem();
+          if (!ph.breakdown || step >= ph.syllables.length) return null;
+          return ph.breakdown[step];
+        }
+        function updateBreakEq() {
+          var ph = isPhraseLevel(level) ? currentItem() : null;
+          var bd = ph && ph.breakdown
+            ? ph.breakdown[Math.min(step, ph.syllables.length - 1)] : null;
+          if (!bd) { breakEq.hidden = true; return; }
+          var result = ph.syllables[Math.min(step, ph.syllables.length - 1)][0];
+          breakEq.hidden = false;
+          breakCons.innerHTML = "<small>" + bd.consJamo + "</small>" + bd.cons;
+          breakVowel.innerHTML = "<small>" + bd.vowelJamo + "</small>" + bd.vowel;
+          breakResult.textContent = result;
+          breakCons.className = "break-chip";
+          breakVowel.className = "break-chip";
+          breakResult.className = "break-chip result";
+          breakEq.setAttribute("aria-label",
+            bd.consJamo + " " + bd.cons + " plus " + bd.vowelJamo + " " + bd.vowel +
+            " makes " + result);
+          breakEq.classList.remove("pop");
+          void breakEq.offsetWidth;
+          breakEq.classList.add("pop");
+        }
+        function speakOneKo(text) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "ko-KR";
+            u.rate = 0.6; /* stretched out: 브~ */
+            u.volume = 1;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { u.voice = voices[i]; break; }
+            }
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is a bonus */ }
+        }
+        function startBreakdown(delay) {
+          cancelBreakdown();
+          var bd = currentBreakdown();
+          if (!bd) return;
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          var token = ++breakToken;
+          var atLevel = level, atStep = step;
+          var result = currentItem().syllables[step][0];
+          var seq = [
+            { text: bd.cons, chip: breakCons, cls: "break-chip active" },
+            { text: bd.vowel, chip: breakVowel, cls: "break-chip active" },
+            { text: result, chip: breakResult, cls: "break-chip result filled" }
+          ];
+          seq.forEach(function (item, i) {
+            breakTimers.push(setTimeout(function () {
+              if (token !== breakToken || level !== atLevel || step !== atStep) return;
+              if (i === 1) breakCons.className = "break-chip done";
+              if (i === 2) {
+                breakCons.className = "break-chip done";
+                breakVowel.className = "break-chip done";
+              }
+              item.chip.className = item.cls;
+              speakOneKo(item.text);
+            }, delay + i * 1400));
+          });
         }
 
         /* ---------- FX ---------- */
@@ -1571,6 +1744,7 @@
           setupTrace();
         }
         function goLevel(i) {
+          cancelBreakdown();
           stopOpening();
           stopCross();
           level = i;
@@ -1614,6 +1788,7 @@
           armHint();
         }
         function goIntro() {
+          cancelBreakdown();
           stopOpening();
           stopCross();
           level = -1;
@@ -1631,6 +1806,7 @@
           clearHint();
         }
         function goFinal() {
+          cancelBreakdown();
           stopOpening();
           stopCross();
           level = TOTAL;
@@ -1931,6 +2107,12 @@
           burst();
           react(step % 2 ? mascotStick : mascotCircle, "jump");
           if (step >= ph.syllables.length) {
+            cancelBreakdown();
+            if (ph.breakdown) {
+              breakCons.className = "break-chip done";
+              breakVowel.className = "break-chip done";
+              breakResult.className = "break-chip result filled";
+            }
             traceStrokes = [];
             traceSvg.innerHTML = "";
             traceGlyph.style.opacity = "0.92";
@@ -1940,7 +2122,9 @@
               if (level === doneLevel && step >= totalSteps()) completeLevel();
             }, reduced ? 60 : 560);
           } else {
-            speak(placed);
+            /* 비티에스 already said 비~ as the last sound of its breakdown;
+               setupTrace starts the next one: ㅌ 트~ ㅣ 이~ 티~ */
+            if (!ph.breakdown) speak(placed);
             setupTrace();
             armHint();
           }
@@ -1949,8 +2133,10 @@
         btnShow.addEventListener("click", function () {
           ensureAudio();
           clearHint();
-          if (isPhraseLevel(level)) flashGlyph();
-          else demoStroke();
+          if (isPhraseLevel(level)) {
+            flashGlyph();
+            if (currentBreakdown()) { updateBreakEq(); startBreakdown(120); }
+          } else demoStroke();
           armHint();
         });
         /* Keyboard: Enter draws it for you */
@@ -2205,6 +2391,9 @@
             "Draw " + syl + " here, or press Enter to complete it automatically.");
           buildTraceMask(syl);
           updateCue();
+          /* 비티에스: hear ㅂ 브~ ㅣ 이~ 비~ while writing 비 big */
+          updateBreakEq();
+          startBreakdown(520);
         }
         function clearTrace() {
           traceStrokes = [];
@@ -2343,7 +2532,11 @@
           btnSound.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
           var waves = btnSound.querySelectorAll(".wave");
           for (var i = 0; i < waves.length; i++) waves[i].style.opacity = soundOn ? "1" : "0.18";
-          if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          if (!soundOn) {
+            cancelBreakdown();
+            if (isPhraseLevel(level) && step < totalSteps()) updateBreakEq();
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          }
           if (soundOn) { ensureAudio(); popSound(); }
         });
 
