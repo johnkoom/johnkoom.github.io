@@ -486,6 +486,88 @@
       }
       .cross-dots span.on { background: var(--short); border-color: var(--short); transform: scale(1.25); }
 
+      /* opening intro: the two shapes appear, before the cross-directions */
+      .opening-intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 6px; padding: 24px 24px 6%;
+        text-align: center;
+      }
+      .opening-intro[hidden] { display: none; }
+      .opening-caption {
+        display: flex; align-items: center; gap: 14px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em;
+        color: var(--muted);
+        animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .opening-caption::before, .opening-caption::after {
+        content: ""; width: 34px; height: 1px; background: var(--line-strong);
+      }
+      .opening-line-wrap {
+        min-height: 128px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 8px; max-width: 680px;
+      }
+      .opening-line-wrap.pop { animation: wordPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      .opening-line {
+        font-size: clamp(1.85rem, 5.6vw, 3.1rem);
+        font-weight: 700; letter-spacing: -0.02em; line-height: 1.12;
+      }
+      .opening-line .hl-two { color: var(--short); }
+      .opening-line .hl-stick { color: var(--stick); }
+      .opening-line .hl-circle { color: var(--circle); }
+      .opening-line .amp {
+        font-family: "Newsreader", Georgia, serif;
+        font-style: italic; font-weight: 500; color: var(--short);
+        padding: 0 0.06em;
+      }
+      .opening-sub {
+        min-height: 1.35em;
+        font-family: "Newsreader", Georgia, serif;
+        font-style: italic; font-weight: 500;
+        font-size: clamp(1.2rem, 3.6vw, 1.55rem); line-height: 1.2; color: var(--muted);
+      }
+      .opening-duo {
+        display: flex; align-items: flex-end; gap: clamp(38px, 8vw, 76px);
+        min-height: 196px; margin-top: 10px;
+      }
+      .opening-shape {
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+        opacity: 0;
+      }
+      .opening-shape .opening-art { display: block; }
+      .opening-shape.shape-stick .opening-art { width: clamp(54px, 12vw, 76px); }
+      .opening-shape.shape-circle .opening-art { width: clamp(112px, 24vw, 152px); }
+      .opening-shape svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .opening-shape .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+      .opening-shape.shape-circle .bob { animation-delay: -1.6s; }
+      .opening-shape.in { opacity: 1; }
+      .opening-shape.shape-stick.in { animation: openingDrop 0.8s cubic-bezier(0.22, 1.4, 0.36, 1) both; }
+      .opening-shape.shape-circle.in { animation: openingPop 0.75s cubic-bezier(0.22, 1.4, 0.36, 1) both; }
+      @keyframes openingDrop {
+        0% { opacity: 0; transform: translateY(-160px); }
+        55% { opacity: 1; transform: translateY(0) scale(1.04, 0.94); }
+        75% { transform: translateY(-16px) scale(1, 1); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes openingPop {
+        0% { opacity: 0; transform: scale(0.15) translateY(46px); }
+        60% { opacity: 1; transform: scale(1.09) translateY(0); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .opening-label {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.3em; text-indent: 0.3em;
+        color: var(--muted);
+        opacity: 0; transition: opacity 0.45s ease 0.4s;
+      }
+      .opening-shape.in .opening-label { opacity: 1; }
+      .opening-label .kr-stick { color: var(--stick); letter-spacing: 0; }
+      .opening-label .kr-circle { color: var(--circle); letter-spacing: 0; }
+      .opening-duo.celebrate .bob { animation: jump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      .opening-duo.celebrate .shape-circle .bob { animation-delay: 0.09s; }
+
       /* final parade */
       .final {
         position: absolute; inset: 0; z-index: 4;
@@ -784,6 +866,12 @@
         .trace-glyph { font-size: min(170px, 42vw, 21dvh); }
         .phrase-meaning { font-size: 1.7rem; }
         .slots { margin-top: 16px; }
+        .opening-line-wrap { min-height: 92px; }
+        .opening-line { font-size: 1.6rem; }
+        .opening-sub { font-size: 1.1rem; }
+        .opening-duo { min-height: 138px; margin-top: 4px; }
+        .opening-shape.shape-stick .opening-art { width: 44px; }
+        .opening-shape.shape-circle .opening-art { width: 92px; }
         .cross-scene { width: min(300px, 72vw, 52dvh); }
         .cross-word-row { min-height: 42px; gap: 12px; }
         .cross-arrow { font-size: 1.5rem; }
@@ -850,6 +938,27 @@
               <span class="duo-label">CIRCLE <span class="kr-circle">ㅇ</span></span>
             </button>
           </div>
+        </div>
+
+        <!-- Opening intro: "Hangul is made of only two shapes" — stick & circle appear -->
+        <div class="opening-intro" id="opening-intro" hidden
+             aria-label="Hangul, the Korean alphabet, is made of only two shapes: a stick and a circle.">
+          <div class="opening-caption">HANGUL · 한글</div>
+          <div class="opening-line-wrap" id="opening-line-wrap" aria-live="polite">
+            <div class="opening-line" id="opening-line"></div>
+            <div class="opening-sub" id="opening-sub"></div>
+          </div>
+          <div class="opening-duo" id="opening-duo" aria-hidden="true">
+            <div class="opening-shape shape-stick" id="opening-stick">
+              <span class="opening-art" id="opening-stick-art"></span>
+              <span class="opening-label">STICK <span class="kr-stick">ㅣ</span></span>
+            </div>
+            <div class="opening-shape shape-circle" id="opening-circle">
+              <span class="opening-art" id="opening-circle-art"></span>
+              <span class="opening-label">CIRCLE <span class="kr-circle">ㅇ</span></span>
+            </div>
+          </div>
+          <div class="cross-dots" id="opening-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         </div>
 
         <!-- Cross-directions intro: plays once, before the vowel game -->
@@ -992,6 +1101,8 @@
         }
         document.getElementById("duo-stick-art").innerHTML = stickSVG();
         document.getElementById("duo-circle-art").innerHTML = circleSVG();
+        document.getElementById("opening-stick-art").innerHTML = stickSVG();
+        document.getElementById("opening-circle-art").innerHTML = circleSVG();
         document.getElementById("mascot-stick").innerHTML = stickSVG();
         document.getElementById("mascot-circle").innerHTML = circleSVG();
 
@@ -1114,6 +1225,14 @@
         var crossDots = document.getElementById("cross-dots").children;
         var crossArms = crossEl.querySelectorAll(".cross-arm");
         var btnSkip = document.getElementById("btn-skip");
+        var openingEl = document.getElementById("opening-intro");
+        var openingLineWrap = document.getElementById("opening-line-wrap");
+        var openingLine = document.getElementById("opening-line");
+        var openingSub = document.getElementById("opening-sub");
+        var openingDuo = document.getElementById("opening-duo");
+        var openingStick = document.getElementById("opening-stick");
+        var openingCircle = document.getElementById("opening-circle");
+        var openingDots = document.getElementById("opening-dots").children;
         var mixEq = document.getElementById("mix-eq");
         var mixCons = document.getElementById("mix-cons");
         var mixVowel = document.getElementById("mix-vowel");
@@ -1131,6 +1250,8 @@
         var crossSeen = false; /* the directions intro plays once, before the vowels */
         var crossPlaying = false;
         var crossTimers = [];
+        var openingPlaying = false; /* the two-shapes intro, before the directions */
+        var openingTimers = [];
         var mixSayTimer = null;
 
         /* ---------- Sound ---------- */
@@ -1257,6 +1378,30 @@
           } catch (e) { /* speech is a bonus */ }
         }
 
+        /* The opening narration, in English for first-time learners.
+           Each line gets its own slow utterance; the scene timers leave
+           silence after it, so lines never run into each other. */
+        function speakOpening(text) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-US";
+            u.rate = 0.86;
+            u.pitch = 1.02;
+            u.volume = 1;
+            var voices = window.speechSynthesis.getVoices();
+            var enVoice = null;
+            for (var i = 0; i < voices.length; i++) {
+              var lang = (voices[i].lang || "").replace("_", "-").toLowerCase();
+              if (lang === "en-us") { enVoice = voices[i]; break; }
+              if (!enVoice && lang.indexOf("en") === 0) enVoice = voices[i];
+            }
+            if (enVoice) u.voice = enVoice;
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is a bonus */ }
+        }
+
         /* ---------- FX ---------- */
         var FX_COLORS = ["var(--stick)", "var(--circle)", "var(--short)"];
         function confetti(count) {
@@ -1320,7 +1465,7 @@
         }
         function showTray(mode) {
           btnPlay.hidden = mode !== "intro";
-          btnSkip.hidden = mode !== "cross";
+          btnSkip.hidden = mode !== "cross" && mode !== "opening";
           btnReplay.hidden = mode !== "final";
           var playing = mode === "play" || mode === "phrase";
           drawCue.hidden = !playing;
@@ -1426,6 +1571,7 @@
           setupTrace();
         }
         function goLevel(i) {
+          stopOpening();
           stopCross();
           level = i;
           step = 0;
@@ -1468,6 +1614,7 @@
           armHint();
         }
         function goIntro() {
+          stopOpening();
           stopCross();
           level = -1;
           introEl.hidden = false;
@@ -1484,6 +1631,7 @@
           clearHint();
         }
         function goFinal() {
+          stopOpening();
           stopCross();
           level = TOTAL;
           introEl.hidden = true;
@@ -1502,6 +1650,100 @@
           winSound();
           react(mascotStick, "jump");
           react(mascotCircle, "jump");
+        }
+
+        /* ---------- Opening intro: two shapes, before the directions ----------
+           Narration: "Hangul, the Korean alphabet, is made of only two
+           shapes. A stick. And a circle. Stick and circle. That's all you
+           need." The stick drops in on its line, the circle pops in on its
+           line, then both jump together before the cross-directions. */
+        var OPENING_LINES = [
+          { html: 'Hangul, the Korean alphabet,<br>is made of only <span class="hl-two">two shapes</span>.',
+            sub: "", say: "Hangul, the Korean alphabet, is made of only two shapes.", dur: 4400 },
+          { html: 'A <span class="hl-stick">stick</span>.',
+            sub: "", say: "A stick.", dur: 2200, shape: "stick" },
+          { html: 'And a <span class="hl-circle">circle</span>.',
+            sub: "", say: "And a circle.", dur: 2500, shape: "circle" },
+          { html: 'Stick <span class="amp">&amp;</span> Circle',
+            sub: "That’s all you need.", say: "Stick and circle. That's all you need.", dur: 4400, celebrate: true }
+        ];
+        function openingAt(ms, fn) { openingTimers.push(setTimeout(fn, ms)); }
+        function stopOpening() {
+          openingTimers.forEach(function (t) { clearTimeout(t); });
+          openingTimers = [];
+          if (openingPlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          openingPlaying = false;
+          openingEl.hidden = true;
+        }
+        function startOpeningIntro() {
+          openingPlaying = true;
+          level = -3; /* before the directions intro (-2) */
+          step = 0;
+          locked = false;
+          cancelDrawing();
+          clearHint();
+          stopCross();
+          introEl.hidden = true;
+          boardEl.hidden = true;
+          phraseBoard.hidden = true;
+          finalEl.hidden = true;
+          hideBadge();
+          levelPill.hidden = true;
+          mixEq.hidden = true;
+          drawHint.classList.remove("show");
+          mascotStick.style.display = "none";
+          mascotCircle.style.display = "none";
+          openingStick.classList.remove("in");
+          openingCircle.classList.remove("in");
+          openingDuo.classList.remove("celebrate");
+          for (var j = 0; j < openingDots.length; j++) openingDots[j].classList.remove("on");
+          openingLine.innerHTML = "";
+          openingSub.textContent = "";
+          openingEl.hidden = false;
+          showTray("opening");
+
+          /* Each line is given room to be spoken slowly, plus silence
+             after it, before the next shape appears. */
+          var t = reduced ? 150 : 250;
+          OPENING_LINES.forEach(function (line, i) {
+            openingAt(t, function () {
+              if (!openingPlaying) return;
+              openingLine.innerHTML = line.html;
+              openingSub.textContent = line.sub;
+              openingLineWrap.classList.remove("pop");
+              void openingLineWrap.offsetWidth;
+              openingLineWrap.classList.add("pop");
+              openingDots[i].classList.add("on");
+              if (line.shape === "stick") {
+                openingStick.classList.add("in");
+                tone(660, 0, 0.25, "sine", 0.12);
+              } else if (line.shape === "circle") {
+                openingCircle.classList.add("in");
+                tone(520, 0, 0.25, "sine", 0.12);
+              }
+              if (line.celebrate) {
+                openingDuo.classList.add("celebrate");
+                burst();
+              }
+              /* Let the shape land first, then name it. */
+              openingAt(line.shape ? 320 : 0, function () {
+                if (openingPlaying) speakOpening(line.say);
+              });
+            });
+            t += line.dur;
+          });
+          openingAt(t, function () {
+            if (!openingPlaying) return;
+            stopOpening();
+            startCrossIntro(); /* straight into up / down / left / right */
+          });
+        }
+        /* SKIP during the opening skips both intros, straight to 오.
+           NEXT only advances to the next scene (the directions). */
+        function skipAllIntros() {
+          stopOpening();
+          crossSeen = true;
+          goLevel(0);
         }
 
         /* ---------- Cross-directions intro (once, before the vowel game) ---------- */
@@ -1597,10 +1839,11 @@
           stopCross();
           goLevel(0); /* straight into the first vowel: 오, up */
         }
-        /* PLAY (and NEXT from the title) runs the intro once, then the game */
+        /* PLAY (and NEXT from the title) runs the intros once — two shapes,
+           then the four directions — then the game */
         function startGame() {
           if (crossSeen) goLevel(0);
-          else startCrossIntro();
+          else startOpeningIntro();
         }
 
         /* ---------- Gameplay ---------- */
@@ -1744,12 +1987,14 @@
         btnSkip.addEventListener("click", function () {
           ensureAudio();
           popSound();
-          finishCrossIntro();
+          if (level === -3) skipAllIntros(); /* skip both intros */
+          else finishCrossIntro();
         });
         btnNext.addEventListener("click", function () {
           ensureAudio();
           popSound();
-          if (level === -2) finishCrossIntro(); /* NEXT skips the intro video */
+          if (level === -3) { stopOpening(); startCrossIntro(); } /* NEXT: on to the directions */
+          else if (level === -2) finishCrossIntro(); /* NEXT skips the intro video */
           else if (level < 0) startGame();
           else if (level >= TOTAL) goIntro();
           else if (level + 1 >= TOTAL) goFinal();
