@@ -1177,9 +1177,10 @@
             });
           } catch (e) { /* speech is a bonus */ }
         }
-        /* "Up … 오." — the English direction, a clear pause, then the vowel
-           it makes, so the two sounds never run into each other. The token
-           drops a pending vowel if the intro is skipped or moves on. */
+        /* "Up … 오 …" — the English direction, a long pause, then the vowel
+           it makes, spoken slowly so a single syllable is easy to hear, with
+           silence after it before the next direction. The token drops a
+           pending vowel if the intro is skipped or moves on. */
         var speakDirToken = 0;
         function speakDirection(en, ko) {
           if (!soundOn || !("speechSynthesis" in window)) return;
@@ -1188,10 +1189,11 @@
             window.speechSynthesis.cancel();
             var uEn = new SpeechSynthesisUtterance(en);
             uEn.lang = "en-US";
-            uEn.rate = 0.85;
+            uEn.rate = 0.72;
             var uKo = new SpeechSynthesisUtterance(ko);
             uKo.lang = "ko-KR";
-            uKo.rate = 0.75;
+            uKo.rate = 0.52;
+            uKo.volume = 1;
             var voices = window.speechSynthesis.getVoices();
             for (var i = 0; i < voices.length; i++) {
               if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { uKo.voice = voices[i]; break; }
@@ -1202,12 +1204,25 @@
               spokeKo = true;
               try { window.speechSynthesis.speak(uKo); } catch (e) { /* speech is a bonus */ }
             }
-            uEn.onend = function () { setTimeout(speakKo, 420); };
-            uEn.onerror = function () { setTimeout(speakKo, 420); };
+            /* A full beat of silence between the direction and its vowel:
+               "Up … 오", never "Up오". */
+            var PAUSE = 1150;
+            uEn.onend = function () { setTimeout(speakKo, PAUSE); };
+            uEn.onerror = function () { setTimeout(speakKo, PAUSE); };
             window.speechSynthesis.speak(uEn);
-            /* Some browsers never fire onend; queue the vowel anyway —
-               speechSynthesis plays it after the English word, not over it. */
-            setTimeout(speakKo, 1700);
+            /* Some browsers never fire onend. Wait until the English word is
+               really finished, then keep the same pause — queueing the vowel
+               early would play it the instant the English ends, no pause. */
+            (function fallback(delay) {
+              setTimeout(function () {
+                if (spokeKo || token !== speakDirToken || !soundOn) return;
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                  fallback(400);
+                  return;
+                }
+                setTimeout(speakKo, PAUSE);
+              }, delay);
+            })(1800);
           } catch (e) { /* speech is a bonus */ }
         }
 
@@ -1509,12 +1524,13 @@
           crossEl.hidden = false;
           showTray("cross");
 
-          /* Each direction gets room for "Up … 오" to finish before the
-             next one starts — speech takes the same time either way, so
-             reduced motion does not shorten the steps. */
+          /* Each direction gets room for "Up … 오 …" — the word, a long
+             pause, the slow vowel, then silence — to finish before the next
+             one starts, so nothing is cut off. Speech takes the same time
+             either way, so reduced motion does not shorten the steps. */
           var lead = reduced ? 400 : 900;
-          var stepDur = 2900;
-          var hold = 2100;
+          var stepDur = 4600;
+          var hold = 2400;
           CROSS_DIRS.forEach(function (dir, i) {
             crossAt(lead + i * stepDur, function () {
               if (!crossPlaying) return;
@@ -1528,8 +1544,8 @@
               void crossCenter.getBoundingClientRect();
               crossCenter.classList.add("pulse");
               setCrossWord(dir.arrow, dir.word, dir.glyph, dir.roman);
-              tone(dir.tones[0], 0, 0.28, "sine", 0.15);
-              tone(dir.tones[1], 0.15, 0.34, "sine", 0.15);
+              /* No chime here: it sat on top of the spoken word and masked
+                 the vowel. Speech alone, with silence around it. */
               speakDirection(dir.say, dir.glyph);
             });
           });
