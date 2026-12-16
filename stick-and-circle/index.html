@@ -1177,23 +1177,37 @@
             });
           } catch (e) { /* speech is a bonus */ }
         }
-        /* "Up. 오." — the English direction, then the vowel it makes */
+        /* "Up … 오." — the English direction, a clear pause, then the vowel
+           it makes, so the two sounds never run into each other. The token
+           drops a pending vowel if the intro is skipped or moves on. */
+        var speakDirToken = 0;
         function speakDirection(en, ko) {
           if (!soundOn || !("speechSynthesis" in window)) return;
+          var token = ++speakDirToken;
           try {
             window.speechSynthesis.cancel();
             var uEn = new SpeechSynthesisUtterance(en);
             uEn.lang = "en-US";
-            uEn.rate = 0.92;
+            uEn.rate = 0.85;
             var uKo = new SpeechSynthesisUtterance(ko);
             uKo.lang = "ko-KR";
-            uKo.rate = 0.82;
+            uKo.rate = 0.75;
             var voices = window.speechSynthesis.getVoices();
             for (var i = 0; i < voices.length; i++) {
               if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { uKo.voice = voices[i]; break; }
             }
+            var spokeKo = false;
+            function speakKo() {
+              if (spokeKo || token !== speakDirToken || !soundOn) return;
+              spokeKo = true;
+              try { window.speechSynthesis.speak(uKo); } catch (e) { /* speech is a bonus */ }
+            }
+            uEn.onend = function () { setTimeout(speakKo, 420); };
+            uEn.onerror = function () { setTimeout(speakKo, 420); };
             window.speechSynthesis.speak(uEn);
-            window.speechSynthesis.speak(uKo);
+            /* Some browsers never fire onend; queue the vowel anyway —
+               speechSynthesis plays it after the English word, not over it. */
+            setTimeout(speakKo, 1700);
           } catch (e) { /* speech is a bonus */ }
         }
 
@@ -1455,6 +1469,7 @@
         function stopCross() {
           crossTimers.forEach(function (t) { clearTimeout(t); });
           crossTimers = [];
+          speakDirToken++; /* drop any vowel still waiting its turn */
           if (crossPlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
           crossPlaying = false;
           crossEl.hidden = true;
@@ -1494,9 +1509,12 @@
           crossEl.hidden = false;
           showTray("cross");
 
-          var lead = reduced ? 250 : 750;
-          var stepDur = reduced ? 600 : 1500;
-          var hold = reduced ? 700 : 1600;
+          /* Each direction gets room for "Up … 오" to finish before the
+             next one starts — speech takes the same time either way, so
+             reduced motion does not shorten the steps. */
+          var lead = reduced ? 400 : 900;
+          var stepDur = 2900;
+          var hold = 2100;
           CROSS_DIRS.forEach(function (dir, i) {
             crossAt(lead + i * stepDur, function () {
               if (!crossPlaying) return;
