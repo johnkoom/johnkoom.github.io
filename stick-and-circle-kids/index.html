@@ -1,0 +1,3471 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>막대와 동그라미 한글놀이</title>
+    <meta name="description" content="막대와 동그라미 두 모양으로 한글을 조립해요. 십자 모음부터 받침, 짧은 문장까지 손가락으로 그리며 배우는 어린이 한글놀이예요." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jua&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff1cf;
+        --stage: #fffdf6;
+        --surface: #ffffff;
+        --ink: #35315e;
+        --muted: #8a7a63;
+        --line: #ffe3b3;
+        --line-strong: #ffd28a;
+        --stick: #2b6bff;
+        --circle: #ff5a4e;
+        --short: #ff9f1c;
+        --dot: rgba(255, 159, 28, 0.16);
+        --guide: rgba(53, 49, 94, 0.26);
+        --shadow: 0 18px 44px rgba(214, 130, 40, 0.16), 0 2px 8px rgba(214, 130, 40, 0.08);
+        --shadow-sm: 0 6px 20px rgba(214, 130, 40, 0.12);
+        --overlay: rgba(255, 241, 207, 0.88);
+      }
+      * { box-sizing: border-box; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font: inherit; cursor: pointer; color: inherit; background: none; border: none; }
+      button:focus-visible { outline: 2px solid var(--stick); outline-offset: 3px; }
+      .mono { font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif; }
+
+      .game {
+        max-width: 980px;
+        height: 100dvh;
+        margin: 0 auto;
+        padding: 18px 20px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* ---------- HUD ---------- */
+      .hud { display: flex; align-items: center; gap: 16px; padding: 0 2px; }
+      .icon-btn {
+        flex: none;
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        transition: border-color 0.2s ease, transform 0.15s ease;
+      }
+      .icon-btn:hover { border-color: var(--line-strong); }
+      .icon-btn:active { transform: scale(0.94); }
+      .icon-btn svg { width: 20px; height: 20px; }
+      .progress {
+        flex: 1; height: 3px; border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%; width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--stick), var(--circle));
+        transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .stars {
+        flex: none;
+        display: inline-flex; align-items: baseline; gap: 5px;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.92rem; font-weight: 500;
+      }
+      .stars .star { color: var(--short); font-size: 1rem; line-height: 1; align-self: center; }
+      .stars .of { color: var(--muted); font-size: 0.8rem; }
+      .stars.bump { animation: bump 0.5s ease; }
+      @keyframes bump { 35% { transform: scale(1.22); } }
+
+      /* ---------- Stage ---------- */
+      .stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        background-color: var(--stage);
+        background-image: radial-gradient(var(--dot) 1.2px, transparent 1.35px);
+        background-size: 27px 27px;
+        background-position: center;
+      }
+      .frame {
+        position: absolute; inset: 14px; z-index: 1;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        pointer-events: none;
+      }
+      .frame::before, .frame::after {
+        content: "+";
+        position: absolute;
+        font-family: "Jua", sans-serif;
+        font-size: 14px; line-height: 1;
+        color: var(--muted);
+        opacity: 0.65;
+      }
+      .frame::before { top: -8px; left: -5px; }
+      .frame::after { bottom: -8px; right: -5px; }
+
+      .level-pill {
+        position: absolute; top: 28px; left: 30px; z-index: 6;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.85rem; letter-spacing: 0.08em;
+        color: var(--muted);
+        display: inline-flex; gap: 10px; align-items: center;
+        pointer-events: none;
+      }
+      .level-pill .dir { color: var(--short); font-size: 1.05rem; line-height: 1; }
+      .level-pill[hidden] { display: none; }
+
+      /* mix equation: 그 + 오 → 고 */
+      .mix-eq {
+        position: absolute; top: 64px; left: 50%; z-index: 6;
+        transform: translateX(-50%);
+        display: flex; align-items: center; gap: 9px;
+        pointer-events: none;
+      }
+      .mix-eq[hidden] { display: none; }
+      .mix-eq.pop { animation: eqIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes eqIn {
+        from { opacity: 0; transform: translate(-50%, -10px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+      }
+      .mix-chip {
+        width: 54px; height: 54px; border-radius: 16px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        font-size: 1.6rem; font-weight: 700; line-height: 1;
+        color: var(--muted);
+        transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      }
+      .mix-chip.active {
+        border-color: var(--short); color: var(--ink);
+        transform: translateY(-3px) scale(1.07);
+      }
+      .mix-chip.done { color: var(--ink); opacity: 0.62; }
+      .mix-chip.result { border-style: dashed; border-color: var(--line-strong); }
+      .mix-chip.result.filled {
+        border-style: solid; border-color: var(--ink);
+        background: var(--ink); color: var(--stage);
+        transform: translateY(-3px) scale(1.07);
+      }
+      .mix-op {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 1.05rem; font-weight: 500; color: var(--muted);
+      }
+
+      .board {
+        position: absolute; inset: 0; z-index: 3;
+        display: grid; place-items: center;
+        padding: 24px 24px 8%;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .board:focus-visible { outline: 2px solid var(--stick); outline-offset: -6px; border-radius: 26px; }
+      .board svg.letter {
+        width: min(440px, 82%, calc(100dvh - 382px));
+        min-width: 210px;
+        aspect-ratio: 1;
+        overflow: visible;
+      }
+      .board .stroke { fill: none; stroke-linecap: round; stroke-width: 16; }
+      .board .guide { stroke: var(--guide); stroke-width: 4.5; stroke-dasharray: 0.1 19; transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease; }
+      .board .guide.next-guide { stroke: var(--short); opacity: 0.85; stroke-width: 6.5; }
+      .board .guide.target-hot { stroke-width: 11; opacity: 1; }
+      .board .guide.target-wrong { stroke: var(--circle); opacity: 0.9; stroke-width: 8; }
+      .board .ink { opacity: 0.92; pointer-events: none; }
+      .board .demo { stroke: var(--short); opacity: 0.85; pointer-events: none; }
+      .board .start-dot {
+        fill: var(--short); stroke: var(--stage); stroke-width: 3;
+        pointer-events: none;
+        transform-box: fill-box; transform-origin: center;
+        animation: startPulse 1.3s ease-in-out infinite;
+      }
+      @keyframes startPulse { 50% { transform: scale(1.5); opacity: 0.55; } }
+      .board .s-stick { stroke: var(--stick); filter: drop-shadow(0 10px 16px rgba(36, 64, 216, 0.18)); }
+      .board .s-circle { stroke: var(--circle); filter: drop-shadow(0 10px 16px rgba(221, 63, 36, 0.16)); }
+      .board .s-short { stroke: var(--short); filter: drop-shadow(0 10px 16px rgba(207, 138, 10, 0.18)); }
+      .board[hidden] { display: none; }
+      .board.celebrate svg.letter { animation: letterSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes letterSettle {
+        0% { transform: scale(1); }
+        35% { transform: scale(1.045); }
+        65% { transform: scale(0.99); }
+        100% { transform: scale(1); }
+      }
+
+      /* corner shapes */
+      .mascot { position: absolute; bottom: 30px; z-index: 5; pointer-events: none; }
+      .mascot.left { left: 34px; width: 30px; }
+      .mascot.right { right: 34px; width: 56px; }
+      .mascot svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .mascot .bob { animation: bob 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+      .mascot.right .bob { animation-delay: -1.7s; }
+      @keyframes bob { 50% { transform: translateY(-5px); } }
+      .mascot.jump .bob { animation: jump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes jump {
+        35% { transform: translateY(-20px); }
+        65% { transform: translateY(0) scale(1.06, 0.92); }
+        85% { transform: translateY(-5px); }
+      }
+      .mascot.wobble .bob { animation: wobble 0.5s ease; }
+      @keyframes wobble {
+        20% { transform: rotate(-6deg); } 45% { transform: rotate(5deg); }
+        70% { transform: rotate(-3deg); } 90% { transform: rotate(2deg); }
+      }
+
+      /* completion badge */
+      .badge {
+        position: absolute; z-index: 7;
+        left: 50%; bottom: 11%;
+        transform: translate(-50%, 16px);
+        opacity: 0; pointer-events: none;
+        display: flex; align-items: center; gap: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 10px 8px 28px;
+        box-shadow: var(--shadow);
+        transition: transform 0.5s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.3s ease;
+      }
+      .badge[hidden] { display: none; }
+      .badge.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+      .badge .glyph { font-size: 2.3rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+      .badge .roman {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-style: italic; font-size: 1.55rem; font-weight: 500; color: var(--muted);
+        padding-right: 16px;
+        border-right: 1px solid var(--line);
+      }
+      .badge .say {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--ink); display: grid; place-items: center;
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+      .badge .say:hover { opacity: 0.85; }
+      .badge .say:active { transform: scale(0.92); }
+      .badge .say svg { width: 22px; height: 22px; }
+      .badge.phrase { max-width: calc(100% - 28px); }
+      .badge.phrase .glyph { font-size: 1.75rem; white-space: nowrap; }
+      .badge.phrase .roman { font-size: 1.08rem; white-space: nowrap; }
+
+      /* intro */
+      .intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 10px; padding: 24px 24px 9%;
+        text-align: center;
+      }
+      .intro[hidden] { display: none; }
+      .intro .caption {
+        display: flex; align-items: center; gap: 14px;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em;
+        color: var(--muted);
+        animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro .caption::before, .intro .caption::after {
+        content: ""; width: 34px; height: 1px; background: var(--line-strong);
+      }
+      .intro h1 {
+        margin: 2px 0 0;
+        font-size: clamp(2.7rem, 8vw, 4.7rem);
+        font-weight: 700; letter-spacing: -0.035em; line-height: 1.02;
+        animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro h1 .amp {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-style: italic; font-weight: 500;
+        color: var(--short);
+        letter-spacing: 0;
+        padding: 0 0.06em;
+      }
+      .intro .marks {
+        font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 700;
+        letter-spacing: 0.42em; text-indent: 0.42em; line-height: 1.2;
+        animation: rise 0.7s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro .marks .m-stick { color: var(--stick); }
+      .intro .marks .m-circle { color: var(--circle); }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .intro-duo {
+        display: flex; align-items: flex-end; gap: clamp(30px, 7vw, 64px);
+        margin-top: 26px;
+        animation: rise 0.7s 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .intro-duo button { padding: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+      .intro-duo .duo-art { display: block; }
+      .intro-duo .duo-stick .duo-art { width: clamp(58px, 13vw, 80px); }
+      .intro-duo .duo-circle .duo-art { width: clamp(118px, 26vw, 160px); }
+      .intro-duo svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .intro-duo .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+      .intro-duo .duo-circle .bob { animation-delay: -1.6s; }
+      .intro-duo button.squash .bob { animation: jump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      .intro-duo .duo-label {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.3em; text-indent: 0.3em;
+        color: var(--muted);
+      }
+      .intro-duo .duo-label .kr-stick { color: var(--stick); letter-spacing: 0; }
+      .intro-duo .duo-label .kr-circle { color: var(--circle); letter-spacing: 0; }
+
+      /* cross-directions intro: a short animated lesson before the vowels */
+      .cross-intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 4px; padding: 24px 24px 6%;
+        text-align: center;
+      }
+      .cross-intro[hidden] { display: none; }
+      .cross-caption {
+        display: flex; align-items: center; gap: 14px;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em;
+        color: var(--muted);
+        animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .cross-caption::before, .cross-caption::after {
+        content: ""; width: 34px; height: 1px; background: var(--line-strong);
+      }
+      .cross-scene {
+        width: min(470px, 100%, calc(100dvh - 414px));
+        min-width: 232px;
+        aspect-ratio: 1;
+        animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .cross-scene svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .cross-guide {
+        stroke: var(--guide); stroke-width: 5; stroke-linecap: round;
+        stroke-dasharray: 0.1 17; fill: none;
+      }
+      .cross-center {
+        fill: var(--stage); stroke: var(--circle); stroke-width: 15;
+        transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.45s ease, transform 0.45s ease;
+      }
+      /* while a vowel builds big in the middle, the hub circle steps back */
+      .cross-intro.beat .cross-center { opacity: 0.14; transform: scale(0.7); }
+      .cross-center.pulse { animation: centerPulse 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes centerPulse { 35% { transform: scale(1.14); } }
+      .cross-arm .arm-line {
+        stroke: var(--short); stroke-width: 9; stroke-linecap: round; fill: none;
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      }
+      .cross-arm .arm-head {
+        stroke: var(--short); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; fill: none;
+        opacity: 0;
+        transition: opacity 0.3s ease 0.32s;
+      }
+      .cross-arm.active .arm-line, .cross-arm.done .arm-line { stroke-dashoffset: 0; }
+      .cross-arm.active .arm-head { opacity: 0.55; }
+      .cross-arm.done .arm-line { opacity: 0.42; }
+      .cross-arm.done .arm-head { opacity: 0.35; transition-delay: 0s; }
+      .cross-chip {
+        opacity: 0; transform: scale(0.5);
+        transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.35s ease 0.3s, transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) 0.3s;
+      }
+      .cross-arm.active .cross-chip { opacity: 1; transform: scale(1.12); transition-delay: 1.45s; }
+      .cross-arm.done .cross-chip { opacity: 1; transform: scale(1); transition-delay: 0s; }
+      .cross-chip circle {
+        fill: var(--surface); stroke: var(--line-strong); stroke-width: 2;
+        transition: stroke 0.3s ease, stroke-width 0.3s ease;
+      }
+      .cross-arm.active .cross-chip circle { stroke: var(--short); stroke-width: 4; }
+      .cross-chip text {
+        font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+        font-size: 54px; font-weight: 700; fill: var(--ink);
+        text-anchor: middle; dominant-baseline: central;
+      }
+      .cross-word-row {
+        min-height: 56px;
+        display: flex; align-items: baseline; justify-content: center; gap: 16px;
+      }
+      .cross-word-row.pop { animation: wordPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      @keyframes wordPop {
+        0% { opacity: 0; transform: translateY(12px) scale(0.94); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .cross-arrow { color: var(--short); font-size: 2rem; font-weight: 700; line-height: 1; min-width: 1em; }
+      .cross-word {
+        font-size: clamp(1.55rem, 5vw, 2.3rem); font-weight: 700;
+        letter-spacing: 0.16em; line-height: 1.1;
+      }
+      .cross-glyph { font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 700; line-height: 1.05; }
+      .cross-roman {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-style: italic; font-size: 1.45rem; font-weight: 500; color: var(--muted);
+      }
+      .cross-dots { display: flex; gap: 9px; margin-top: 2px; }
+      .cross-dots span {
+        width: 9px; height: 9px; border-radius: 50%;
+        border: 1.5px solid var(--line-strong);
+        transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+      }
+      .cross-dots span.on { background: var(--short); border-color: var(--short); transform: scale(1.25); }
+      /* the vowel itself, built big in the centre: long stick, then the
+         short stick pointing its way — ㅗ ㅜ ㅓ ㅏ, not just an arrow */
+      .cross-build {
+        transform-origin: 260px 260px;
+        transition: opacity 0.45s ease, transform 0.45s ease;
+      }
+      .cross-build.away { opacity: 0; transform: scale(0.8); }
+      .cross-build.pop { animation: buildPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      @keyframes buildPop { 35% { transform: scale(1.055); } }
+      .cross-build .build-long {
+        stroke: var(--stick); stroke-width: 27; stroke-linecap: round; fill: none;
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        filter: drop-shadow(0 10px 16px rgba(36, 64, 216, 0.18));
+        transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+      }
+      .cross-build .build-short {
+        stroke: var(--short); stroke-width: 24; stroke-linecap: round; fill: none;
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        filter: drop-shadow(0 10px 16px rgba(207, 138, 10, 0.2));
+        transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+      }
+      .cross-build .build-head {
+        stroke: var(--short); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; fill: none;
+        opacity: 0;
+        transition: opacity 0.3s ease 1.25s;
+      }
+      .cross-build.build .build-long, .cross-build.build .build-short { stroke-dashoffset: 0; }
+      .cross-build.build .build-head { opacity: 1; }
+      /* lead-in row: the roadmap, quieter than the glyphs */
+      .cross-word-row.lead .cross-word {
+        font-size: clamp(0.88rem, 3.9vw, 1.15rem);
+        letter-spacing: 0.14em; color: var(--muted);
+        white-space: nowrap;
+      }
+      /* finale: all four vowel glyphs stay, in their cross */
+      .cross-intro.final .cross-arm .cross-chip {
+        opacity: 1; transform: scale(1.16); transition-delay: 0s;
+      }
+      .cross-intro.final .cross-chip circle { stroke: var(--short); stroke-width: 4; }
+
+      /* opening intro: the two shapes appear, before the cross-directions */
+      .opening-intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 6px; padding: 24px 24px 6%;
+        text-align: center;
+      }
+      .opening-intro[hidden] { display: none; }
+      .opening-caption {
+        display: flex; align-items: center; gap: 14px;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em;
+        color: var(--muted);
+        animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .opening-caption::before, .opening-caption::after {
+        content: ""; width: 34px; height: 1px; background: var(--line-strong);
+      }
+      .opening-line-wrap {
+        min-height: 128px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 8px; max-width: 680px;
+      }
+      .opening-line-wrap.pop { animation: wordPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      .opening-line {
+        font-size: clamp(1.85rem, 5.6vw, 3.1rem);
+        font-weight: 700; letter-spacing: -0.02em; line-height: 1.12;
+      }
+      .opening-line .hl-two { color: var(--short); }
+      .opening-line .hl-stick { color: var(--stick); }
+      .opening-line .hl-circle { color: var(--circle); }
+      .opening-line .amp {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-style: italic; font-weight: 500; color: var(--short);
+        padding: 0 0.06em;
+      }
+      .opening-sub {
+        min-height: 1.35em;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-style: italic; font-weight: 500;
+        font-size: clamp(1.2rem, 3.6vw, 1.55rem); line-height: 1.2; color: var(--muted);
+      }
+      .opening-duo {
+        display: flex; align-items: flex-end; gap: clamp(38px, 8vw, 76px);
+        min-height: 196px; margin-top: 10px;
+      }
+      .opening-shape {
+        display: flex; flex-direction: column; align-items: center; gap: 14px;
+        opacity: 0;
+      }
+      .opening-shape .opening-art { display: block; }
+      .opening-shape.shape-stick .opening-art { width: clamp(54px, 12vw, 76px); }
+      .opening-shape.shape-circle .opening-art { width: clamp(112px, 24vw, 152px); }
+      .opening-shape svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .opening-shape .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+      .opening-shape.shape-circle .bob { animation-delay: -1.6s; }
+      .opening-shape.in { opacity: 1; }
+      .opening-shape.shape-stick.in { animation: openingDrop 0.8s cubic-bezier(0.22, 1.4, 0.36, 1) both; }
+      .opening-shape.shape-circle.in { animation: openingPop 0.75s cubic-bezier(0.22, 1.4, 0.36, 1) both; }
+      @keyframes openingDrop {
+        0% { opacity: 0; transform: translateY(-160px); }
+        55% { opacity: 1; transform: translateY(0) scale(1.04, 0.94); }
+        75% { transform: translateY(-16px) scale(1, 1); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes openingPop {
+        0% { opacity: 0; transform: scale(0.15) translateY(46px); }
+        60% { opacity: 1; transform: scale(1.09) translateY(0); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .opening-label {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.3em; text-indent: 0.3em;
+        color: var(--muted);
+        opacity: 0; transition: opacity 0.45s ease 0.4s;
+      }
+      .opening-shape.in .opening-label { opacity: 1; }
+      .opening-label .kr-stick { color: var(--stick); letter-spacing: 0; }
+      .opening-label .kr-circle { color: var(--circle); letter-spacing: 0; }
+      .opening-duo.celebrate .bob { animation: jump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      .opening-duo.celebrate .shape-circle .bob { animation-delay: 0.09s; }
+
+      /* sample proof: a stick bends into ㄱ, circle + sticks build 아,
+         then ㄱ takes the circle's place — 가. Two shapes, proven. */
+      .sample-intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 8px; padding: 24px 24px 6%;
+        text-align: center;
+      }
+      .sample-intro[hidden] { display: none; }
+      .sample-scene {
+        width: min(560px, 100%, calc((100dvh - 432px) * 1.6));
+        min-width: 260px;
+        aspect-ratio: 640 / 400;
+        animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .sample-scene svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .sample-piece { fill: none; stroke-linecap: round; stroke-width: 25; }
+      .sample-stick { stroke: var(--stick); filter: drop-shadow(0 10px 16px rgba(36, 64, 216, 0.18)); }
+      .sample-short { stroke: var(--short); filter: drop-shadow(0 10px 16px rgba(207, 138, 10, 0.2)); }
+      .sample-circle { stroke: var(--circle); filter: drop-shadow(0 10px 16px rgba(221, 63, 36, 0.16)); }
+      #sample-giyeok {
+        opacity: 0; transform: translateY(-34px);
+        transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sample-intro.beat-g #sample-giyeok { opacity: 1; transform: none; }
+      /* the straight stick folds at the corner into ㄱ */
+      #sample-giyeok-bend {
+        transform: rotate(-90deg); transform-origin: 220px 120px;
+        transition: transform 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) 0.28s;
+      }
+      .sample-intro.beat-g #sample-giyeok-bend { transform: rotate(0deg); }
+      #sample-a-circle {
+        opacity: 0; transform: scale(0.35);
+        transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      .sample-intro.beat-a #sample-a-circle { opacity: 1; transform: scale(1); }
+      #sample-a-long, #sample-a-short {
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+                    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #sample-a-short { transition-delay: 0.48s, 0s; }
+      .sample-intro.beat-a #sample-a-long,
+      .sample-intro.beat-a #sample-a-short { stroke-dashoffset: 0; }
+      #sample-plus {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 44px; font-weight: 500; fill: var(--muted);
+        text-anchor: middle; dominant-baseline: central;
+        opacity: 0; transform: scale(0.6);
+        transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      .sample-intro.beat-a #sample-plus { opacity: 1; transform: scale(1); transition-delay: 0.55s; }
+      /* merge: ㄱ slides in where the circle was, the circle pops away,
+         ㅏ stays — 가 */
+      .sample-intro.beat-ga #sample-giyeok {
+        transform: translate(72px, 6px);
+        transition-duration: 0.4s, 0.65s;
+      }
+      .sample-intro.beat-ga #sample-a-circle {
+        opacity: 0; transform: translate(-82px, 0) scale(0.18);
+        transition-duration: 0.45s, 0.6s;
+      }
+      .sample-intro.beat-ga #sample-a-long,
+      .sample-intro.beat-ga #sample-a-short { transform: translateX(-82px); }
+      .sample-intro.beat-ga #sample-plus { opacity: 0; transform: scale(0.6); transition-delay: 0s; }
+      .sample-eq { display: flex; align-items: center; justify-content: center; gap: 9px; }
+      .sample-eq .break-chip { min-width: 92px; }
+      .sample-eq .break-chip.result.filled small { color: var(--stage); opacity: 0.75; }
+
+      /* final parade */
+      .final {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 22px; padding: 30px 28px 10%;
+        text-align: center;
+      }
+      .final[hidden] { display: none; }
+      .final .big-star { font-size: clamp(2.2rem, 6vw, 3rem); color: var(--short); line-height: 1; animation: starTurn 2.6s ease-in-out infinite; }
+      @keyframes starTurn { 50% { transform: rotate(16deg) scale(1.08); } }
+      .parade {
+        display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+        width: min(660px, 100%);
+      }
+      .parade span {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        font-size: clamp(1.15rem, 3.6vw, 1.75rem); font-weight: 700;
+        padding: 10px 2px 8px;
+        animation: paradeFloat 2.2s ease-in-out infinite;
+      }
+      @keyframes paradeFloat { 50% { transform: translateY(-6px); } }
+
+      /* confetti + burst */
+      .confetti { position: absolute; z-index: 8; pointer-events: none; top: -30px; }
+      .confetti.stick-piece { width: 6px; height: 22px; border-radius: 3px; }
+      .confetti.circle-piece { width: 16px; height: 16px; border-radius: 50%; border: 5px solid; background: transparent; }
+      .burst { position: absolute; z-index: 8; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; }
+
+      /* ---------- Tray ---------- */
+      .tray {
+        display: flex; align-items: center; justify-content: center;
+        gap: 14px; min-height: 88px;
+      }
+      .draw-cue {
+        min-width: 216px; height: 84px; padding: 0 30px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow-sm);
+        display: flex; align-items: center; justify-content: center; gap: 16px;
+      }
+      .draw-cue[hidden], .round-btn[hidden] { display: none; }
+      .cue-pencil { font-size: 1.45rem; line-height: 1; color: var(--short); transform: rotate(-10deg); }
+      .cue-shape { font-size: 2.7rem; font-weight: 700; line-height: 1; min-width: 1.05em; text-align: center; }
+      .cue-shape.c-stick { color: var(--stick); }
+      .cue-shape.c-circle { color: var(--circle); }
+      .cue-shape.c-short { color: var(--short); font-size: 1.8rem; }
+      .cue-shape.c-syllable { color: var(--ink); font-size: 2.3rem; }
+      .cue-label {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.74rem; letter-spacing: 0.3em; text-indent: 0.3em; color: var(--muted);
+      }
+      .draw-cue.shake, .trace-pad.shake { animation: shake 0.42s ease; }
+      @keyframes shake {
+        20% { transform: translateX(-7px); }
+        45% { transform: translateX(6px); }
+        70% { transform: translateX(-4px); }
+        90% { transform: translateX(2px); }
+      }
+      .round-btn svg { width: 24px; height: 24px; }
+      #btn-show:active { transform: scale(0.94); }
+      .round-btn {
+        flex: none; width: 52px; height: 52px; border-radius: 50%;
+        background: var(--surface); box-shadow: var(--shadow-sm);
+        border: 1px solid var(--line);
+        display: grid; place-items: center;
+        font-size: 1.35rem; color: var(--muted);
+        transition: border-color 0.2s ease, transform 0.25s ease;
+      }
+      .round-btn:hover { border-color: var(--line-strong); }
+      .round-btn:active { transform: rotate(-50deg) scale(0.94); }
+      .big-btn {
+        min-width: 216px; height: 60px; padding: 0 44px;
+        border-radius: 999px;
+        background: var(--ink); color: var(--stage);
+        font-size: 1.05rem; font-weight: 600; letter-spacing: 0.32em; text-indent: 0.32em;
+        box-shadow: var(--shadow);
+        display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+      .big-btn:hover { transform: translateY(-2px); }
+      .big-btn:active { transform: translateY(0) scale(0.98); }
+      .big-btn[hidden] { display: none; }
+      .big-btn .tri { font-size: 0.85rem; line-height: 1; letter-spacing: 0; text-indent: 0; }
+
+      /* Bottom navigation: PREVIOUS on the left, NEXT on the right.
+         Both stay on screen through every stage. */
+      .page-nav {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 14px;
+      }
+      .nav-btn {
+        height: 48px;
+        border-radius: 999px;
+        font-size: 0.85rem; font-weight: 700; letter-spacing: 0.22em;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        transition: transform 0.15s ease, opacity 0.2s ease, border-color 0.2s ease;
+      }
+      .nav-btn .tri { font-size: 0.68rem; line-height: 1; letter-spacing: 0; }
+      .prev-btn {
+        min-width: 172px; padding: 0 22px 0 18px;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line-strong);
+        box-shadow: var(--shadow-sm);
+      }
+      .prev-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--ink); }
+      .next-btn {
+        min-width: 132px; padding: 0 18px 0 23px;
+        background: var(--ink); color: var(--stage);
+        box-shadow: var(--shadow-sm);
+      }
+      .next-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+      .nav-btn:active:not(:disabled) { transform: scale(0.96); }
+      .nav-btn:disabled {
+        opacity: 0.38; cursor: not-allowed; box-shadow: none;
+      }
+
+      /* ---------- Draw hint ---------- */
+      .draw-hint {
+        position: absolute; left: 50%; bottom: 26px; z-index: 6;
+        transform: translate(-50%, 10px);
+        opacity: 0; visibility: hidden; pointer-events: none;
+        display: inline-flex; align-items: center; gap: 10px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 10px 19px 10px 16px;
+        box-shadow: var(--shadow-sm);
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted);
+        transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s;
+      }
+      .draw-hint.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+      .draw-hint .dh-pencil { color: var(--short); font-size: 1rem; letter-spacing: 0; line-height: 1; animation: dhBob 1s ease-in-out infinite; }
+      @keyframes dhBob { 50% { transform: translateY(-3.5px) rotate(-10deg); } }
+
+      /* ---------- Phrase board ---------- */
+      .phrase-board {
+        position: absolute; inset: 0; z-index: 3;
+        display: grid; place-items: center;
+        padding: 88px 20px 6%;
+        container-type: size;
+      }
+      .phrase-board[hidden] { display: none; }
+      .phrase-inner { text-align: center; animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .phrase-caption {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.32em; text-indent: 0.32em; color: var(--muted);
+      }
+      .phrase-caption .kr { color: var(--short); letter-spacing: 0.1em; }
+      .phrase-meaning {
+        margin-top: 8px;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-style: italic; font-weight: 500;
+        font-size: clamp(1.8rem, 5.5vw, 2.7rem); line-height: 1.1; letter-spacing: -0.01em;
+      }
+      /* the whole word, small at the top; the syllable being written is big below */
+      .slots {
+        position: absolute; top: 76px; left: 50%; z-index: 6;
+        transform: translateX(-50%);
+        display: flex; justify-content: center; gap: 8px;
+        animation: slotsIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes slotsIn {
+        from { opacity: 0; transform: translate(-50%, -10px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+      }
+      .slot {
+        width: clamp(44px, 10vw, 58px);
+        aspect-ratio: 0.92;
+        border: 1.5px dashed var(--line-strong);
+        border-radius: 15px;
+        display: grid; place-items: center;
+        font-size: clamp(1.35rem, 4.6vw, 1.85rem); font-weight: 700; line-height: 1;
+        color: var(--muted);
+        transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .slot.space-after { margin-right: 20px; }
+      .slot.next {
+        border-color: var(--short); color: var(--ink); background: var(--surface);
+        transform: translateY(-3px) scale(1.07);
+        animation: slotPulse 1.25s ease-in-out infinite;
+      }
+      @keyframes slotPulse { 50% { box-shadow: 0 0 0 5px rgba(207, 138, 10, 0.15); } }
+      .slot.filled {
+        border-style: solid; border-color: var(--line);
+        background: var(--surface); color: var(--ink);
+        box-shadow: var(--shadow-sm);
+      }
+      .slot.just-filled { animation: slotPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      @keyframes slotPop { 35% { transform: scale(1.16) translateY(-4px); } }
+      .phrase-board.celebrate .slots { animation: slotsSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes slotsSettle {
+        0% { transform: translateX(-50%) scale(1); }
+        35% { transform: translateX(-50%) scale(1.045); }
+        65% { transform: translateX(-50%) scale(0.99); }
+        100% { transform: translateX(-50%) scale(1); }
+      }
+
+      /* syllable breakdown: ㅂ 브 + ㅣ 이 → 비, lit up as each sound is spoken */
+      .break-eq {
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+        margin-top: 16px;
+      }
+      .break-eq[hidden] { display: none; }
+      .break-eq.pop { animation: breakIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes breakIn {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .break-chip {
+        min-width: 84px; height: 54px; padding: 0 16px; border-radius: 16px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        font-size: 1.45rem; font-weight: 700; line-height: 1; color: var(--muted);
+        transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      }
+      .break-chip small { font-size: 0.95rem; font-weight: 600; color: var(--muted); opacity: 0.75; }
+      .break-chip.active {
+        border-color: var(--short); color: var(--ink);
+        transform: translateY(-3px) scale(1.06);
+      }
+      .break-chip.active small { color: var(--short); opacity: 1; }
+      .break-chip.done { color: var(--ink); opacity: 0.62; }
+      .break-chip.result { min-width: 62px; border-style: dashed; border-color: var(--line-strong); }
+      .break-chip.result.filled {
+        border-style: solid; border-color: var(--ink);
+        background: var(--ink); color: var(--stage);
+        transform: translateY(-3px) scale(1.06);
+      }
+
+      /* trace the syllable by hand */
+      .trace-pad {
+        position: relative;
+        width: min(300px, 72vw, 34dvh);
+        width: min(300px, 72vw, 46cqh);
+        aspect-ratio: 1;
+        margin: 18px auto 0;
+        background: var(--surface);
+        border: 1.5px dashed var(--line-strong);
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+        touch-action: none;
+        cursor: crosshair;
+        transition: border-color 0.25s ease;
+      }
+      .trace-pad:focus-visible { outline: 2px solid var(--stick); outline-offset: 3px; }
+      .trace-pad.good { border-color: var(--short); border-style: solid; }
+      .trace-glyph {
+        position: absolute; inset: 0;
+        display: grid; place-items: center;
+        font-size: min(212px, 51vw, 24dvh);
+        font-size: min(212px, 51vw, 33cqh);
+        font-weight: 700; line-height: 1;
+        color: var(--ink); opacity: 0.13;
+        pointer-events: none; user-select: none; -webkit-user-select: none;
+        transition: opacity 0.25s ease;
+      }
+      .trace-svg {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        overflow: visible; pointer-events: none;
+      }
+      .trace-ink {
+        fill: none; stroke: var(--stick); stroke-width: 17;
+        stroke-linecap: round; stroke-linejoin: round; opacity: 0.92;
+      }
+
+      /* final phrase chips */
+      .parade-phrases { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; width: min(660px, 100%); }
+      .parade-phrases span {
+        background: var(--ink); color: var(--stage);
+        border-radius: 999px; padding: 11px 22px 10px;
+        font-size: clamp(1rem, 3.4vw, 1.25rem); font-weight: 700; letter-spacing: 0.04em;
+        animation: paradeFloat 2.2s ease-in-out infinite;
+      }
+      .map-label {
+        grid-column: 1 / -1;
+        margin-top: 10px;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.7rem; letter-spacing: 0.3em; color: var(--muted);
+      }
+      .map-grid button.wide { grid-column: span 2; }
+      .map-grid button.wide .g { font-size: 1.18rem; letter-spacing: 0.03em; padding-top: 5px; }
+      .map-grid button.wide .r { font-size: 0.86rem; }
+
+      /* ---------- Diagram / predict ---------- */
+      .diagram-board, .predict-board {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; padding: 56px 24px 8%;
+        text-align: center;
+      }
+      .diagram-board[hidden], .predict-board[hidden] { display: none; }
+      .section-kicker {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em; color: var(--muted);
+        animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .section-kicker .boss-star { color: var(--short); letter-spacing: 0; }
+      .section-line {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif; font-style: italic; font-weight: 500;
+        font-size: clamp(1.25rem, 4vw, 1.7rem); color: var(--muted); line-height: 1.25;
+        animation: rise 0.45s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .diagram-rows { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      .diagram-row {
+        display: flex; align-items: center; gap: 9px;
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .diagram-row .d-label {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.78rem; letter-spacing: 0.18em; color: var(--short);
+        min-width: 3.2em; text-align: right;
+      }
+      .diagram-row .d-chip {
+        width: clamp(52px, 13vw, 68px); height: clamp(52px, 13vw, 68px);
+        border-radius: 17px; background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; line-height: 1;
+      }
+      .diagram-row .d-chip.hl { border-color: var(--short); }
+      .diagram-row .d-chip.wide { width: auto; padding: 0 18px; }
+      .diagram-row .d-op {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        color: var(--muted); font-size: 1.05rem;
+      }
+
+      .predict-grid { display: flex; flex-direction: column; gap: 9px; align-items: center; }
+      .predict-grid[hidden], .predict-big[hidden] { display: none; }
+      .predict-row { display: flex; gap: 9px; }
+      .predict-cell {
+        width: clamp(58px, 15vw, 76px); height: clamp(58px, 15vw, 76px);
+        border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        font-size: clamp(1.7rem, 6vw, 2.3rem); font-weight: 700; line-height: 1;
+      }
+      .predict-cell.missing {
+        border-style: dashed; border-color: var(--short); color: var(--short);
+        animation: slotPulse 1.25s ease-in-out infinite;
+      }
+      .predict-cell.filled {
+        border-style: solid; border-color: var(--ink);
+        background: var(--ink); color: var(--stage); animation: slotPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      .predict-big {
+        font-size: clamp(5rem, 22vw, 8.5rem); font-weight: 700; line-height: 1.05;
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .predict-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 10px; }
+      .predict-options button {
+        min-width: 92px; height: 62px; padding: 0 24px;
+        border-radius: 999px; background: var(--surface);
+        border: 1.5px solid var(--line-strong); box-shadow: var(--shadow-sm);
+        font-size: 1.55rem; font-weight: 700; line-height: 1;
+        transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      }
+      .predict-options button.roman-opt {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif; font-style: italic; font-weight: 500; font-size: 1.5rem;
+      }
+      .predict-options button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--ink); }
+      .predict-options button:active:not(:disabled) { transform: scale(0.96); }
+      .predict-options button.right { background: var(--ink); color: var(--stage); border-color: var(--ink); }
+      .predict-options button.wrong { opacity: 0.32; }
+      .predict-options button.shake { animation: shake 0.42s ease; }
+      .predict-options button:disabled { cursor: default; }
+
+      /* context strip: the row / family this letter belongs to */
+      .context-bar {
+        position: absolute; left: 50%; bottom: 24px; z-index: 6;
+        transform: translateX(-50%);
+        display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px;
+        width: max-content; max-width: calc(100% - 24px);
+        pointer-events: none; white-space: nowrap;
+        animation: eqIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .context-bar[hidden] { display: none; }
+      .context-bar .ctx-note {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif;
+        font-size: 0.68rem; letter-spacing: 0.26em; color: var(--muted);
+        margin-right: 5px;
+      }
+      .context-bar .ctx-chip {
+        min-width: 40px; height: 40px; padding: 0 10px; border-radius: 12px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        display: inline-grid; place-items: center;
+        font-size: 1.2rem; font-weight: 700; line-height: 1; color: var(--muted);
+      }
+      .context-bar .ctx-chip.active { border-color: var(--short); color: var(--ink); transform: translateY(-2px); }
+      .context-bar .ctx-op {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif; color: var(--muted); font-size: 0.9rem;
+      }
+      .stage.has-context .draw-hint { bottom: 80px; }
+      .final { gap: 13px; padding-top: 20px; }
+      @media (max-height: 700px) {
+        .final { gap: 9px; padding: 16px 18px 6%; }
+        .parade span { padding: 5px 2px 4px; font-size: 0.95rem; }
+        .final .big-star { font-size: 1.8rem; }
+        .parade-phrases span { padding: 8px 16px 7px; }
+      }
+      .final-line {
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif; font-style: italic; font-weight: 500;
+        font-size: clamp(1.4rem, 4.5vw, 2rem); color: var(--muted);
+      }
+      .parade { grid-template-columns: repeat(10, 1fr); }
+      .parade span { font-size: clamp(1rem, 3vw, 1.45rem); padding: 8px 2px 6px; border-radius: 11px; }
+
+      /* ---------- Map overlay ---------- */
+      .map {
+        position: fixed; inset: 0; z-index: 50;
+        background: var(--overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: grid; place-items: center;
+        padding: 20px;
+      }
+      .map[hidden] { display: none; }
+      .map-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 24px; box-shadow: var(--shadow);
+        padding: 26px; width: min(600px, 100%);
+        max-height: calc(100dvh - 40px); overflow: auto;
+        animation: mapIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes mapIn { from { transform: translateY(22px); opacity: 0; } }
+      .map-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+      .map-head .map-title { font-size: 1.45rem; font-weight: 700; letter-spacing: 0.18em; }
+      .map-head .map-title .m-stick { color: var(--stick); }
+      .map-head .map-title .m-circle { color: var(--circle); }
+      .map-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+      .map-grid button {
+        position: relative;
+        border-radius: 14px; padding: 14px 2px 10px;
+        background: var(--stage);
+        border: 1px solid var(--line);
+        transition: border-color 0.2s ease, transform 0.15s ease;
+      }
+      .map-grid button:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+      .map-grid button:active { transform: scale(0.97); }
+      .map-grid .g { display: block; font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+      .map-grid .r {
+        display: block; color: var(--muted); margin-top: 4px;
+        font-family: "Jua", "Pretendard Variable", Pretendard, sans-serif; font-style: italic; font-size: 0.98rem;
+      }
+      .map-grid .done-star {
+        position: absolute; top: 6px; right: 8px;
+        color: var(--short); font-size: 0.85rem; line-height: 1;
+      }
+      .map-grid button.current { border-color: var(--ink); }
+
+      @media (max-width: 640px) {
+        .game { padding: 12px 12px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); gap: 12px; }
+        .hud { gap: 12px; }
+        .frame { inset: 10px; border-radius: 13px; }
+        .level-pill { top: 22px; left: 24px; }
+        .mascot { bottom: 24px; }
+        .mascot.left { left: 26px; width: 24px; }
+        .mascot.right { right: 26px; width: 44px; }
+        .board svg.letter { width: min(86%, calc(100dvh - 374px)); }
+        .tray { min-height: 84px; gap: 10px; }
+        .draw-cue { flex: 1; min-width: 0; height: 80px; padding: 0 16px; }
+        .round-btn { width: 48px; height: 48px; }
+        .big-btn { min-width: 200px; height: 58px; }
+        .badge { bottom: 13%; padding-left: 22px; gap: 13px; }
+        .badge .glyph { font-size: 2rem; }
+        .badge .roman { font-size: 1.35rem; padding-right: 13px; }
+        .parade { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+        .context-bar { bottom: 18px; gap: 5px; max-width: calc(100% - 16px); }
+        .context-bar .ctx-chip { min-width: 34px; height: 34px; font-size: 1.05rem; border-radius: 10px; }
+        .context-bar .ctx-note { letter-spacing: 0.14em; }
+        .stage.has-context .draw-hint { bottom: 66px; }
+        .diagram-board, .predict-board { padding: 50px 16px 9%; gap: 11px; }
+        .predict-options button { min-width: 80px; height: 56px; }
+        .map-grid { grid-template-columns: repeat(4, 1fr); }
+        .map-card { padding: 20px; }
+        .phrase-board { padding: 80px 16px 5%; }
+        .slots { top: 68px; gap: 7px; }
+        .slot { border-radius: 14px; }
+        .break-eq { gap: 7px; margin-top: 13px; }
+        .break-chip { min-width: 72px; height: 50px; padding: 0 12px; font-size: 1.3rem; }
+        .break-chip.result { min-width: 56px; }
+        .slot.space-after { margin-right: 14px; }
+        .draw-hint { bottom: 20px; }
+        .mix-eq { top: 58px; gap: 7px; }
+        .mix-chip { width: 48px; height: 48px; border-radius: 14px; font-size: 1.42rem; }
+        .nav-btn { height: 44px; font-size: 0.78rem; }
+        .prev-btn { min-width: 152px; padding: 0 16px 0 13px; }
+        .next-btn { min-width: 116px; padding: 0 13px 0 18px; }
+        .badge.phrase { padding-left: 19px; gap: 11px; }
+        .badge.phrase .glyph { font-size: 1.38rem; }
+        .badge.phrase .roman { font-size: 0.94rem; white-space: normal; line-height: 1.18; padding-right: 11px; }
+      }
+      @media (max-height: 700px) {
+        .phrase-board { padding-top: 78px; }
+        .slots { top: 64px; }
+        .phrase-meaning { font-size: 1.55rem; margin-top: 5px; }
+        .break-eq { margin-top: 11px; }
+        .break-chip { height: 46px; }
+        .trace-pad { margin-top: 12px; }
+        .opening-line-wrap { min-height: 100px; }
+        .opening-line { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+        .opening-duo { min-height: 154px; margin-top: 4px; }
+        .opening-shape.shape-stick .opening-art { width: 48px; }
+        .opening-shape.shape-circle .opening-art { width: 100px; }
+      }
+      @media (max-height: 560px) {
+        .tray { min-height: 80px; }
+        .draw-cue { height: 74px; }
+        .cue-shape { font-size: 2rem; }
+        .big-btn { height: 56px; }
+        .nav-btn { height: 40px; }
+        .intro-duo { margin-top: 14px; }
+        .intro-duo .duo-stick .duo-art { width: 46px; }
+        .intro-duo .duo-circle .duo-art { width: 92px; }
+        .mascot.left { width: 20px; }
+        .mascot.right { width: 38px; }
+        .trace-pad { width: min(240px, 60vw, 30dvh); margin-top: 10px; }
+        .trace-glyph { font-size: min(170px, 42vw, 21dvh); }
+        .phrase-board { padding-top: 70px; }
+        .phrase-meaning { font-size: 1.45rem; }
+        .slots { top: 56px; }
+        .slot { width: 42px; font-size: 1.25rem; }
+        .break-eq { margin-top: 9px; }
+        .break-chip { min-width: 64px; height: 42px; font-size: 1.15rem; }
+        .break-chip.result { min-width: 50px; }
+        .opening-line-wrap { min-height: 92px; }
+        .opening-line { font-size: 1.6rem; }
+        .opening-sub { font-size: 1.1rem; }
+        .opening-duo { min-height: 138px; margin-top: 4px; }
+        .opening-shape.shape-stick .opening-art { width: 44px; }
+        .opening-shape.shape-circle .opening-art { width: 92px; }
+        .cross-scene { width: min(300px, 72vw, 52dvh); }
+        .sample-scene { width: min(400px, 92vw); }
+        .sample-eq .break-chip { min-width: 72px; }
+        .cross-word-row { min-height: 42px; gap: 12px; }
+        .cross-arrow { font-size: 1.5rem; }
+        .cross-word { font-size: 1.35rem; }
+        .cross-glyph { font-size: 1.7rem; }
+        .cross-roman { font-size: 1.15rem; }
+        .mix-eq { top: 50px; }
+        .mix-chip { width: 42px; height: 42px; font-size: 1.25rem; }
+      }
+
+      /* ---------- 어린이 테마: 크고, 둥글고, 따뜻하게 ---------- */
+      body {
+        background:
+          radial-gradient(rgba(255,159,28,.18) 2px, transparent 2.6px) 0 0/34px 34px,
+          linear-gradient(180deg, #fff6dc 0%, #ffeec9 55%, #ffe3ec 100%);
+      }
+      .stage { border: 3px solid #ffd28a; border-radius: 32px; background-size: 30px 30px; }
+      .frame { border: 2px dashed rgba(255,159,28,.45); border-radius: 22px; }
+      .frame::before, .frame::after { content: "★"; color: var(--short); opacity: .8; font-size: 15px; }
+      .icon-btn { width: 52px; height: 52px; border: 2.5px solid var(--line); }
+      .icon-btn svg { width: 24px; height: 24px; }
+      .progress { height: 14px; background: #ffe7c2; border: 2px solid #ffd28a; }
+      .progress-fill { background: linear-gradient(90deg, var(--stick), var(--short), var(--circle)); }
+      .stars { font-size: 1.25rem; color: var(--ink); }
+      .stars .star { font-size: 1.35rem; }
+      .stars .of { font-size: 1rem; }
+      .level-pill { font-size: 1.05rem; letter-spacing: .02em; color: var(--muted); }
+      .intro .caption, .cross-caption, .opening-caption, .section-kicker,
+      .phrase-caption, .context-bar .ctx-note, .draw-hint, .map-label {
+        letter-spacing: .06em; text-indent: 0; font-size: .95rem;
+      }
+      .intro h1 { font-family: "Jua", sans-serif; font-weight: 400; letter-spacing: 0;
+        font-size: clamp(2.5rem, 8.5vw, 4.4rem); color: var(--ink); }
+      .intro h1 .amp { font-style: normal; color: var(--circle); }
+      .intro-duo .duo-label, .opening-label { letter-spacing: .04em; text-indent: 0; font-size: 1.05rem; color: var(--ink); }
+      .opening-line { font-family: "Jua", sans-serif; font-weight: 400; letter-spacing: 0; }
+      .opening-line .amp { font-style: normal; color: var(--circle); }
+      .opening-sub { font-style: normal; font-size: clamp(1.35rem, 4vw, 1.8rem); color: var(--muted); }
+      .section-line, .final-line { font-style: normal; font-size: clamp(1.45rem, 4.6vw, 2rem); color: var(--muted); }
+      .cross-word { letter-spacing: .02em; }
+      .cross-roman { font-style: normal; color: var(--short); font-size: 1.7rem; }
+      .cross-word-row.lead .cross-word { font-size: clamp(1.05rem, 4.4vw, 1.4rem); letter-spacing: .04em; }
+      .phrase-meaning { font-style: normal; letter-spacing: 0; }
+      .badge { border: 2.5px solid var(--line); padding: 10px 12px 10px 30px; }
+      .badge .roman { font-style: normal; color: var(--short); font-size: 1.5rem; }
+      .badge .say { width: 54px; height: 54px; background: var(--circle); box-shadow: 0 4px 0 #d63f33; }
+      .draw-cue { border: 2.5px solid var(--line); border-radius: 24px; height: 88px; }
+      .cue-label { letter-spacing: .04em; text-indent: 0; font-size: 1.05rem; color: var(--ink); }
+      .round-btn { width: 58px; height: 58px; border: 2.5px solid var(--line); font-size: 1.5rem; }
+      .big-btn { height: 68px; min-width: 240px; padding: 0 48px; font-size: 1.45rem;
+        letter-spacing: .03em; text-indent: 0; color: #fff;
+        background: linear-gradient(180deg, #ff7a59, #ff5a4e);
+        box-shadow: 0 6px 0 #d63f33, var(--shadow-sm); }
+      .big-btn:active { transform: translateY(4px) scale(.99); box-shadow: 0 2px 0 #d63f33; }
+      .nav-btn { height: 58px; font-size: 1.2rem; letter-spacing: .03em; }
+      .prev-btn { min-width: 140px; border: 2.5px solid var(--line-strong); box-shadow: 0 5px 0 #f2c879; }
+      .next-btn { min-width: 140px; color: #fff; background: linear-gradient(180deg, #ff7a59, #ff5a4e);
+        box-shadow: 0 5px 0 #d63f33; }
+      .nav-btn:active:not(:disabled) { transform: translateY(3px) scale(.98); }
+      .draw-hint { font-size: .95rem; letter-spacing: .04em; border: 2.5px solid var(--line); padding: 12px 22px 12px 18px; }
+      .mix-chip, .break-chip { border-width: 2.5px; border-radius: 18px; }
+      .mix-chip.result.filled, .break-chip.result.filled, .predict-cell.filled {
+        background: var(--circle); border-color: #d63f33; color: #fff; }
+      .slot { border-width: 2.5px; border-radius: 18px; }
+      .trace-pad { border: 3px dashed var(--short); border-radius: 28px; }
+      .diagram-row .d-chip { border-width: 2.5px; border-radius: 20px; }
+      .diagram-row .d-label { letter-spacing: .02em; font-size: 1rem; }
+      .predict-cell { border-width: 2.5px; border-radius: 22px; }
+      .predict-options button { min-width: 100px; height: 68px; border-radius: 22px;
+        border: 2.5px solid var(--line-strong); box-shadow: 0 5px 0 #f2c879; font-size: 1.8rem; }
+      .predict-options button.roman-opt { font-style: normal; font-family: inherit; font-weight: 700; font-size: 1.8rem; }
+      .predict-options button.right { background: var(--circle); border-color: #d63f33; color: #fff; box-shadow: 0 5px 0 #d63f33; }
+      .context-bar .ctx-chip { min-width: 44px; height: 44px; border-width: 2.5px; border-radius: 14px; font-size: 1.3rem; }
+      .parade span { border: 2px solid var(--line); border-radius: 16px; }
+      .parade-phrases span { background: var(--circle); box-shadow: 0 4px 0 #d63f33; color: #fff; }
+      .map-card { border: 3px solid var(--line); border-radius: 28px; }
+      .map-grid button { border: 2px solid var(--line); border-radius: 16px; }
+      .map-grid .r { font-style: normal; font-size: .92rem; }
+      .mascot.left { width: 30px; } .mascot.right { width: 56px; }
+      @media (max-width: 640px) {
+        .nav-btn { height: 56px; font-size: 1.15rem; }
+        .prev-btn, .next-btn { min-width: 132px; }
+        .big-btn { height: 64px; min-width: 224px; font-size: 1.35rem; }
+        .mascot.left { width: 24px; } .mascot.right { width: 44px; }
+        .predict-options button { min-width: 88px; height: 64px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game">
+      <!-- HUD -->
+      <div class="hud">
+        <button type="button" class="icon-btn" id="btn-map" aria-label="글자 지도 열기">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="3" width="4.5" height="18" rx="2.25" fill="var(--stick)"/>
+            <circle cx="16" cy="12" r="6.5" fill="none" stroke="var(--circle)" stroke-width="3.6"/>
+          </svg>
+        </button>
+        <div class="progress" role="progressbar" aria-label="만든 글자" aria-valuemin="0" aria-valuemax="28" aria-valuenow="0" id="progress">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="stars" id="stars" aria-label="모은 별"><span class="star" aria-hidden="true">★</span><span id="star-count">0</span><span class="of">/ 28</span></div>
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="소리 끄기" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" id="sound-icon">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="var(--ink)"/>
+            <path class="wave" d="M15.5 9.5c1 1.4 1 3.6 0 5M18 7c1.9 2.7 1.9 7.3 0 10" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Stage -->
+      <div class="stage" id="stage">
+        <div class="frame" aria-hidden="true"></div>
+
+        <div class="level-pill" id="level-pill" hidden>
+          <span class="dir" id="level-dir" aria-hidden="true"></span>
+          <span id="level-num">01 / 28</span>
+        </div>
+
+        <!-- Mix equation: consonant sound + vowel sound → syllable -->
+        <div class="mix-eq" id="mix-eq" hidden aria-live="polite">
+          <span class="mix-chip" id="mix-cons">그</span>
+          <span class="mix-op" aria-hidden="true">+</span>
+          <span class="mix-chip" id="mix-vowel">오</span>
+          <span class="mix-op" aria-hidden="true">→</span>
+          <span class="mix-chip result" id="mix-result">?</span>
+        </div>
+
+        <!-- Intro -->
+        <div class="intro" id="intro">
+          <div class="caption">한글 · 두 모양</div>
+          <h1>막대<span class="amp">와</span> 동그라미</h1>
+          <div class="marks" aria-hidden="true"><span class="m-stick">ㅣ</span><span class="m-circle">ㅇ</span></div>
+          <div class="intro-duo">
+            <button type="button" class="duo-stick" id="duo-stick" aria-label="막대 눌러 보기">
+              <span class="duo-art" id="duo-stick-art"></span>
+              <span class="duo-label">막대 <span class="kr-stick">ㅣ</span></span>
+            </button>
+            <button type="button" class="duo-circle" id="duo-circle" aria-label="동그라미 눌러 보기">
+              <span class="duo-art" id="duo-circle-art"></span>
+              <span class="duo-label">동그라미 <span class="kr-circle">ㅇ</span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opening intro: "Hangul is made of only two shapes" — stick & circle appear -->
+        <div class="opening-intro" id="opening-intro" hidden
+             aria-label="한글은 막대랑 동그라미, 두 모양으로 만들어져요.">
+          <div class="opening-caption">한글놀이</div>
+          <div class="opening-line-wrap" id="opening-line-wrap" aria-live="polite">
+            <div class="opening-line" id="opening-line"></div>
+            <div class="opening-sub" id="opening-sub"></div>
+          </div>
+          <div class="opening-duo" id="opening-duo" aria-hidden="true">
+            <div class="opening-shape shape-stick" id="opening-stick">
+              <span class="opening-art" id="opening-stick-art"></span>
+              <span class="opening-label">막대 <span class="kr-stick">ㅣ</span></span>
+            </div>
+            <div class="opening-shape shape-circle" id="opening-circle">
+              <span class="opening-art" id="opening-circle-art"></span>
+              <span class="opening-label">동그라미 <span class="kr-circle">ㅇ</span></span>
+            </div>
+          </div>
+          <div class="cross-dots" id="opening-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <!-- Sample proof: ㄱ bends, 아 assembles, together 가 — then the vowels -->
+        <div class="sample-intro" id="sample-intro" hidden
+             aria-label="봐요. 막대가 구부러져 ㄱ, 동그라미와 막대로 아, 둘이 만나 가가 돼요.">
+          <div class="opening-caption">봐요, 만들어져요!</div>
+          <div class="sample-scene" aria-hidden="true">
+            <svg viewBox="0 0 640 400">
+              <g id="sample-giyeok">
+                <line class="sample-piece sample-stick" x1="80" y1="120" x2="220" y2="120"/>
+                <g id="sample-giyeok-bend">
+                  <line class="sample-piece sample-stick" x1="220" y1="120" x2="220" y2="300"/>
+                </g>
+              </g>
+              <text id="sample-plus" x="262" y="212">+</text>
+              <g id="sample-a">
+                <circle class="sample-piece sample-circle" id="sample-a-circle" cx="360" cy="200" r="56"/>
+                <line class="sample-piece sample-stick" id="sample-a-long" x1="472" y1="72" x2="472" y2="328" pathLength="100"/>
+                <line class="sample-piece sample-short" id="sample-a-short" x1="472" y1="200" x2="548" y2="200" pathLength="100"/>
+              </g>
+            </svg>
+          </div>
+          <div class="sample-eq" aria-live="polite">
+            <span class="break-chip" id="sample-chip-g">ㄱ<small>그</small></span>
+            <span class="mix-op" aria-hidden="true">+</span>
+            <span class="break-chip" id="sample-chip-a">아<small>ㅏ</small></span>
+            <span class="mix-op" aria-hidden="true">→</span>
+            <span class="break-chip result" id="sample-chip-ga">가</span>
+          </div>
+          <div class="cross-dots" id="sample-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+
+        <!-- Cross-directions intro: plays once, before the vowel game -->
+        <div class="cross-intro" id="cross-intro" hidden role="img"
+             aria-label="먼저 모음이에요. 위쪽 ㅗ 오, 아래쪽 ㅜ 우, 왼쪽 ㅓ 어, 오른쪽 ㅏ 아">
+          <div class="cross-caption">먼저 모음이에요</div>
+          <div class="cross-scene" aria-hidden="true">
+            <svg viewBox="0 0 520 520">
+              <line class="cross-guide" x1="260" y1="72" x2="260" y2="448"/>
+              <line class="cross-guide" x1="72" y1="260" x2="448" y2="260"/>
+              <g class="cross-arm" data-dir="up">
+                <line class="arm-line" x1="260" y1="212" x2="260" y2="130" pathLength="100"/>
+                <polyline class="arm-head" points="237,146 260,120 283,146"/>
+                <g transform="translate(260 72)"><g class="cross-chip"><circle r="50"/><text y="4">ㅗ</text></g></g>
+              </g>
+              <g class="cross-arm" data-dir="down">
+                <line class="arm-line" x1="260" y1="308" x2="260" y2="390" pathLength="100"/>
+                <polyline class="arm-head" points="237,374 260,400 283,374"/>
+                <g transform="translate(260 448)"><g class="cross-chip"><circle r="50"/><text y="4">ㅜ</text></g></g>
+              </g>
+              <g class="cross-arm" data-dir="left">
+                <line class="arm-line" x1="212" y1="260" x2="130" y2="260" pathLength="100"/>
+                <polyline class="arm-head" points="146,237 120,260 146,283"/>
+                <g transform="translate(72 260)"><g class="cross-chip"><circle r="50"/><text y="4">ㅓ</text></g></g>
+              </g>
+              <g class="cross-arm" data-dir="right">
+                <line class="arm-line" x1="308" y1="260" x2="390" y2="260" pathLength="100"/>
+                <polyline class="arm-head" points="374,237 400,260 374,283"/>
+                <g transform="translate(448 260)"><g class="cross-chip"><circle r="50"/><text y="4">ㅏ</text></g></g>
+              </g>
+              <circle class="cross-center" id="cross-center" cx="260" cy="260" r="35"/>
+              <g class="cross-build" id="cross-build">
+                <line class="build-long" id="cross-build-long" pathLength="100"/>
+                <line class="build-short" id="cross-build-short" pathLength="100"/>
+                <polyline class="build-head" id="cross-build-head"/>
+              </g>
+            </svg>
+          </div>
+          <div class="cross-word-row" id="cross-word-row" aria-live="polite">
+            <span class="cross-arrow" id="cross-arrow"></span>
+            <span class="cross-word" id="cross-word"></span>
+            <span class="cross-glyph" id="cross-glyph"></span>
+            <span class="cross-roman" id="cross-roman"></span>
+          </div>
+          <div class="cross-dots" id="cross-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <!-- Diagram: a matrix / transformation, seen before it is drawn -->
+        <div class="diagram-board" id="diagram-board" hidden>
+          <div class="section-kicker" id="diagram-kicker">합치기</div>
+          <div class="diagram-rows" id="diagram-rows"></div>
+          <div class="section-line" id="diagram-line"></div>
+        </div>
+
+        <!-- Predict: fill the missing cell / read the new syllable -->
+        <div class="predict-board" id="predict-board" hidden>
+          <div class="section-kicker" id="predict-kicker">빈칸에 뭐가 올까요?</div>
+          <div class="predict-grid" id="predict-grid"></div>
+          <div class="predict-big" id="predict-big" hidden></div>
+          <div class="predict-options" id="predict-options"></div>
+        </div>
+
+        <!-- Letter board -->
+        <div class="board" id="board" hidden tabindex="0" aria-label="그림판이에요. 빛나는 선을 따라 그려 봐요.">
+          <svg class="letter" id="letter-svg" viewBox="0 0 360 360" role="img" aria-label="만들고 있는 글자"></svg>
+        </div>
+
+        <!-- Phrase board: the whole word small at the top, one syllable big to write -->
+        <div class="phrase-board" id="phrase-board" hidden>
+          <div class="slots" id="slots" aria-label="만들고 있는 말"></div>
+          <div class="phrase-inner">
+            <div class="phrase-caption" id="phrase-caption">말해 봐요</div>
+            <div class="phrase-meaning" id="phrase-meaning">엄마 아빠에게 말해요</div>
+            <!-- 사랑해요 breakdown: ㅅ 스 + ㅏ 아 → 사 -->
+            <div class="break-eq" id="break-eq" hidden aria-live="polite">
+              <span class="break-chip" id="break-cons"><small>ㅅ</small>스</span>
+              <span class="mix-op" aria-hidden="true">+</span>
+              <span class="break-chip" id="break-vowel"><small>ㅏ</small>아</span>
+              <span class="mix-op" aria-hidden="true">→</span>
+              <span class="break-chip result" id="break-result">사</span>
+            </div>
+            <div class="trace-pad" id="trace-pad" tabindex="0" aria-label="여기에 글자를 따라 그려 봐요.">
+              <span class="trace-glyph" id="trace-glyph" aria-hidden="true">사</span>
+              <svg class="trace-svg" id="trace-svg" viewBox="0 0 360 360" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="draw-hint" id="draw-hint" aria-hidden="true"><span class="dh-pencil">✎</span>그려 봐요</div>
+        <div class="context-bar" id="context-bar" hidden aria-live="polite"></div>
+
+        <!-- Final parade -->
+        <div class="final" id="final" hidden>
+          <div class="big-star" aria-hidden="true">★</div>
+          <div class="final-line">두 모양으로 다 읽었어요!</div>
+          <div class="parade" id="parade" aria-label="내가 만든 글자"></div>
+          <div class="parade-phrases" id="parade-phrases" aria-label="내가 만든 말"></div>
+        </div>
+
+        <!-- Corner shapes -->
+        <div class="mascot left" id="mascot-stick" aria-hidden="true"></div>
+        <div class="mascot right" id="mascot-circle" aria-hidden="true"></div>
+
+        <!-- Completion badge -->
+        <div class="badge" id="badge" hidden>
+          <span class="glyph" id="badge-glyph">아</span>
+          <span class="roman" id="badge-roman">a</span>
+          <button type="button" class="say" id="btn-say" aria-label="소리 듣기">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="var(--stage)"/>
+              <path d="M15.5 9.5c1 1.4 1 3.6 0 5M18 7c1.9 2.7 1.9 7.3 0 10" stroke="var(--stage)" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Tray -->
+      <div class="tray">
+        <button type="button" class="round-btn" id="btn-reset" aria-label="이 글자 처음부터 다시" hidden>↺</button>
+        <div class="draw-cue" id="draw-cue" hidden role="status" aria-label="막대 그리기">
+          <span class="cue-pencil" aria-hidden="true">✎</span>
+          <span class="cue-shape c-stick" id="cue-shape" aria-hidden="true">ㅣ</span>
+          <span class="cue-label" aria-hidden="true">그려요</span>
+        </div>
+        <button type="button" class="round-btn" id="btn-show" aria-label="어떻게 그리는지 보여 주기" hidden>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke="var(--ink)" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="3.2" fill="var(--short)"/>
+          </svg>
+        </button>
+        <button type="button" class="big-btn" id="btn-play"><span class="tri" aria-hidden="true">▶</span>시작하기</button>
+        <button type="button" class="big-btn" id="btn-skip" hidden>건너뛰기<span class="tri" aria-hidden="true">▶▶</span></button>
+        <button type="button" class="big-btn" id="btn-replay" hidden><span class="tri" aria-hidden="true">↺</span>다시 하기</button>
+        <button type="button" class="big-btn" id="btn-continue" hidden>계속하기<span class="tri" aria-hidden="true">▶</span></button>
+      </div>
+
+      <!-- Bottom navigation: always visible, PREVIOUS left / NEXT right -->
+      <nav class="page-nav" aria-label="페이지 이동">
+        <button type="button" class="nav-btn prev-btn" id="btn-prev" aria-label="이전 페이지" disabled><span class="tri" aria-hidden="true">◀</span>이전</button>
+        <button type="button" class="nav-btn next-btn" id="btn-next" aria-label="다음 페이지">다음<span class="tri" aria-hidden="true">▶</span></button>
+      </nav>
+    </div>
+
+    <!-- Letter map -->
+    <div class="map" id="map" hidden role="dialog" aria-modal="true" aria-label="글자 지도">
+      <div class="map-card">
+        <div class="map-head">
+          <span class="map-title"><span class="m-stick">ㅣ</span> <span class="m-circle">ㅇ</span></span>
+          <button type="button" class="icon-btn" id="btn-map-close" aria-label="글자 지도 닫기">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="map-grid" id="map-grid"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Shape artwork: pure stick & circle, no faces ---------- */
+        function stickSVG() {
+          return '<svg viewBox="0 0 80 172" aria-hidden="true">' +
+            '<ellipse cx="40" cy="166" rx="24" ry="4.5" fill="var(--ink)" opacity="0.1"/>' +
+            '<g class="bob"><rect x="27" y="4" width="26" height="156" rx="13" fill="var(--stick)"/></g></svg>';
+        }
+        function circleSVG() {
+          return '<svg viewBox="0 0 160 172" aria-hidden="true">' +
+            '<ellipse cx="80" cy="166" rx="42" ry="4.5" fill="var(--ink)" opacity="0.1"/>' +
+            '<g class="bob"><circle cx="80" cy="80" r="62" fill="none" stroke="var(--circle)" stroke-width="26"/></g></svg>';
+        }
+        document.getElementById("duo-stick-art").innerHTML = stickSVG();
+        document.getElementById("duo-circle-art").innerHTML = circleSVG();
+        document.getElementById("opening-stick-art").innerHTML = stickSVG();
+        document.getElementById("opening-circle-art").innerHTML = circleSVG();
+        document.getElementById("mascot-stick").innerHTML = stickSVG();
+        document.getElementById("mascot-circle").innerHTML = circleSVG();
+
+        /* ---------- Letter data ---------- */
+        function circlePath(cx, cy, r) {
+          /* start at the top, draw clockwise, like writing ㅇ */
+          return "M " + cx + " " + (cy - r) +
+            " a " + r + " " + r + " 0 1 1 0 " + (2 * r) +
+            " a " + r + " " + r + " 0 1 1 0 " + (-2 * r);
+        }
+        function line(x1, y1, x2, y2) { return "M " + x1 + " " + y1 + " L " + x2 + " " + y2; }
+        function S(d) { return { type: "stick", d: d, cls: "s-stick" }; }
+        function SH(d) { return { type: "stick", d: d, cls: "s-short" }; }
+        function C(d) { return { type: "circle", d: d, cls: "s-circle" }; }
+
+        /* ---------- Curriculum: five sections, one new rule each ----------
+           1 PRINCIPLE — two shapes, cross vowels, six representative
+             transformations (ㄱ ㄴ ㅁ ㅅ ㅇ ㅎ), boss: 사랑해요.
+           2 COMBINE — 가나다·거너더·고노도·구누두 matrix with missing-cell
+             prediction; the other consonants arrive as families, when needed.
+           3 MORE VOWELS — one more short stick: ㅑㅕㅛㅠ, then ㅡㅣㅐㅔ.
+           4 BOTTOM — 받침: the same shapes, downstairs. 한·글·밥.
+           5 READ — unseen syllables and real words. */
+        /* Section names for the progress pill and the letter map.
+           There are no section intro cards: each section starts
+           straight with its first activity. */
+        var SECTIONS = [
+          { n: 1, title: "원리" },
+          { n: 2, title: "합치기" },
+          { n: 3, title: "모음 더하기" },
+          { n: 4, title: "아래 자리" },
+          { n: 5, title: "읽기" }
+        ];
+
+        /* Consonant templates in a 0..100 box: [x1,y1,x2,y2] sticks,
+           ["o",cx,cy,r] circle, ["s",x1,y1,x2,y2] short stick.
+           Sounded with ㅡ (ㄱ = 그), so 그 + 아 → 가. */
+        var CONS = {
+          "ㄱ": { sound: "그", roman: "geu", parts: [[10, 18, 90, 18], [90, 18, 90, 86]] },
+          "ㄴ": { sound: "느", roman: "neu", parts: [[16, 14, 16, 86], [16, 86, 86, 86]] },
+          "ㄷ": { sound: "드", roman: "deu", parts: [[16, 16, 86, 16], [16, 16, 16, 86], [16, 86, 86, 86]] },
+          "ㄹ": { sound: "르", roman: "reu", parts: [[14, 10, 86, 10], [86, 10, 86, 42], [86, 42, 14, 42], [14, 42, 14, 90], [14, 90, 86, 90]] },
+          "ㅁ": { sound: "므", roman: "meu", parts: [[16, 16, 84, 16], [84, 16, 84, 84], [84, 84, 16, 84], [16, 84, 16, 16]] },
+          "ㅂ": { sound: "브", roman: "beu", parts: [[18, 12, 18, 88], [82, 12, 82, 88], [18, 52, 82, 52], [18, 88, 82, 88]] },
+          "ㅅ": { sound: "스", roman: "seu", parts: [[50, 12, 12, 90], [50, 12, 88, 90]] },
+          "ㅇ": { sound: "으", roman: "eu", parts: [["o", 50, 50, 38]] },
+          "ㅈ": { sound: "즈", roman: "jeu", parts: [[10, 18, 90, 18], [50, 18, 12, 90], [50, 18, 88, 90]] },
+          "ㅊ": { sound: "츠", roman: "cheu", parts: [["s", 50, 4, 50, 24], [10, 38, 90, 38], [50, 38, 12, 94], [50, 38, 88, 94]] },
+          "ㅋ": { sound: "크", roman: "keu", parts: [[10, 14, 90, 14], [90, 14, 90, 88], ["s", 34, 52, 90, 52]] },
+          "ㅌ": { sound: "트", roman: "teu", parts: [[14, 12, 86, 12], [14, 12, 14, 88], [14, 88, 86, 88], ["s", 14, 50, 72, 50]] },
+          "ㅍ": { sound: "프", roman: "peu", parts: [[8, 16, 92, 16], [30, 16, 30, 86], [70, 16, 70, 86], [8, 86, 92, 86]] },
+          "ㅎ": { sound: "흐", roman: "heu", parts: [["s", 50, 2, 50, 24], [14, 38, 86, 38], ["o", 50, 72, 24]] }
+        };
+        /* Vowel templates in a 0..100 box. vertical: consonant sits left;
+           horizontal: consonant sits on top. */
+        var VOWELS = {
+          "ㅏ": { sound: "아", vertical: true, parts: [[34, 4, 34, 96], ["s", 34, 50, 86, 50]] },
+          "ㅑ": { sound: "야", vertical: true, parts: [[34, 4, 34, 96], ["s", 34, 34, 86, 34], ["s", 34, 66, 86, 66]] },
+          "ㅓ": { sound: "어", vertical: true, parts: [["s", 66, 50, 14, 50], [66, 4, 66, 96]] },
+          "ㅕ": { sound: "여", vertical: true, parts: [["s", 66, 34, 14, 34], ["s", 66, 66, 14, 66], [66, 4, 66, 96]] },
+          "ㅣ": { sound: "이", vertical: true, parts: [[50, 4, 50, 96]] },
+          "ㅐ": { sound: "애", vertical: true, parts: [[22, 4, 22, 96], ["s", 22, 50, 62, 50], [78, 4, 78, 96]] },
+          "ㅔ": { sound: "에", vertical: true, parts: [["s", 44, 50, 6, 50], [44, 4, 44, 96], [84, 4, 84, 96]] },
+          "ㅗ": { sound: "오", vertical: false, parts: [["s", 50, 62, 50, 14], [6, 62, 94, 62]] },
+          "ㅛ": { sound: "요", vertical: false, parts: [["s", 32, 62, 32, 14], ["s", 68, 62, 68, 14], [6, 62, 94, 62]] },
+          "ㅜ": { sound: "우", vertical: false, parts: [[6, 34, 94, 34], ["s", 50, 34, 50, 88]] },
+          "ㅠ": { sound: "유", vertical: false, parts: [[6, 34, 94, 34], ["s", 32, 34, 32, 88], ["s", 68, 34, 68, 88]] },
+          "ㅡ": { sound: "으", vertical: false, parts: [[6, 50, 94, 50]] }
+        };
+        function placeParts(tpl, box) {
+          /* box: [x, y, w, h] on the 360 board */
+          return tpl.map(function (p) {
+            if (p[0] === "o") {
+              return C(circlePath(box[0] + p[1] / 100 * box[2], box[1] + p[2] / 100 * box[3],
+                p[3] / 100 * Math.min(box[2], box[3]) * 0.92));
+            }
+            var short = p[0] === "s";
+            var q = short ? p.slice(1) : p;
+            var d = line(box[0] + q[0] / 100 * box[2], box[1] + q[1] / 100 * box[3],
+                         box[0] + q[2] / 100 * box[2], box[1] + q[3] / 100 * box[3]);
+            return short ? SH(d) : S(d);
+          });
+        }
+        function consStage(section, jamo, note, context) {
+          var c = CONS[jamo];
+          return { kind: "draw", section: section, glyph: jamo, roman: c.roman, say: c.sound,
+            note: note || "", context: context || null,
+            parts: placeParts(c.parts, [72, 62, 216, 236]) };
+        }
+        function sylStage(section, glyph, roman, consJamo, vowelJamo, context) {
+          var c = CONS[consJamo], v = VOWELS[vowelJamo];
+          var consParts, vowelParts;
+          if (v.vertical) {
+            consParts = placeParts(c.parts, [34, 66, 164, 228]);
+            vowelParts = placeParts(v.parts, [212, 52, 124, 256]);
+          } else {
+            consParts = placeParts(c.parts, [84, 30, 192, 168]);
+            vowelParts = placeParts(v.parts, [52, 196, 256, 134]);
+          }
+          var silent = consJamo === "ㅇ"; /* ㅇ is silent here: no mix equation */
+          return { kind: "draw", section: section, glyph: glyph, roman: roman, say: glyph,
+            dir: silent ? vowelJamo : "+", context: context || null,
+            mix: silent ? null : { cons: c.sound, vowel: v.sound, consCount: consParts.length },
+            parts: consParts.concat(vowelParts) };
+        }
+        function bottomStage(glyph, roman, consJamo, vowelJamo, bottomJamo, context) {
+          var c = CONS[consJamo], v = VOWELS[vowelJamo], b = CONS[bottomJamo];
+          var parts;
+          if (v.vertical) {
+            parts = placeParts(c.parts, [40, 34, 150, 176])
+              .concat(placeParts(v.parts, [202, 26, 118, 192]));
+          } else {
+            parts = placeParts(c.parts, [92, 22, 176, 118])
+              .concat(placeParts(v.parts, [62, 138, 236, 62]));
+          }
+          parts = parts.concat(placeParts(b.parts, [104, 232, 152, 104]));
+          return { kind: "draw", section: 4, glyph: glyph, roman: roman, say: glyph,
+            dir: "↓", context: context || null, parts: parts };
+        }
+        function predictStage(section, glyph, roman, grid, options) {
+          return { kind: "predict", section: section, glyph: glyph, roman: roman,
+            say: glyph, grid: grid, options: options, answer: glyph };
+        }
+        function readStage(glyph, roman, options) {
+          return { kind: "predict", section: 5, glyph: glyph, roman: roman,
+            say: glyph, grid: null, options: options, answer: glyph, read: true };
+        }
+
+        var STAGES = [];
+        /* ===== Section 1 · PRINCIPLE ===== */
+        STAGES.push({ kind: "opening", section: 1 });
+        STAGES.push({ kind: "sample", section: 1 });
+        STAGES.push({ kind: "cross", section: 1 });
+        /* Cross vowels: up, down, left, right.
+           오 is built ㅇ → ㅣ → ㅡ; 어 is built ㅇ → ㅡ → ㅣ. */
+        STAGES.push({ kind: "draw", section: 1, glyph: "오", roman: "o", say: "오", dir: "↑",
+          note: "위쪽", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 0 },
+          parts: [C(circlePath(180, 100, 56)), SH(line(180, 262, 180, 192)), S(line(72, 262, 288, 262))] });
+        STAGES.push({ kind: "draw", section: 1, glyph: "우", roman: "u", say: "우", dir: "↓",
+          note: "아래쪽", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 1 },
+          parts: [C(circlePath(180, 92, 56)), S(line(72, 212, 288, 212)), SH(line(180, 212, 180, 292))] });
+        STAGES.push({ kind: "draw", section: 1, glyph: "어", roman: "eo", say: "어", dir: "←",
+          note: "왼쪽", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 2 },
+          parts: [C(circlePath(102, 180, 56)), SH(line(262, 180, 192, 180)), S(line(262, 58, 262, 302))] });
+        STAGES.push({ kind: "draw", section: 1, glyph: "아", roman: "a", say: "아", dir: "→",
+          note: "오른쪽", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 3 },
+          parts: [C(circlePath(92, 180, 56)), S(line(222, 58, 222, 302)), SH(line(222, 180, 302, 180))] });
+        /* Six transformations only — not the whole alphabet list. */
+        STAGES.push(consStage(1, "ㄱ", "구부려요", { items: ["ㅣ", "→", "ㄱ"], active: 2 }));
+        STAGES.push(consStage(1, "ㄴ", "모서리", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 1 }));
+        STAGES.push(consStage(1, "ㅁ", "상자", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 2 }));
+        STAGES.push(consStage(1, "ㅅ", "지붕", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 3 }));
+        STAGES.push(consStage(1, "ㅇ", "동그라미", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 4 }));
+        STAGES.push(consStage(1, "ㅎ", "쌓아요", { items: ["ㅣ", "+", "ㅡ", "+", "ㅇ", "→", "ㅎ"], active: 6 }));
+        /* Boss of section 1: 사랑해요, guided syllable by syllable —
+           ㅂ 브~ ㅣ 이~ 비~, then 티, 에, 스 the same way. */
+        STAGES.push({ kind: "phrase", section: 1, boss: true,
+          glyph: "사랑해요", roman: "saranghaeyo", meaning: "엄마 아빠에게 말해요", say: "사랑해요",
+          syllables: [["사", "sa"], ["랑", "rang"], ["해", "hae"], ["요", "yo"]],
+          breakdown: [
+            { consJamo: "ㅅ", cons: "스", vowelJamo: "ㅏ", vowel: "아" },
+            { consJamo: "라", cons: "라", vowelJamo: "ㅇ↓", vowel: "아래로" },
+            { consJamo: "ㅎ", cons: "흐", vowelJamo: "ㅐ", vowel: "애" },
+            { consJamo: "ㅇ", cons: "으", vowelJamo: "ㅛ", vowel: "요" }
+          ] });
+
+        /* ===== Section 2 · COMBINE ===== */
+        STAGES.push({ kind: "diagram", section: 2, kicker: "합치기 표",
+          line: "자음은 그대로, 모음만 돌아요.",
+          rows: [
+            { label: "ㅏ →", cells: ["가", "나", "다"] },
+            { label: "ㅓ ←", cells: ["거", "너", "더"] },
+            { label: "ㅗ ↑", cells: ["고", "노", "도"] },
+            { label: "ㅜ ↓", cells: ["구", "누", "두"] }
+          ] });
+        var ROW_A = { items: ["가", "나", "다"], active: 0 };
+        STAGES.push(sylStage(2, "가", "ga", "ㄱ", "ㅏ", { items: ROW_A.items, active: 0 }));
+        STAGES.push(sylStage(2, "나", "na", "ㄴ", "ㅏ", { items: ROW_A.items, active: 1 }));
+        STAGES.push(consStage(2, "ㄷ", "하나 더", { items: ["ㄱ", "+", "ㅣ", "→", "ㄷ"], active: 4 }));
+        STAGES.push(sylStage(2, "다", "da", "ㄷ", "ㅏ", { items: ROW_A.items, active: 2 }));
+        STAGES.push(sylStage(2, "거", "geo", "ㄱ", "ㅓ", { items: ["거", "너", "더"], active: 0 }));
+        STAGES.push(sylStage(2, "너", "neo", "ㄴ", "ㅓ", { items: ["거", "너", "더"], active: 1 }));
+        STAGES.push(predictStage(2, "더", "deo",
+          [["가", "나", "다"], ["거", "너", "?"]], ["더", "다", "도"]));
+        STAGES.push(sylStage(2, "더", "deo", "ㄷ", "ㅓ", { items: ["거", "너", "더"], active: 2 }));
+        STAGES.push(sylStage(2, "고", "go", "ㄱ", "ㅗ", { items: ["고", "노", "도"], active: 0 }));
+        STAGES.push(sylStage(2, "노", "no", "ㄴ", "ㅗ", { items: ["고", "노", "도"], active: 1 }));
+        STAGES.push(predictStage(2, "도", "do",
+          [["거", "너", "더"], ["고", "노", "?"]], ["도", "두", "더"]));
+        STAGES.push(sylStage(2, "도", "do", "ㄷ", "ㅗ", { items: ["고", "노", "도"], active: 2 }));
+        STAGES.push(sylStage(2, "구", "gu", "ㄱ", "ㅜ", { items: ["구", "누", "두"], active: 0 }));
+        STAGES.push(sylStage(2, "누", "nu", "ㄴ", "ㅜ", { items: ["구", "누", "두"], active: 1 }));
+        STAGES.push(predictStage(2, "두", "du",
+          [["고", "노", "도"], ["구", "누", "?"]], ["두", "도", "다"]));
+        STAGES.push(sylStage(2, "두", "du", "ㄷ", "ㅜ", { items: ["구", "누", "두"], active: 2 }));
+        /* The rest of the consonants, as families — when they are needed. */
+        STAGES.push(consStage(2, "ㄹ", "길처럼", { items: ["ㄷ", "→", "ㄹ"], active: 2 }));
+        STAGES.push(sylStage(2, "라", "ra", "ㄹ", "ㅏ", { items: ["ㄹ", "+", "ㅏ", "→", "라"], active: 4 }));
+        STAGES.push(consStage(2, "ㅂ", "두 벽", { items: ["ㅁ", "→", "ㅂ"], active: 2 }));
+        STAGES.push(sylStage(2, "바", "ba", "ㅂ", "ㅏ", { items: ["ㅂ", "+", "ㅏ", "→", "바"], active: 4 }));
+        STAGES.push(consStage(2, "ㅈ", "지붕+막대", { items: ["ㅅ", "+", "ㅡ", "→", "ㅈ"], active: 4 }));
+        STAGES.push(sylStage(2, "자", "ja", "ㅈ", "ㅏ", { items: ["ㅈ", "+", "ㅏ", "→", "자"], active: 4 }));
+        STAGES.push(consStage(2, "ㅊ", "하나 더", { items: ["ㅈ", "+", "ㅣ", "→", "ㅊ"], active: 4 }));
+        STAGES.push(sylStage(2, "차", "cha", "ㅊ", "ㅏ", { items: ["ㅊ", "+", "ㅏ", "→", "차"], active: 4 }));
+        STAGES.push(consStage(2, "ㅋ", "하나 더", { items: ["ㄱ", "+", "ㅣ", "→", "ㅋ"], active: 4 }));
+        STAGES.push(sylStage(2, "카", "ka", "ㅋ", "ㅏ", { items: ["ㅋ", "+", "ㅏ", "→", "카"], active: 4 }));
+        STAGES.push(consStage(2, "ㅌ", "하나 더", { items: ["ㄷ", "+", "ㅣ", "→", "ㅌ"], active: 4 }));
+        STAGES.push(sylStage(2, "타", "ta", "ㅌ", "ㅏ", { items: ["ㅌ", "+", "ㅏ", "→", "타"], active: 4 }));
+        STAGES.push(consStage(2, "ㅍ", "갈라져요", { items: ["ㅂ", "→", "ㅍ"], active: 2 }));
+        STAGES.push(sylStage(2, "파", "pa", "ㅍ", "ㅏ", { items: ["ㅍ", "+", "ㅏ", "→", "파"], active: 4 }));
+
+        /* ===== Section 3 · MORE VOWELS ===== */
+        STAGES.push({ kind: "diagram", section: 3, kicker: "짧은 막대 하나 더",
+          line: "짧은 막대가 두 개! 야, 여, 요, 유.",
+          rows: [
+            { label: "ㅏ →", cells: ["아", "→", "야"] },
+            { label: "ㅓ ←", cells: ["어", "→", "여"] },
+            { label: "ㅗ ↑", cells: ["오", "→", "요"] },
+            { label: "ㅜ ↓", cells: ["우", "→", "유"] }
+          ] });
+        STAGES.push(sylStage(3, "야", "ya", "ㅇ", "ㅑ", { items: ["아", "→", "야"], active: 2 }));
+        STAGES.push(sylStage(3, "여", "yeo", "ㅇ", "ㅕ", { items: ["어", "→", "여"], active: 2 }));
+        STAGES.push(predictStage(3, "요", "yo",
+          [["아", "야"], ["어", "여"], ["오", "?"]], ["요", "유", "오"]));
+        STAGES.push(sylStage(3, "요", "yo", "ㅇ", "ㅛ", { items: ["오", "→", "요"], active: 2 }));
+        STAGES.push(sylStage(3, "유", "yu", "ㅇ", "ㅠ", { items: ["우", "→", "유"], active: 2 }));
+        STAGES.push(sylStage(3, "으", "eu", "ㅇ", "ㅡ", { items: ["ㅡ", "ㅣ", "ㅐ", "ㅔ"], active: 0 }));
+        STAGES.push(sylStage(3, "이", "i", "ㅇ", "ㅣ", { items: ["ㅡ", "ㅣ", "ㅐ", "ㅔ"], active: 1 }));
+        STAGES.push(sylStage(3, "애", "ae", "ㅇ", "ㅐ", { items: ["ㅏ", "+", "ㅣ", "→", "ㅐ"], active: 4 }));
+        STAGES.push(sylStage(3, "에", "e", "ㅇ", "ㅔ", { items: ["ㅓ", "+", "ㅣ", "→", "ㅔ"], active: 4 }));
+        STAGES.push(sylStage(3, "교", "gyo", "ㄱ", "ㅛ", { items: ["ㄱ", "+", "ㅛ", "→", "교"], active: 4 }));
+        STAGES.push(sylStage(3, "휴", "hyu", "ㅎ", "ㅠ", { items: ["ㅎ", "+", "ㅠ", "→", "휴"], active: 4 }));
+
+        /* ===== Section 4 · BOTTOM (받침) ===== */
+        STAGES.push({ kind: "diagram", section: 4, kicker: "받침 · 아래 자리",
+          line: "새 글자가 아니에요. 아래로 내려가요.",
+          rows: [
+            { label: "ㄴ ↓", cells: ["가", "+", "ㄴ", "→", "간"] },
+            { label: "ㄴ ↓", cells: ["하", "+", "ㄴ", "→", "한"] },
+            { label: "ㅂ ↓", cells: ["바", "+", "ㅂ", "→", "밥"] }
+          ] });
+        STAGES.push(bottomStage("간", "gan", "ㄱ", "ㅏ", "ㄴ",
+          { items: ["가", "+", "ㄴ", "↓", "간"], active: 4 }));
+        STAGES.push(bottomStage("한", "han", "ㅎ", "ㅏ", "ㄴ",
+          { items: ["하", "+", "ㄴ", "↓", "한"], active: 4 }));
+        STAGES.push(bottomStage("글", "geul", "ㄱ", "ㅡ", "ㄹ",
+          { items: ["그", "+", "ㄹ", "↓", "글"], active: 4 }));
+        STAGES.push(bottomStage("밥", "bap", "ㅂ", "ㅏ", "ㅂ",
+          { items: ["바", "+", "ㅂ", "↓", "밥"], active: 4 }));
+        STAGES.push({ kind: "phrase", section: 4,
+          glyph: "한글", roman: "hangeul", meaning: "우리 글자예요", say: "한글",
+          syllables: [["한", "han"], ["글", "geul"]] });
+
+        /* ===== Section 5 · READ ===== */
+        STAGES.push(readStage("뇨", "nyo", ["뇨", "뉴", "노"]));
+        STAGES.push(readStage("쟈", "jya", ["자", "쟈", "차"]));
+        STAGES.push(readStage("퓨", "pyu", ["푸", "표", "퓨"]));
+        STAGES.push(readStage("혀", "hyeo", ["허", "혀", "휴"]));
+        STAGES.push({ kind: "phrase", section: 5,
+          glyph: "감사합니다", roman: "gamsahamnida", meaning: "고마울 때 말해요", say: "감사합니다",
+          syllables: [["감", "gam"], ["사", "sa"], ["합", "ham"], ["니", "ni"], ["다", "da"]] });
+        STAGES.push({ kind: "phrase", section: 5,
+          glyph: "엄마 아빠", roman: "eomma appa", meaning: "사랑하는 사람", say: "엄마 아빠", spaces: [1],
+          syllables: [["엄", "eom"], ["마", "ma"], ["아", "a"], ["빠", "ppa"]] });
+        STAGES.push({ kind: "phrase", section: 5,
+          glyph: "잘 자요", roman: "jal jayo", meaning: "자기 전에 말해요", say: "잘 자요", spaces: [0],
+          syllables: [["잘", "jal"], ["자", "ja"], ["요", "yo"]] });
+
+        var TOTAL = STAGES.length;
+        var PLAYABLE = STAGES.filter(function (s) {
+          return s.kind === "draw" || s.kind === "phrase" || s.kind === "predict";
+        }).length;
+        function stageAt(i) { return STAGES[i] || null; }
+        function isPhraseLevel(i) { var s = stageAt(i); return !!s && s.kind === "phrase"; }
+        function isDrawLevel(i) { var s = stageAt(i); return !!s && s.kind === "draw"; }
+        function currentItem() { return stageAt(level); }
+        function totalSteps() {
+          var s = currentItem();
+          if (!s) return 0;
+          if (s.kind === "phrase") return s.syllables.length;
+          if (s.kind === "draw") return s.parts.length;
+          if (s.kind === "predict") return 1;
+          return 0;
+        }
+        function sectionProgress(i) {
+          var s = stageAt(i);
+          if (!s) return "";
+          var inSec = STAGES.filter(function (x) { return x.section === s.section; });
+          return s.section + " " + SECTIONS[s.section - 1].title + " · " +
+            (inSec.indexOf(s) + 1) + "/" + inSec.length;
+        }
+
+
+        /* ---------- Elements ---------- */
+        var stage = document.getElementById("stage");
+        var introEl = document.getElementById("intro");
+        var boardEl = document.getElementById("board");
+        var finalEl = document.getElementById("final");
+        var letterSvg = document.getElementById("letter-svg");
+        var levelPill = document.getElementById("level-pill");
+        var levelDir = document.getElementById("level-dir");
+        var levelNum = document.getElementById("level-num");
+        var badge = document.getElementById("badge");
+        var badgeGlyph = document.getElementById("badge-glyph");
+        var badgeRoman = document.getElementById("badge-roman");
+        var drawCue = document.getElementById("draw-cue");
+        var cueShape = document.getElementById("cue-shape");
+        var btnShow = document.getElementById("btn-show");
+        var btnReset = document.getElementById("btn-reset");
+        var btnPlay = document.getElementById("btn-play");
+        var btnNext = document.getElementById("btn-next");
+        var btnPrev = document.getElementById("btn-prev");
+        var btnReplay = document.getElementById("btn-replay");
+        var mascotStick = document.getElementById("mascot-stick");
+        var mascotCircle = document.getElementById("mascot-circle");
+        var starCount = document.getElementById("star-count");
+        var starsEl = document.getElementById("stars");
+        var progressEl = document.getElementById("progress");
+        var progressFill = document.getElementById("progress-fill");
+        var mapEl = document.getElementById("map");
+        var mapGrid = document.getElementById("map-grid");
+        var phraseBoard = document.getElementById("phrase-board");
+        var phraseMeaning = document.getElementById("phrase-meaning");
+        var slotsEl = document.getElementById("slots");
+        var breakEq = document.getElementById("break-eq");
+        var breakCons = document.getElementById("break-cons");
+        var breakVowel = document.getElementById("break-vowel");
+        var breakResult = document.getElementById("break-result");
+        var tracePad = document.getElementById("trace-pad");
+        var traceGlyph = document.getElementById("trace-glyph");
+        var traceSvg = document.getElementById("trace-svg");
+        var drawHint = document.getElementById("draw-hint");
+        var crossEl = document.getElementById("cross-intro");
+        var crossCenter = document.getElementById("cross-center");
+        var crossWordRow = document.getElementById("cross-word-row");
+        var crossArrow = document.getElementById("cross-arrow");
+        var crossWord = document.getElementById("cross-word");
+        var crossGlyph = document.getElementById("cross-glyph");
+        var crossRoman = document.getElementById("cross-roman");
+        var crossDots = document.getElementById("cross-dots").children;
+        var crossArms = crossEl.querySelectorAll(".cross-arm");
+        var btnSkip = document.getElementById("btn-skip");
+        var openingEl = document.getElementById("opening-intro");
+        var openingLineWrap = document.getElementById("opening-line-wrap");
+        var openingLine = document.getElementById("opening-line");
+        var openingSub = document.getElementById("opening-sub");
+        var openingDuo = document.getElementById("opening-duo");
+        var openingStick = document.getElementById("opening-stick");
+        var openingCircle = document.getElementById("opening-circle");
+        var openingDots = document.getElementById("opening-dots").children;
+        var sampleEl = document.getElementById("sample-intro");
+        var sampleDots = document.getElementById("sample-dots").children;
+        var sampleChips = [
+          document.getElementById("sample-chip-g"),
+          document.getElementById("sample-chip-a"),
+          document.getElementById("sample-chip-ga")
+        ];
+        var crossBuild = document.getElementById("cross-build");
+        var crossBuildLong = document.getElementById("cross-build-long");
+        var crossBuildShort = document.getElementById("cross-build-short");
+        var crossBuildHead = document.getElementById("cross-build-head");
+        var mixEq = document.getElementById("mix-eq");
+        var mixCons = document.getElementById("mix-cons");
+        var mixVowel = document.getElementById("mix-vowel");
+        var mixResult = document.getElementById("mix-result");
+        var diagramBoard = document.getElementById("diagram-board");
+        var diagramKicker = document.getElementById("diagram-kicker");
+        var diagramRows = document.getElementById("diagram-rows");
+        var diagramLine = document.getElementById("diagram-line");
+        var predictBoard = document.getElementById("predict-board");
+        var predictKicker = document.getElementById("predict-kicker");
+        var predictGrid = document.getElementById("predict-grid");
+        var predictBig = document.getElementById("predict-big");
+        var predictOptions = document.getElementById("predict-options");
+        var contextBar = document.getElementById("context-bar");
+        var phraseCaption = document.getElementById("phrase-caption");
+        var btnContinue = document.getElementById("btn-continue");
+        var starTotal = document.querySelector(".stars .of");
+
+        /* ---------- State ---------- */
+        var level = -1; /* -1 intro, 0..TOTAL-1 play, TOTAL final */
+        var step = 0;
+        var wrongs = 0;
+        var locked = false;
+        var done = {};
+        var soundOn = true;
+        var hintTimer = null;
+        var drawLearned = false;
+        var crossPlaying = false;
+        var crossTimers = [];
+        var openingPlaying = false; /* the two-shapes intro, before the sample */
+        var openingTimers = [];
+        var samplePlaying = false; /* the ㄱ + 아 → 가 proof, before the vowels */
+        var sampleTimers = [];
+        var mixSayTimer = null;
+
+        /* ---------- Sound ---------- */
+        var audioCtx = null;
+        function ensureAudio() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        }
+        function tone(freq, at, dur, type, vol) {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime + at;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.05);
+        }
+        function popSound() {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, t);
+          osc.frequency.exponentialRampToValueAtTime(880, t + 0.12);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.22);
+        }
+        function wrongSound() { tone(160, 0, 0.22, "triangle", 0.14); tone(130, 0.09, 0.24, "triangle", 0.12); }
+        function winSound() {
+          [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.34, "sine", 0.17); });
+        }
+        function speak(text) {
+          cancelBreakdown();
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "ko-KR";
+            u.rate = 0.85;
+            u.pitch = 1.06;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { u.voice = voices[i]; break; }
+            }
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is a bonus */ }
+        }
+        /* "그. 오." — the two sounds that are about to mix, queued in order */
+        function speakSeq(texts) {
+          cancelBreakdown();
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var voices = window.speechSynthesis.getVoices();
+            var koVoice = null;
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { koVoice = voices[i]; break; }
+            }
+            texts.forEach(function (text) {
+              var u = new SpeechSynthesisUtterance(text);
+              u.lang = "ko-KR";
+              u.rate = 0.78;
+              if (koVoice) u.voice = koVoice;
+              window.speechSynthesis.speak(u);
+            });
+          } catch (e) { /* speech is a bonus */ }
+        }
+        /* "Up … 오 …" — the English direction, a long pause, then the vowel
+           it makes, spoken slowly so a single syllable is easy to hear, with
+           silence after it before the next direction. The token drops a
+           pending vowel if the intro is skipped or moves on. */
+        var speakDirToken = 0;
+        function speakDirection(en, ko) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          var token = ++speakDirToken;
+          try {
+            window.speechSynthesis.cancel();
+            var uEn = new SpeechSynthesisUtterance(en);
+            uEn.lang = "ko-KR";
+            uEn.rate = 0.85;
+            uEn.pitch = 1.08;
+            var uKo = new SpeechSynthesisUtterance(ko);
+            uKo.lang = "ko-KR";
+            uKo.rate = 0.52;
+            uKo.volume = 1;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { uKo.voice = voices[i]; uEn.voice = voices[i]; break; }
+            }
+            var spokeKo = false;
+            function speakKo() {
+              if (spokeKo || token !== speakDirToken || !soundOn) return;
+              spokeKo = true;
+              try { window.speechSynthesis.speak(uKo); } catch (e) { /* speech is a bonus */ }
+            }
+            /* A full beat of silence between the direction and its vowel:
+               "Up … 오", never "Up오". */
+            var PAUSE = 700;
+            uEn.onend = function () { setTimeout(speakKo, PAUSE); };
+            uEn.onerror = function () { setTimeout(speakKo, PAUSE); };
+            window.speechSynthesis.speak(uEn);
+            /* Some browsers never fire onend. Wait until the English word is
+               really finished, then keep the same pause — queueing the vowel
+               early would play it the instant the English ends, no pause. */
+            (function fallback(delay) {
+              setTimeout(function () {
+                if (spokeKo || token !== speakDirToken || !soundOn) return;
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                  fallback(400);
+                  return;
+                }
+                setTimeout(speakKo, PAUSE);
+              }, delay);
+            })(1800);
+          } catch (e) { /* speech is a bonus */ }
+        }
+
+        /* The opening narration, in English for first-time learners.
+           Each line gets its own slow utterance; the scene timers leave
+           silence after it, so lines never run into each other. */
+        function speakOpening(text) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "ko-KR";
+            u.rate = 0.88;
+            u.pitch = 1.08;
+            u.volume = 1;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { u.voice = voices[i]; break; }
+            }
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is a bonus */ }
+        }
+
+        /* 사랑해요, one syllable at a time: ㅅ 스~ … ㅏ 아~ … 사~
+           Each sound is spoken slowly on its own, with silence between,
+           and its chip lights up as it is heard. 랑·해·요 go the same way. */
+        var breakToken = 0;
+        var breakTimers = [];
+        function cancelBreakdown() {
+          breakToken++;
+          breakTimers.forEach(function (t) { clearTimeout(t); });
+          breakTimers = [];
+        }
+        function currentBreakdown() {
+          if (!isPhraseLevel(level)) return null;
+          var ph = currentItem();
+          if (!ph.breakdown || step >= ph.syllables.length) return null;
+          return ph.breakdown[step];
+        }
+        function updateBreakEq() {
+          var ph = isPhraseLevel(level) ? currentItem() : null;
+          var bd = ph && ph.breakdown
+            ? ph.breakdown[Math.min(step, ph.syllables.length - 1)] : null;
+          if (!bd) { breakEq.hidden = true; return; }
+          var result = ph.syllables[Math.min(step, ph.syllables.length - 1)][0];
+          breakEq.hidden = false;
+          breakCons.innerHTML = "<small>" + bd.consJamo + "</small>" + bd.cons;
+          breakVowel.innerHTML = "<small>" + bd.vowelJamo + "</small>" + bd.vowel;
+          breakResult.textContent = result;
+          breakCons.className = "break-chip";
+          breakVowel.className = "break-chip";
+          breakResult.className = "break-chip result";
+          breakEq.setAttribute("aria-label",
+            bd.consJamo + " " + bd.cons + " 더하기 " + bd.vowelJamo + " " + bd.vowel +
+            " 하면 " + result);
+          breakEq.classList.remove("pop");
+          void breakEq.offsetWidth;
+          breakEq.classList.add("pop");
+        }
+        function speakOneKo(text) {
+          if (!soundOn || !("speechSynthesis" in window)) return;
+          try {
+            var u = new SpeechSynthesisUtterance(text);
+            u.lang = "ko-KR";
+            u.rate = 0.65; /* stretched out: 스~ */
+            u.pitch = 1.06;
+            u.volume = 1;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (voices[i].lang && voices[i].lang.indexOf("ko") === 0) { u.voice = voices[i]; break; }
+            }
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is a bonus */ }
+        }
+        function startBreakdown(delay) {
+          cancelBreakdown();
+          var bd = currentBreakdown();
+          if (!bd) return;
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          var token = ++breakToken;
+          var atLevel = level, atStep = step;
+          var result = currentItem().syllables[step][0];
+          var seq = [
+            { text: bd.cons, chip: breakCons, cls: "break-chip active" },
+            { text: bd.vowel, chip: breakVowel, cls: "break-chip active" },
+            { text: result, chip: breakResult, cls: "break-chip result filled" }
+          ];
+          seq.forEach(function (item, i) {
+            breakTimers.push(setTimeout(function () {
+              if (token !== breakToken || level !== atLevel || step !== atStep) return;
+              if (i === 1) breakCons.className = "break-chip done";
+              if (i === 2) {
+                breakCons.className = "break-chip done";
+                breakVowel.className = "break-chip done";
+              }
+              item.chip.className = item.cls;
+              speakOneKo(item.text);
+            }, delay + i * 1400));
+          });
+        }
+
+        /* ---------- FX ---------- */
+        var FX_COLORS = ["var(--stick)", "var(--circle)", "var(--short)"];
+        function confetti(count) {
+          if (reduced) return;
+          var rect = stage.getBoundingClientRect();
+          for (var i = 0; i < count; i++) {
+            var el = document.createElement("span");
+            var isCircle = Math.random() < 0.4;
+            el.className = "confetti " + (isCircle ? "circle-piece" : "stick-piece");
+            var color = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+            if (isCircle) el.style.borderColor = color; else el.style.background = color;
+            el.style.left = (Math.random() * rect.width) + "px";
+            stage.appendChild(el);
+            var drift = (Math.random() - 0.5) * 140;
+            var fall = rect.height + 80;
+            var spin = (Math.random() - 0.5) * 540;
+            var anim = el.animate([
+              { transform: "translate(0,-40px) rotate(0deg)", opacity: 0 },
+              { opacity: 1, offset: 0.12 },
+              { transform: "translate(" + drift + "px," + fall + "px) rotate(" + spin + "deg)", opacity: 0.85 }
+            ], { duration: 1900 + Math.random() * 1300, delay: Math.random() * 350, easing: "cubic-bezier(0.2,0.6,0.6,1)" });
+            (function (node) { anim.onfinish = function () { node.remove(); }; })(el);
+          }
+        }
+        function burst() {
+          if (reduced) return;
+          var rect = stage.getBoundingClientRect();
+          var cx = rect.width / 2, cy = rect.height * 0.42;
+          for (var i = 0; i < 10; i++) {
+            var el = document.createElement("span");
+            el.className = "burst";
+            el.style.background = FX_COLORS[i % FX_COLORS.length];
+            el.style.left = cx + "px";
+            el.style.top = cy + "px";
+            stage.appendChild(el);
+            var angle = (i / 10) * Math.PI * 2;
+            var dist = 60 + Math.random() * 50;
+            var anim = el.animate([
+              { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+              { transform: "translate(" + (Math.cos(angle) * dist - 4) + "px," + (Math.sin(angle) * dist - 4) + "px) scale(0.2)", opacity: 0 }
+            ], { duration: 520, easing: "ease-out" });
+            (function (node) { anim.onfinish = function () { node.remove(); }; })(el);
+          }
+        }
+        function react(mascot, cls) {
+          mascot.classList.remove("jump", "wobble");
+          void mascot.offsetWidth;
+          mascot.classList.add(cls);
+          setTimeout(function () { mascot.classList.remove(cls); }, 650);
+        }
+
+        /* ---------- Rendering ---------- */
+        function strokeEl(d, cls, plain) {
+          return '<path class="stroke ' + cls + '" d="' + d + '"' + (plain ? "" : ' pathLength="100"') + "/>";
+        }
+        function updateHud() {
+          var count = Object.keys(done).length;
+          starCount.textContent = count;
+          starTotal.textContent = "/ " + PLAYABLE;
+          progressFill.style.width = (count / PLAYABLE * 100) + "%";
+          progressEl.setAttribute("aria-valuemax", PLAYABLE);
+          progressEl.setAttribute("aria-valuenow", count);
+        }
+        function showTray(mode) {
+          btnPlay.hidden = mode !== "intro";
+          btnSkip.hidden = mode !== "cross" && mode !== "opening" && mode !== "sample";
+          btnReplay.hidden = mode !== "final";
+          btnContinue.hidden = mode !== "diagram";
+          var playing = mode === "play" || mode === "phrase";
+          drawCue.hidden = !playing;
+          btnShow.hidden = !playing;
+          btnReset.hidden = !(playing || mode === "complete" || mode === "predict");
+          /* PREVIOUS / NEXT live in the bottom nav and are never hidden;
+             PREVIOUS is disabled only on the first screen (the title). */
+          btnPrev.disabled = level === -1;
+        }
+        function clearHint() {
+          if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+        }
+        function hintCorrect() {
+          if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
+          if (isPhraseLevel(level)) flashGlyph();
+          else if (isDrawLevel(level)) demoStroke();
+        }
+        function armHint() {
+          clearHint();
+          if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
+          if (!isPhraseLevel(level) && !isDrawLevel(level)) return;
+          hintTimer = setTimeout(hintCorrect, 5200);
+        }
+        /* 그 + 오 → ? — the side being drawn lights up; the result lands last */
+        function updateMixEq() {
+          var lv = currentItem();
+          if (!lv || !lv.mix) { mixEq.hidden = true; return; }
+          mixEq.hidden = false;
+          mixCons.textContent = lv.mix.cons;
+          mixVowel.textContent = lv.mix.vowel;
+          var consDone = step >= lv.mix.consCount;
+          var allDone = step >= lv.parts.length;
+          mixCons.className = "mix-chip" + (consDone ? " done" : " active");
+          mixVowel.className = "mix-chip" + (allDone ? " done" : consDone ? " active" : "");
+          mixResult.textContent = allDone ? lv.glyph : "?";
+          mixResult.className = "mix-chip result" + (allDone ? " filled" : "");
+          mixEq.setAttribute("aria-label",
+            lv.mix.cons + " 더하기 " + lv.mix.vowel + (allDone ? " 하면 " + lv.glyph : ""));
+        }
+        /* The row / family this letter belongs to, along the bottom */
+        function renderContext() {
+          var lv = currentItem();
+          var ctx = lv && lv.context;
+          if (!ctx && !(lv && lv.note)) {
+            contextBar.hidden = true;
+            stage.classList.remove("has-context");
+            return;
+          }
+          var html = "";
+          if (lv.note) html += '<span class="ctx-note">' + lv.note + "</span>";
+          if (ctx) {
+            ctx.items.forEach(function (item, i) {
+              if (item === "+" || item === "→" || item === "↓") {
+                html += '<span class="ctx-op" aria-hidden="true">' + item + "</span>";
+              } else {
+                html += '<span class="ctx-chip' + (i === ctx.active ? " active" : "") + '">' + item + "</span>";
+              }
+            });
+          }
+          contextBar.innerHTML = html;
+          contextBar.hidden = false;
+          stage.classList.add("has-context");
+        }
+        function updatePill(dirText) {
+          levelNum.textContent = sectionProgress(level);
+          levelDir.textContent = dirText || "";
+          levelDir.style.display = dirText ? "" : "none";
+        }
+        function renderLevel(animateLast) {
+          var lv = currentItem();
+          var html = "";
+          lv.parts.forEach(function (p) { html += strokeEl(p.d, "guide", true); });
+          for (var i = 0; i < step; i++) html += strokeEl(lv.parts[i].d, lv.parts[i].cls);
+          letterSvg.innerHTML = html;
+          demoEl = null;
+          letterSvg.setAttribute("aria-label", lv.glyph + " 글자 그리기");
+          if (step < lv.parts.length) {
+            var guidePaths = letterSvg.querySelectorAll("path");
+            if (guidePaths[step]) {
+              guidePaths[step].classList.add("next-guide");
+              var startPt = guidePaths[step].getPointAtLength(0);
+              var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+              dot.setAttribute("class", "start-dot");
+              dot.setAttribute("cx", startPt.x);
+              dot.setAttribute("cy", startPt.y);
+              dot.setAttribute("r", 11);
+              letterSvg.appendChild(dot);
+            }
+          }
+          if (animateLast && step > 0 && !reduced) {
+            var paths = letterSvg.querySelectorAll("path");
+            var last = paths[paths.length - 1];
+            if (last) {
+              last.style.strokeDasharray = "100";
+              last.style.strokeDashoffset = "100";
+              last.getBoundingClientRect();
+              last.animate(
+                [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }],
+                { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+              );
+            }
+          }
+          updatePill(lv.dir || "");
+          updateMixEq();
+          updateCue();
+        }
+        function hideBadge() {
+          badge.classList.remove("show");
+          badge.hidden = true;
+        }
+        function renderSlots(justPlaced) {
+          var ph = currentItem();
+          slotsEl.innerHTML = "";
+          ph.syllables.forEach(function (syl, i) {
+            var slot = document.createElement("span");
+            slot.className = "slot" +
+              (i < step ? " filled" : "") +
+              (justPlaced && i === step - 1 ? " just-filled" : "") +
+              (i === step ? " next" : "") +
+              (ph.spaces && ph.spaces.indexOf(i) !== -1 ? " space-after" : "");
+            slot.textContent = syl[0];
+            slotsEl.appendChild(slot);
+          });
+        }
+        function setupPhrase() {
+          var ph = currentItem();
+          phraseMeaning.textContent = ph.meaning;
+          phraseCaption.innerHTML = ph.boss
+            ? '<span class="kr">★ 보스</span> · 원리 마지막'
+            : '말해 봐요';
+          phraseBoard.classList.remove("celebrate");
+          updatePill(ph.boss ? "★" : "→");
+          renderSlots(false);
+          setupTrace();
+        }
+        function setupDiagram() {
+          var st = currentItem();
+          diagramKicker.textContent = st.kicker;
+          diagramLine.textContent = st.line;
+          diagramRows.innerHTML = st.rows.map(function (row, r) {
+            var cells = row.cells.map(function (cell) {
+              if (cell === "+" || cell === "→" || cell === "↓") {
+                return '<span class="d-op" aria-hidden="true">' + cell + "</span>";
+              }
+              var hl = r === st.rows.length - 1 && cell === row.cells[row.cells.length - 1];
+              return '<span class="d-chip' + (cell.length > 1 ? " wide" : "") + (hl ? " hl" : "") + '">' + cell + "</span>";
+            }).join("");
+            return '<div class="diagram-row" style="animation-delay:' + (r * 0.07) + 's">' +
+              '<span class="d-label">' + row.label + "</span>" + cells + "</div>";
+          }).join("");
+          updatePill("");
+        }
+        function setupPredict() {
+          var st = currentItem();
+          predictKicker.textContent = st.read ? "읽어 봐요!" : "빈칸에 뭐가 올까요?";
+          updatePill("?");
+          if (st.grid) {
+            predictBig.hidden = true;
+            predictGrid.hidden = false;
+            predictGrid.innerHTML = st.grid.map(function (row) {
+              return '<div class="predict-row">' + row.map(function (cell) {
+                return '<span class="predict-cell' + (cell === "?" ? " missing" : "") + '">' + cell + "</span>";
+              }).join("") + "</div>";
+            }).join("");
+          } else {
+            predictGrid.hidden = true;
+            predictBig.hidden = false;
+            predictBig.textContent = st.glyph;
+          }
+          predictOptions.style.visibility = "";
+          predictOptions.innerHTML = "";
+          st.options.forEach(function (opt) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = opt;
+            if (st.read) b.className = "roman-opt";
+            b.setAttribute("aria-label", opt + " 고르기");
+            b.addEventListener("click", function () { choosePredict(b, opt); });
+            predictOptions.appendChild(b);
+          });
+        }
+        function choosePredict(btn, opt) {
+          var st = currentItem();
+          if (!st || st.kind !== "predict" || step >= 1 || btn.disabled) return;
+          ensureAudio();
+          if (opt === st.answer) {
+            step = 1;
+            btn.classList.add("right");
+            var missing = predictGrid.querySelector(".predict-cell.missing");
+            if (missing) {
+              missing.textContent = st.glyph;
+              missing.className = "predict-cell filled";
+            }
+            Array.prototype.forEach.call(predictOptions.children, function (b) { b.disabled = true; });
+            popSound();
+            burst();
+            react(mascotStick, "jump");
+            react(mascotCircle, "jump");
+            var atLevel = level;
+            setTimeout(function () {
+              if (level === atLevel && step >= 1) completeLevel();
+            }, reduced ? 60 : 420);
+          } else {
+            btn.disabled = true;
+            btn.classList.add("wrong");
+            shakeBtn(btn);
+            wrongSound();
+            react(mascotCircle, "wobble");
+          }
+        }
+        function hideAllBoards() {
+          introEl.hidden = true;
+          boardEl.hidden = true;
+          phraseBoard.hidden = true;
+          finalEl.hidden = true;
+          diagramBoard.hidden = true;
+          predictBoard.hidden = true;
+          hideBadge();
+          mixEq.hidden = true;
+          contextBar.hidden = true;
+          stage.classList.remove("has-context");
+          drawHint.classList.remove("show");
+        }
+        function goLevel(i) {
+          cancelBreakdown();
+          stopOpening();
+          stopSample();
+          stopCross();
+          level = i;
+          step = 0;
+          wrongs = 0;
+          locked = false;
+          cancelDrawing();
+          hideAllBoards();
+          levelPill.hidden = false;
+          mascotStick.style.display = "";
+          mascotCircle.style.display = "";
+          if (mixSayTimer) { clearTimeout(mixSayTimer); mixSayTimer = null; }
+          var st = STAGES[i];
+          if (st.kind === "opening") { startOpeningIntro(); return; }
+          if (st.kind === "sample") { startSampleIntro(); return; }
+          if (st.kind === "cross") { startCrossIntro(); return; }
+          if (st.kind === "diagram") {
+            diagramBoard.hidden = false;
+            setupDiagram();
+            showTray("diagram");
+            clearHint();
+            return;
+          }
+          if (st.kind === "predict") {
+            predictBoard.hidden = false;
+            setupPredict();
+            showTray("predict");
+            clearHint();
+            return;
+          }
+          drawHint.classList.toggle("show", !drawLearned);
+          if (st.kind === "phrase") {
+            phraseBoard.hidden = false;
+            setupPhrase();
+            showTray("phrase");
+          } else {
+            boardEl.hidden = false;
+            boardEl.classList.remove("celebrate");
+            showTray("play");
+            renderLevel(false);
+            renderContext();
+            if (st.mix) {
+              mixEq.classList.remove("pop");
+              void mixEq.offsetWidth;
+              mixEq.classList.add("pop");
+              /* hear the two sounds first: 그, 오 — then draw them together */
+              var mixLevel = i;
+              mixSayTimer = setTimeout(function () {
+                if (level === mixLevel && step === 0) {
+                  speakSeq([STAGES[mixLevel].mix.cons, STAGES[mixLevel].mix.vowel]);
+                }
+              }, 450);
+            }
+          }
+          armHint();
+        }
+        function goIntro() {
+          cancelBreakdown();
+          stopOpening();
+          stopSample();
+          stopCross();
+          level = -1;
+          step = 0;
+          wrongs = 0;
+          locked = false;
+          cancelDrawing();
+          if (mixSayTimer) { clearTimeout(mixSayTimer); mixSayTimer = null; }
+          hideAllBoards();
+          introEl.hidden = false;
+          levelPill.hidden = true;
+          mascotStick.style.display = "none";
+          mascotCircle.style.display = "none";
+          showTray("intro");
+          clearHint();
+        }
+        function goFinal() {
+          cancelBreakdown();
+          stopOpening();
+          stopSample();
+          stopCross();
+          level = TOTAL;
+          hideAllBoards();
+          finalEl.hidden = false;
+          levelPill.hidden = true;
+          mascotStick.style.display = "";
+          mascotCircle.style.display = "";
+          showTray("final");
+          clearHint();
+          confetti(56);
+          winSound();
+          react(mascotStick, "jump");
+          react(mascotCircle, "jump");
+        }
+        /* One step forward / back through every screen — intros,
+           diagrams and predictions included, across section boundaries. */
+        function goNext() {
+          if (level < 0) goLevel(0);
+          else if (level >= TOTAL) goIntro();
+          else if (level + 1 >= TOTAL) goFinal();
+          else goLevel(level + 1);
+        }
+        function goPrev() {
+          if (level === -1) return;
+          if (level === 0) goIntro();
+          else if (level >= TOTAL) goLevel(TOTAL - 1);
+          else goLevel(level - 1);
+        }
+
+
+        /* ---------- Opening intro: two shapes, before the directions ----------
+           Narration: "Hangul, the Korean alphabet, is made of only two
+           shapes. A stick. And a circle. Stick and circle. That's all you
+           need." The stick drops in on its line, the circle pops in on its
+           line, then both jump together before the cross-directions. */
+        var OPENING_LINES = [
+          { html: '한글은 <span class="hl-two">두 모양</span>으로<br>만들어져요.',
+            sub: "", say: "한글은 두 모양으로 만들어져요.", dur: 3600 },
+          { html: '<span class="hl-stick">막대</span>랑',
+            sub: "", say: "막대랑", dur: 2000, shape: "stick" },
+          { html: '<span class="hl-circle">동그라미</span>!',
+            sub: "", say: "동그라미!", dur: 2200, shape: "circle" },
+          { html: '막대<span class="amp">와</span> 동그라미',
+            sub: "두 개면 충분해요!", say: "막대와 동그라미. 두 개면 충분해요!", dur: 3800, celebrate: true }
+        ];
+        function openingAt(ms, fn) { openingTimers.push(setTimeout(fn, ms)); }
+        function stopOpening() {
+          openingTimers.forEach(function (t) { clearTimeout(t); });
+          openingTimers = [];
+          if (openingPlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          openingPlaying = false;
+          openingEl.hidden = true;
+        }
+        function startOpeningIntro() {
+          openingPlaying = true;
+          /* level already points at this stage (the first screen of section 1) */
+          step = 0;
+          locked = false;
+          cancelDrawing();
+          clearHint();
+          hideAllBoards();
+          levelPill.hidden = false;
+          updatePill("");
+          mascotStick.style.display = "none";
+          mascotCircle.style.display = "none";
+          openingStick.classList.remove("in");
+          openingCircle.classList.remove("in");
+          openingDuo.classList.remove("celebrate");
+          for (var j = 0; j < openingDots.length; j++) openingDots[j].classList.remove("on");
+          openingLine.innerHTML = "";
+          openingSub.textContent = "";
+          openingEl.hidden = false;
+          showTray("opening");
+
+          /* Each line is given room to be spoken slowly, plus silence
+             after it, before the next shape appears. */
+          var t = reduced ? 150 : 250;
+          OPENING_LINES.forEach(function (line, i) {
+            openingAt(t, function () {
+              if (!openingPlaying) return;
+              openingLine.innerHTML = line.html;
+              openingSub.textContent = line.sub;
+              openingLineWrap.classList.remove("pop");
+              void openingLineWrap.offsetWidth;
+              openingLineWrap.classList.add("pop");
+              openingDots[i].classList.add("on");
+              if (line.shape === "stick") {
+                openingStick.classList.add("in");
+                tone(660, 0, 0.25, "sine", 0.12);
+              } else if (line.shape === "circle") {
+                openingCircle.classList.add("in");
+                tone(520, 0, 0.25, "sine", 0.12);
+              }
+              if (line.celebrate) {
+                openingDuo.classList.add("celebrate");
+                burst();
+              }
+              /* Let the shape land first, then name it. */
+              openingAt(line.shape ? 320 : 0, function () {
+                if (openingPlaying) speakOpening(line.say);
+              });
+            });
+            t += line.dur;
+          });
+          openingAt(t, function () {
+            if (!openingPlaying) return;
+            goNext(); /* prove it next: ㄱ + 아 → 가 */
+          });
+        }
+        /* SKIP during the opening or the sample skips every intro, straight
+           to 오. NEXT only advances to the next scene. */
+        function skipAllIntros() {
+          var firstDraw = STAGES.findIndex(function (st) { return st.kind === "draw"; });
+          goLevel(firstDraw); /* straight to 오 */
+        }
+
+        /* ---------- Sample proof: ㄱ + 아 → 가, before the vowels ----------
+           The claim ("only two shapes") is proven before it is explained:
+           a stick bends into ㄱ (그), a circle and sticks assemble 아,
+           then ㄱ takes the circle's place and ㅏ stays — 가! */
+        function sampleAt(ms, fn) { sampleTimers.push(setTimeout(fn, ms)); }
+        function stopSample() {
+          sampleTimers.forEach(function (t) { clearTimeout(t); });
+          sampleTimers = [];
+          if (samplePlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          samplePlaying = false;
+          sampleEl.hidden = true;
+        }
+        function startSampleIntro() {
+          samplePlaying = true;
+          step = 0;
+          locked = false;
+          cancelDrawing();
+          clearHint();
+          hideAllBoards();
+          levelPill.hidden = false;
+          updatePill("");
+          mascotStick.style.display = "none";
+          mascotCircle.style.display = "none";
+          sampleEl.className = "sample-intro";
+          sampleChips[0].className = "break-chip";
+          sampleChips[1].className = "break-chip";
+          sampleChips[2].className = "break-chip result";
+          for (var j = 0; j < sampleDots.length; j++) sampleDots[j].classList.remove("on");
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          sampleEl.hidden = false;
+          showTray("sample");
+
+          /* Three quick beats — 그 … 아 … 가! — each sound landing as its
+             letter finishes building, with silence between them. */
+          sampleAt(180, function () {
+            if (!samplePlaying) return;
+            sampleEl.classList.add("beat-g"); /* the stick folds into ㄱ */
+            sampleDots[0].classList.add("on");
+            tone(660, 0, 0.22, "sine", 0.1);
+          });
+          sampleAt(900, function () {
+            if (!samplePlaying) return;
+            sampleChips[0].className = "break-chip active";
+            speakOneKo("그");
+          });
+          sampleAt(1350, function () {
+            if (!samplePlaying) return;
+            sampleEl.classList.add("beat-a"); /* circle + sticks build 아 */
+            sampleDots[1].classList.add("on");
+            tone(520, 0, 0.22, "sine", 0.1);
+          });
+          sampleAt(2100, function () {
+            if (!samplePlaying) return;
+            sampleChips[0].className = "break-chip done";
+            sampleChips[1].className = "break-chip active";
+            speakOneKo("아");
+          });
+          sampleAt(2500, function () {
+            if (!samplePlaying) return;
+            sampleEl.classList.add("beat-ga"); /* ㄱ replaces ㅇ — 가 */
+            sampleDots[2].classList.add("on");
+          });
+          sampleAt(3100, function () {
+            if (!samplePlaying) return;
+            sampleChips[0].className = "break-chip done";
+            sampleChips[1].className = "break-chip done";
+            sampleChips[2].className = "break-chip result filled";
+            burst();
+            speakOneKo("가");
+          });
+          sampleAt(4200, function () {
+            if (!samplePlaying) return;
+            goNext(); /* now the vowels: first, up / down / left / right */
+          });
+        }
+
+        /* ---------- Cross-directions intro (once, before the vowel game) ---------- */
+        /* Each direction builds its vowel glyph big in the centre — the long
+           stick, then the short stick pointing that way — while its sound
+           is heard: up ㅗ 오, down ㅜ 우, left ㅓ 어, right ㅏ 아. */
+        var CROSS_DIRS = [
+          { arrow: "↑", word: "위쪽", say: "위쪽", glyph: "오", roman: "ㅗ",
+            long: [155, 300, 365, 300], short: [260, 300, 260, 205], head: "238,202 260,176 282,202" },
+          { arrow: "↓", word: "아래쪽", say: "아래쪽", glyph: "우", roman: "ㅜ",
+            long: [155, 220, 365, 220], short: [260, 220, 260, 315], head: "238,318 260,344 282,318" },
+          { arrow: "←", word: "왼쪽", say: "왼쪽", glyph: "어", roman: "ㅓ",
+            long: [300, 155, 300, 365], short: [300, 260, 205, 260], head: "202,238 176,260 202,282" },
+          { arrow: "→", word: "오른쪽", say: "오른쪽", glyph: "아", roman: "ㅏ",
+            long: [220, 155, 220, 365], short: [220, 260, 315, 260], head: "318,238 344,260 318,282" }
+        ];
+        function crossAt(ms, fn) { crossTimers.push(setTimeout(fn, ms)); }
+        function stopCross() {
+          crossTimers.forEach(function (t) { clearTimeout(t); });
+          crossTimers = [];
+          speakDirToken++; /* drop any vowel still waiting its turn */
+          if (crossPlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          crossPlaying = false;
+          crossEl.classList.remove("beat", "final");
+          crossEl.hidden = true;
+        }
+        /* Lay the next vowel's sticks down unbuilt, then let them draw:
+           long stick first, short stick pointing its way. */
+        function buildCrossGlyph(dir) {
+          var pieces = [crossBuildLong, crossBuildShort, crossBuildHead];
+          crossBuild.setAttribute("class", "cross-build");
+          pieces.forEach(function (el) { el.style.transition = "none"; });
+          crossBuildLong.setAttribute("x1", dir.long[0]);
+          crossBuildLong.setAttribute("y1", dir.long[1]);
+          crossBuildLong.setAttribute("x2", dir.long[2]);
+          crossBuildLong.setAttribute("y2", dir.long[3]);
+          crossBuildShort.setAttribute("x1", dir.short[0]);
+          crossBuildShort.setAttribute("y1", dir.short[1]);
+          crossBuildShort.setAttribute("x2", dir.short[2]);
+          crossBuildShort.setAttribute("y2", dir.short[3]);
+          crossBuildHead.setAttribute("points", dir.head);
+          void crossBuild.getBoundingClientRect();
+          pieces.forEach(function (el) { el.style.transition = ""; });
+          crossBuild.classList.add("build");
+        }
+        function setCrossWord(arrow, word, glyph, roman) {
+          crossArrow.textContent = arrow;
+          crossWord.textContent = word;
+          crossGlyph.textContent = glyph;
+          crossRoman.textContent = roman;
+          crossWordRow.classList.remove("pop");
+          void crossWordRow.offsetWidth;
+          crossWordRow.classList.add("pop");
+        }
+        function startCrossIntro() {
+          crossPlaying = true;
+          step = 0;
+          locked = false;
+          cancelDrawing();
+          clearHint();
+          hideAllBoards();
+          levelPill.hidden = false;
+          updatePill("");
+          mascotStick.style.display = "";
+          mascotCircle.style.display = "";
+          for (var i = 0; i < crossArms.length; i++) crossArms[i].classList.remove("active", "done");
+          for (var j = 0; j < crossDots.length; j++) crossDots[j].classList.remove("on");
+          crossEl.classList.remove("beat", "final");
+          crossBuild.setAttribute("class", "cross-build");
+          crossArrow.textContent = "";
+          crossWord.textContent = "";
+          crossGlyph.textContent = "";
+          crossRoman.textContent = "";
+          crossEl.hidden = false;
+          showTray("cross");
+
+          /* Each direction gets room for "Up … 오 …" — the word, a long
+             pause, the slow vowel, then silence — to finish before the next
+             one starts, so nothing is cut off. Speech takes the same time
+             either way, so reduced motion does not shorten the steps. */
+          /* Lead-in, spoken over the empty cross: "First, the vowels.
+             Up, down, left, right." Then each direction gets room for
+             "Up … 오 …" to finish before the next starts. */
+          crossWordRow.classList.add("lead");
+          setCrossWord("", "위 · 아래 · 왼쪽 · 오른쪽", "", "");
+          crossAt(200, function () {
+            if (crossPlaying) speakOpening("먼저 모음이에요. 위, 아래, 왼쪽, 오른쪽.");
+          });
+          var lead = 3900;
+          var stepDur = 4600;
+          var hold = 2600;
+          CROSS_DIRS.forEach(function (dir, i) {
+            crossAt(lead + i * stepDur, function () {
+              if (!crossPlaying) return;
+              if (i > 0) {
+                crossArms[i - 1].classList.remove("active");
+                crossArms[i - 1].classList.add("done");
+              }
+              crossArms[i].classList.add("active");
+              crossDots[i].classList.add("on");
+              crossEl.classList.add("beat");
+              crossWordRow.classList.remove("lead");
+              buildCrossGlyph(dir); /* ㅗ itself, big in the centre */
+              setCrossWord(dir.arrow, dir.word, dir.glyph, dir.roman);
+              /* No chime here: it sat on top of the spoken word and masked
+                 the vowel. Speech alone, with silence around it. */
+              speakDirection(dir.say, dir.glyph);
+            });
+            /* the finished glyph pops just as its vowel sound lands */
+            crossAt(lead + i * stepDur + 1550, function () {
+              if (crossPlaying) crossBuild.classList.add("pop");
+            });
+          });
+          crossAt(lead + CROSS_DIRS.length * stepDur, function () {
+            if (!crossPlaying) return;
+            for (var k = 0; k < crossArms.length; k++) {
+              crossArms[k].classList.remove("done");
+              crossArms[k].classList.add("active");
+            }
+            /* ㅗ ㅜ ㅓ ㅏ stay on screen together, in their cross */
+            crossEl.classList.remove("beat");
+            crossEl.classList.add("final");
+            crossBuild.setAttribute("class", "cross-build away");
+            crossCenter.classList.remove("pulse");
+            void crossCenter.getBoundingClientRect();
+            crossCenter.classList.add("pulse");
+            setCrossWord("✎", "이제 내 차례!", "오", "ㅗ");
+            [523, 659, 784].forEach(function (f, i) { tone(f, i * 0.11, 0.34, "sine", 0.16); });
+            react(mascotStick, "jump");
+            react(mascotCircle, "jump");
+          });
+          crossAt(lead + CROSS_DIRS.length * stepDur + hold, finishCrossIntro);
+        }
+        function finishCrossIntro() {
+          goNext(); /* straight into the first vowel: 오, up */
+        }
+        /* PLAY (and NEXT from the title) goes straight into the
+           two-shapes declaration, then the ㄱ + 아 → 가 proof and
+           the cross vowels. */
+        function startGame() {
+          goLevel(0);
+        }
+
+        /* ---------- Gameplay ---------- */
+        function completeLevel() {
+          var lv = currentItem();
+          var isNew = !done[level];
+          done[level] = true;
+          updateHud();
+          if (isNew) {
+            starsEl.classList.remove("bump");
+            void starsEl.offsetWidth;
+            starsEl.classList.add("bump");
+          }
+          clearHint();
+          drawHint.classList.remove("show");
+          contextBar.hidden = true;
+          stage.classList.remove("has-context");
+          if (lv.kind === "predict") predictOptions.style.visibility = "hidden";
+          boardEl.classList.remove("celebrate");
+          phraseBoard.classList.remove("celebrate");
+          void boardEl.offsetWidth;
+          boardEl.classList.add("celebrate");
+          phraseBoard.classList.add("celebrate");
+          badge.classList.toggle("phrase", isPhraseLevel(level));
+          badgeGlyph.textContent = lv.glyph;
+          badgeRoman.textContent = isPhraseLevel(level) ? lv.meaning : "★ 잘했어요!";
+          badge.hidden = false;
+          requestAnimationFrame(function () { badge.classList.add("show"); });
+          showTray("complete");
+          confetti(26);
+          winSound();
+          react(mascotStick, "jump");
+          react(mascotCircle, "jump");
+          var sayLevel = level;
+          setTimeout(function () { if (level === sayLevel) speak(lv.say); }, 420);
+        }
+        function placePiece() {
+          step++;
+          wrongs = 0;
+          drawLearned = true;
+          drawHint.classList.remove("show");
+          renderLevel(true);
+          burst();
+          popSound();
+          react(step % 2 ? mascotStick : mascotCircle, "jump");
+          /* mixing: finishing each side says its sound — 그, then 오, then 고 */
+          var mixLv = currentItem();
+          if (mixLv.mix && step === mixLv.mix.consCount) speak(mixLv.mix.cons);
+          else if (mixLv.mix && step === mixLv.parts.length) speak(mixLv.mix.vowel);
+          if (step >= mixLv.parts.length) {
+            var doneLevel = level;
+            setTimeout(function () {
+              if (level === doneLevel && step >= totalSteps()) completeLevel();
+            }, reduced ? 60 : 360);
+          } else {
+            armHint();
+          }
+        }
+        function shakeBtn(el) {
+          el.classList.remove("shake");
+          void el.offsetWidth;
+          el.classList.add("shake");
+        }
+        function wrongStroke() {
+          wrongs++;
+          wrongSound();
+          react(step % 2 ? mascotCircle : mascotStick, "wobble");
+          shakeBtn(drawCue);
+          if (wrongs >= 2) {
+            wrongs = 0;
+            setTimeout(function () {
+              if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
+              if (isPhraseLevel(level)) flashGlyph(); else if (isDrawLevel(level)) demoStroke();
+            }, 380);
+          } else {
+            armHint();
+          }
+        }
+        function placeSyllable() {
+          var ph = currentItem();
+          var placed = ph.syllables[step][0];
+          step++;
+          wrongs = 0;
+          drawLearned = true;
+          drawHint.classList.remove("show");
+          renderSlots(true);
+          popSound();
+          burst();
+          react(step % 2 ? mascotStick : mascotCircle, "jump");
+          if (step >= ph.syllables.length) {
+            cancelBreakdown();
+            if (ph.breakdown) {
+              breakCons.className = "break-chip done";
+              breakVowel.className = "break-chip done";
+              breakResult.className = "break-chip result filled";
+            }
+            traceStrokes = [];
+            traceSvg.innerHTML = "";
+            traceGlyph.style.opacity = "0.92";
+            tracePad.classList.add("good");
+            var doneLevel = level;
+            setTimeout(function () {
+              if (level === doneLevel && step >= totalSteps()) completeLevel();
+            }, reduced ? 60 : 560);
+          } else {
+            /* 사랑해요 already said 사~ as the last sound of its breakdown;
+               setupTrace starts the next one: ㅌ 트~ ㅣ 이~ 티~ */
+            if (!ph.breakdown) speak(placed);
+            setupTrace();
+            armHint();
+          }
+        }
+        /* Show me: watch the stroke draw itself */
+        btnShow.addEventListener("click", function () {
+          ensureAudio();
+          clearHint();
+          if (isPhraseLevel(level)) {
+            flashGlyph();
+            if (currentBreakdown()) { updateBreakEq(); startBreakdown(120); }
+          } else demoStroke();
+          armHint();
+        });
+        /* Keyboard: Enter draws it for you */
+        boardEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            ensureAudio();
+            autoDrawStroke();
+          }
+        });
+        tracePad.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            ensureAudio();
+            if (isPhraseLevel(level) && step < totalSteps() && !locked) placeSyllable();
+          }
+        });
+        btnReset.addEventListener("click", function () {
+          ensureAudio();
+          if (level < 0 || level >= TOTAL) return;
+          if (isPhraseLevel(level) && step < totalSteps() && (traceStrokes.length || drawing)) {
+            cancelDrawing();
+            clearTrace();
+            armHint();
+            return;
+          }
+          goLevel(level);
+        });
+        btnPlay.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          startGame();
+        });
+        btnSkip.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          var kind = currentItem() && currentItem().kind;
+          if (kind === "opening" || kind === "sample") skipAllIntros();
+          else finishCrossIntro();
+        });
+        btnPrev.addEventListener("click", function () {
+          if (level === -1) return; /* first screen: nowhere to go back to */
+          ensureAudio();
+          popSound();
+          goPrev();
+        });
+        btnNext.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          goNext();
+        });
+        btnContinue.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          goNext();
+        });
+        btnReplay.addEventListener("click", function () {
+          ensureAudio();
+          done = {};
+          updateHud();
+          startGame(); /* back to the two-shapes declaration */
+        });
+        document.getElementById("btn-say").addEventListener("click", function () {
+          ensureAudio();
+          if (level >= 0 && level < TOTAL && currentItem().say) speak(currentItem().say);
+        });
+
+        /* ---------- Draw it yourself ---------- */
+        var NS = "http://www.w3.org/2000/svg";
+        var drawing = null; /* the stroke under the finger right now */
+        var demoEl = null;
+        var traceStrokes = []; /* finished strokes of the current syllable */
+        var traceMask = []; /* sampled points of the syllable glyph */
+        var traceCov = 0;
+        var flashTimer = null;
+
+        function cancelDrawing() {
+          if (drawing) { drawing.el.remove(); drawing = null; }
+          demoEl = null;
+        }
+        function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        function svgPoint(e, el) {
+          var r = el.getBoundingClientRect();
+          return {
+            x: clamp((e.clientX - r.left) / r.width * 360, -24, 384),
+            y: clamp((e.clientY - r.top) / r.height * 360, -24, 384)
+          };
+        }
+        function pointsToPath(points) {
+          var d = "M " + points[0].x.toFixed(1) + " " + points[0].y.toFixed(1);
+          for (var i = 1; i < points.length; i++) {
+            d += " L " + points[i].x.toFixed(1) + " " + points[i].y.toFixed(1);
+          }
+          return d;
+        }
+        function ptDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+        /* How much of targetPts lies within radius of the drawn points */
+        function coverageOf(targetPts, drawnPts, radius) {
+          if (!targetPts.length || !drawnPts.length) return 0;
+          var hit = 0;
+          for (var i = 0; i < targetPts.length; i++) {
+            for (var j = 0; j < drawnPts.length; j++) {
+              if (ptDist(targetPts[i], drawnPts[j]) <= radius) { hit++; break; }
+            }
+          }
+          return hit / targetPts.length;
+        }
+        function fadeOut(el) {
+          if (reduced || !el.animate) { el.remove(); return; }
+          var anim = el.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+          anim.onfinish = function () { el.remove(); };
+        }
+        function updateCue() {
+          if (level < 0 || level >= TOTAL) return;
+          if (isPhraseLevel(level)) {
+            var syl = currentItem().syllables[Math.min(step, totalSteps() - 1)][0];
+            cueShape.textContent = syl;
+            cueShape.className = "cue-shape c-syllable";
+            drawCue.setAttribute("aria-label", syl + " 그리기");
+          } else if (isDrawLevel(level)) {
+            var part = currentItem().parts[Math.min(step, currentItem().parts.length - 1)];
+            cueShape.textContent = part.type === "circle" ? "ㅇ" : "ㅣ";
+            cueShape.className = "cue-shape " +
+              (part.type === "circle" ? "c-circle" : part.cls === "s-short" ? "c-short" : "c-stick");
+            drawCue.setAttribute("aria-label", part.type === "circle" ? "동그라미 그리기" : "막대 그리기");
+          }
+        }
+
+        /* Watch the next stroke draw itself */
+        function demoStroke() {
+          if (!isDrawLevel(level) || step >= currentItem().parts.length) return;
+          if (demoEl) demoEl.remove();
+          var el = document.createElementNS(NS, "path");
+          el.setAttribute("class", "stroke demo");
+          el.setAttribute("d", currentItem().parts[step].d);
+          el.setAttribute("pathLength", "100");
+          letterSvg.appendChild(el);
+          demoEl = el;
+          if (reduced) {
+            setTimeout(function () { if (demoEl === el) { el.remove(); demoEl = null; } }, 1000);
+            return;
+          }
+          el.style.strokeDasharray = "100";
+          el.style.strokeDashoffset = "100";
+          var anim = el.animate(
+            [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }],
+            { duration: 650, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+          );
+          anim.onfinish = function () {
+            setTimeout(function () {
+              if (demoEl === el) { fadeOut(el); demoEl = null; }
+            }, 380);
+          };
+        }
+        function autoDrawStroke() {
+          if (locked || !isDrawLevel(level)) return;
+          if (step >= currentItem().parts.length) return;
+          var atLevel = level, atStep = step;
+          demoStroke();
+          locked = true;
+          setTimeout(function () {
+            locked = false;
+            if (level === atLevel && step === atStep) placePiece();
+          }, reduced ? 60 : 760);
+        }
+
+        /* ----- letter strokes ----- */
+        function startLetterStroke(e) {
+          if (drawing || locked) return;
+          if (!isDrawLevel(level) || step >= currentItem().parts.length) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          ensureAudio();
+          clearHint();
+          var guide = letterSvg.querySelectorAll("path")[step];
+          if (!guide) return;
+          var total = guide.getTotalLength();
+          var n = Math.max(10, Math.round(total / 9));
+          var samples = [];
+          for (var i = 0; i <= n; i++) {
+            var gp = guide.getPointAtLength(total * i / n);
+            samples.push({ x: gp.x, y: gp.y });
+          }
+          var pt = svgPoint(e, letterSvg);
+          var el = document.createElementNS(NS, "path");
+          el.setAttribute("class", "stroke ink " + currentItem().parts[step].cls);
+          el.setAttribute("d", pointsToPath([pt]));
+          letterSvg.appendChild(el);
+          var dot = letterSvg.querySelector(".start-dot");
+          if (dot) dot.style.opacity = "0";
+          drawing = {
+            kind: "letter", id: e.pointerId, points: [pt], el: el, len: 0,
+            level: level, step: step, guide: guide,
+            target: { points: samples, length: total }
+          };
+          if (boardEl.setPointerCapture) {
+            try { boardEl.setPointerCapture(e.pointerId); } catch (err) { /* window still gets moves */ }
+          }
+          e.preventDefault();
+        }
+        function endLetterStroke(cancelled) {
+          var d = drawing;
+          drawing = null;
+          if (cancelled || level !== d.level || step !== d.step) {
+            d.el.remove();
+            if (!cancelled) return;
+            armHint();
+            return;
+          }
+          if (d.len < 14) { /* a tap asks: show me */
+            d.el.remove();
+            demoStroke();
+            armHint();
+            return;
+          }
+          var part = STAGES[d.level].parts[d.step];
+          var cov = coverageOf(d.target.points, d.points, 40);
+          var prec = coverageOf(d.points, d.target.points, 48);
+          var ratio = d.len / Math.max(1, d.target.length);
+          var covNeed = part.cls === "s-short" ? 0.62 : 0.7;
+          if (cov >= covNeed && prec >= 0.38 && ratio >= 0.42 && ratio <= 2.8) {
+            placePiece(); /* the clean stroke snaps in over the ink */
+          } else {
+            fadeOut(d.el);
+            d.guide.classList.add("target-wrong");
+            setTimeout(function () { d.guide.classList.remove("target-wrong"); }, 480);
+            wrongStroke();
+          }
+        }
+
+        /* ----- phrase tracing ----- */
+        function buildTraceMask(glyph) {
+          traceMask = [];
+          try {
+            var c = document.createElement("canvas");
+            c.width = 360; c.height = 360;
+            var ctx = c.getContext("2d");
+            ctx.font = '700 252px "Pretendard Variable", Pretendard, sans-serif';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#000";
+            ctx.fillText(glyph, 180, 186);
+            var data = ctx.getImageData(0, 0, 360, 360).data;
+            for (var y = 3; y < 360; y += 6) {
+              for (var x = 3; x < 360; x += 6) {
+                if (data[(y * 360 + x) * 4 + 3] > 120) traceMask.push({ x: x, y: y });
+              }
+            }
+          } catch (err) { traceMask = []; }
+        }
+        function setupTrace() {
+          var syl = currentItem().syllables[step][0];
+          traceStrokes = [];
+          traceCov = 0;
+          traceSvg.innerHTML = "";
+          traceGlyph.textContent = syl;
+          traceGlyph.style.opacity = "0.13";
+          tracePad.classList.remove("good");
+          tracePad.setAttribute("aria-label",
+            "여기에 " + syl + " 따라 그리기");
+          buildTraceMask(syl);
+          updateCue();
+          /* 사랑해요: hear ㅅ 스~ ㅏ 아~ 사~ while writing 사 big */
+          updateBreakEq();
+          startBreakdown(520);
+        }
+        function clearTrace() {
+          traceStrokes = [];
+          traceCov = 0;
+          traceSvg.innerHTML = "";
+          traceGlyph.style.opacity = "0.13";
+          tracePad.classList.remove("good");
+        }
+        function flashGlyph() {
+          if (!isPhraseLevel(level)) return;
+          traceGlyph.style.opacity = "0.55";
+          if (flashTimer) clearTimeout(flashTimer);
+          flashTimer = setTimeout(function () {
+            traceGlyph.style.opacity = String(0.13 + traceCov * 0.55);
+          }, 680);
+        }
+        function allTracePoints(extra) {
+          var pts = [];
+          traceStrokes.forEach(function (stroke) { pts = pts.concat(stroke); });
+          if (extra) pts = pts.concat(extra);
+          return pts;
+        }
+        function livePhraseFeedback(extra) {
+          if (!traceMask.length) return;
+          traceCov = coverageOf(traceMask, allTracePoints(extra), 27);
+          traceGlyph.style.opacity = String(0.13 + traceCov * 0.55);
+          tracePad.classList.toggle("good", traceCov >= 0.5);
+        }
+        function startPhraseStroke(e) {
+          if (drawing || locked) return;
+          if (!isPhraseLevel(level) || step >= totalSteps()) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          ensureAudio();
+          clearHint();
+          var pt = svgPoint(e, traceSvg);
+          var el = document.createElementNS(NS, "path");
+          el.setAttribute("class", "trace-ink");
+          el.setAttribute("d", pointsToPath([pt]));
+          traceSvg.appendChild(el);
+          drawing = {
+            kind: "phrase", id: e.pointerId, points: [pt], el: el, len: 0,
+            level: level, step: step, lastLive: 0
+          };
+          if (tracePad.setPointerCapture) {
+            try { tracePad.setPointerCapture(e.pointerId); } catch (err) { /* window still gets moves */ }
+          }
+          e.preventDefault();
+        }
+        function endPhraseStroke(cancelled) {
+          var d = drawing;
+          drawing = null;
+          if (cancelled || level !== d.level || step !== d.step) {
+            d.el.remove();
+            if (cancelled) { livePhraseFeedback(null); armHint(); }
+            return;
+          }
+          if (d.len < 10) { /* a tap asks: show me */
+            d.el.remove();
+            flashGlyph();
+            armHint();
+            return;
+          }
+          traceStrokes.push(d.points);
+          var all = allTracePoints(null);
+          if (!traceMask.length) { /* no mask: enough ink counts */
+            var inkLen = 0;
+            traceStrokes.forEach(function (stroke) {
+              for (var i = 1; i < stroke.length; i++) inkLen += ptDist(stroke[i], stroke[i - 1]);
+            });
+            if (inkLen > 460) { placeSyllable(); return; }
+            armHint();
+            return;
+          }
+          livePhraseFeedback(null);
+          var prec = coverageOf(all, traceMask, 36);
+          if (traceCov >= 0.6 && prec >= 0.42) {
+            placeSyllable();
+          } else if ((traceCov >= 0.6 && prec < 0.42) || traceStrokes.length >= 14) {
+            /* scribbled over it: wipe and try clean */
+            shakeBtn(tracePad);
+            clearTrace();
+            wrongStroke();
+          } else {
+            armHint(); /* keep going, strokes add up */
+          }
+        }
+
+        /* ----- shared pointer handling ----- */
+        boardEl.addEventListener("pointerdown", startLetterStroke);
+        tracePad.addEventListener("pointerdown", startPhraseStroke);
+        window.addEventListener("pointermove", function (e) {
+          if (!drawing || e.pointerId !== drawing.id) return;
+          var pt = svgPoint(e, drawing.kind === "letter" ? letterSvg : traceSvg);
+          var last = drawing.points[drawing.points.length - 1];
+          var moved = ptDist(pt, last);
+          if (moved < 3.5) return;
+          drawing.len += moved;
+          drawing.points.push(pt);
+          drawing.el.setAttribute("d", pointsToPath(drawing.points));
+          if (drawing.kind === "letter") {
+            var cov = coverageOf(drawing.target.points, drawing.points, 40);
+            drawing.guide.classList.toggle("target-hot", cov > 0.5);
+          } else if (Date.now() - drawing.lastLive > 90) {
+            drawing.lastLive = Date.now();
+            livePhraseFeedback(drawing.points);
+          }
+          e.preventDefault();
+        }, { passive: false });
+        function finishDrawing(e, cancelled) {
+          if (!drawing || e.pointerId !== drawing.id) return;
+          if (drawing.kind === "letter") endLetterStroke(cancelled);
+          else endPhraseStroke(cancelled);
+        }
+        window.addEventListener("pointerup", function (e) { finishDrawing(e, false); });
+        window.addEventListener("pointercancel", function (e) { finishDrawing(e, true); });
+
+        /* Intro duo taps */
+        [["duo-stick", 660], ["duo-circle", 520]].forEach(function (pair) {
+          var el = document.getElementById(pair[0]);
+          el.addEventListener("click", function () {
+            ensureAudio();
+            tone(pair[1], 0, 0.25, "sine", 0.18);
+            tone(pair[1] * 1.5, 0.09, 0.28, "sine", 0.14);
+            el.classList.remove("squash");
+            void el.offsetWidth;
+            el.classList.add("squash");
+            burst();
+          });
+        });
+
+        /* ---------- Sound toggle ---------- */
+        var btnSound = document.getElementById("btn-sound");
+        btnSound.addEventListener("click", function () {
+          soundOn = !soundOn;
+          btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          btnSound.setAttribute("aria-label", soundOn ? "소리 끄기" : "소리 켜기");
+          var waves = btnSound.querySelectorAll(".wave");
+          for (var i = 0; i < waves.length; i++) waves[i].style.opacity = soundOn ? "1" : "0.18";
+          if (!soundOn) {
+            cancelBreakdown();
+            if (isPhraseLevel(level) && step < totalSteps()) updateBreakEq();
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          }
+          if (soundOn) { ensureAudio(); popSound(); }
+        });
+
+        /* ---------- Map: the five sections ---------- */
+        function renderMap() {
+          mapGrid.innerHTML = "";
+          var lastSection = 0;
+          STAGES.forEach(function (lv, i) {
+            if (lv.section !== lastSection) {
+              lastSection = lv.section;
+              var lab = document.createElement("div");
+              lab.className = "map-label";
+              lab.textContent = lv.section + " · " + SECTIONS[lv.section - 1].title;
+              mapGrid.appendChild(lab);
+            }
+            if (lv.kind === "opening" || lv.kind === "sample" || lv.kind === "cross" ||
+                lv.kind === "diagram") return;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = (lv.kind === "phrase" ? "wide " : "") + (i === level ? "current" : "");
+            b.setAttribute("aria-label", lv.glyph + " 놀이");
+            b.innerHTML =
+              (done[i] ? '<span class="done-star" aria-hidden="true">★</span>' : "") +
+              '<span class="g">' + (lv.boss ? "★ " : "") + lv.glyph + '</span>' +
+              '<span class="r">' + (lv.boss ? "★ 보스" : lv.say) + "</span>";
+            b.addEventListener("click", function () {
+              ensureAudio();
+              mapEl.hidden = true;
+              goLevel(i);
+            });
+            mapGrid.appendChild(b);
+          });
+        }
+        document.getElementById("btn-map").addEventListener("click", function () {
+          ensureAudio();
+          renderMap();
+          mapEl.hidden = false;
+          document.getElementById("btn-map-close").focus();
+        });
+        document.getElementById("btn-map-close").addEventListener("click", function () {
+          mapEl.hidden = true;
+        });
+        mapEl.addEventListener("click", function (e) {
+          if (e.target === mapEl) mapEl.hidden = true;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") mapEl.hidden = true;
+        });
+
+        /* ---------- Final parade ---------- */
+        var parade = document.getElementById("parade");
+        var paradePhrases = document.getElementById("parade-phrases");
+        var paradeCount = 0;
+        var paradeSeen = {};
+        STAGES.forEach(function (lv) {
+          if ((lv.kind === "draw" || lv.kind === "predict") && paradeSeen[lv.glyph]) return;
+          paradeSeen[lv.glyph] = true;
+          if (lv.kind === "phrase") {
+            var chip = document.createElement("span");
+            chip.textContent = (lv.boss ? "★ " : "") + lv.glyph;
+            chip.style.animationDelay = (paradeCount * 0.05) + "s";
+            paradePhrases.appendChild(chip);
+          } else if (lv.kind === "draw" || lv.kind === "predict") {
+            var s = document.createElement("span");
+            s.textContent = lv.glyph;
+            s.style.animationDelay = ((paradeCount % 20) * 0.08) + "s";
+            parade.appendChild(s);
+          } else {
+            return;
+          }
+          paradeCount++;
+        });
+
+        updateHud();
+        goIntro();
+      })();
+    </script>
+  </body>
+</html>
