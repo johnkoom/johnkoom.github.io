@@ -115,7 +115,7 @@
         padding: 18px 20px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
       }
 
       /* ---------- HUD ---------- */
@@ -244,7 +244,7 @@
       }
       .board:focus-visible { outline: 2px solid var(--stick); outline-offset: -6px; border-radius: 26px; }
       .board svg.letter {
-        width: min(440px, 82%, calc(100dvh - 340px));
+        width: min(440px, 82%, calc(100dvh - 382px));
         min-width: 210px;
         aspect-ratio: 1;
         overflow: visible;
@@ -412,7 +412,7 @@
         content: ""; width: 34px; height: 1px; background: var(--line-strong);
       }
       .cross-scene {
-        width: min(470px, 100%, calc(100dvh - 372px));
+        width: min(470px, 100%, calc(100dvh - 414px));
         min-width: 232px;
         aspect-ratio: 1;
         animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -620,7 +620,7 @@
       }
       .sample-intro[hidden] { display: none; }
       .sample-scene {
-        width: min(560px, 100%, calc((100dvh - 390px) * 1.6));
+        width: min(560px, 100%, calc((100dvh - 432px) * 1.6));
         min-width: 260px;
         aspect-ratio: 640 / 400;
         animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -712,10 +712,10 @@
       /* ---------- Tray ---------- */
       .tray {
         display: flex; align-items: center; justify-content: center;
-        gap: 14px; min-height: 104px;
+        gap: 14px; min-height: 88px;
       }
       .draw-cue {
-        min-width: 216px; height: 96px; padding: 0 30px;
+        min-width: 216px; height: 84px; padding: 0 30px;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: 20px;
@@ -753,7 +753,7 @@
       .round-btn:hover { border-color: var(--line-strong); }
       .round-btn:active { transform: rotate(-50deg) scale(0.94); }
       .big-btn {
-        min-width: 216px; height: 68px; padding: 0 44px;
+        min-width: 216px; height: 60px; padding: 0 44px;
         border-radius: 999px;
         background: var(--ink); color: var(--stage);
         font-size: 1.05rem; font-weight: 600; letter-spacing: 0.32em; text-indent: 0.32em;
@@ -766,20 +766,37 @@
       .big-btn[hidden] { display: none; }
       .big-btn .tri { font-size: 0.85rem; line-height: 1; letter-spacing: 0; text-indent: 0; }
 
-      /* NEXT is always on screen, top-right of the stage */
-      .next-btn {
-        position: absolute; top: 22px; right: 28px; z-index: 8;
-        height: 44px; padding: 0 18px 0 23px;
+      /* Bottom navigation: PREVIOUS on the left, NEXT on the right.
+         Both stay on screen through every stage. */
+      .page-nav {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 14px;
+      }
+      .nav-btn {
+        height: 48px;
         border-radius: 999px;
-        background: var(--ink); color: var(--stage);
-        font-size: 0.85rem; font-weight: 700; letter-spacing: 0.24em;
-        box-shadow: var(--shadow-sm);
+        font-size: 0.85rem; font-weight: 700; letter-spacing: 0.22em;
         display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-        transition: transform 0.15s ease, opacity 0.2s ease;
+        transition: transform 0.15s ease, opacity 0.2s ease, border-color 0.2s ease;
+      }
+      .nav-btn .tri { font-size: 0.68rem; line-height: 1; letter-spacing: 0; }
+      .prev-btn {
+        min-width: 172px; padding: 0 22px 0 18px;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line-strong);
+        box-shadow: var(--shadow-sm);
+      }
+      .prev-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--ink); }
+      .next-btn {
+        min-width: 132px; padding: 0 18px 0 23px;
+        background: var(--ink); color: var(--stage);
+        box-shadow: var(--shadow-sm);
       }
       .next-btn:hover { transform: translateY(-1px); opacity: 0.92; }
-      .next-btn:active { transform: scale(0.96); }
-      .next-btn .tri { font-size: 0.68rem; line-height: 1; letter-spacing: 0; }
+      .nav-btn:active:not(:disabled) { transform: scale(0.96); }
+      .nav-btn:disabled {
+        opacity: 0.38; cursor: not-allowed; box-shadow: none;
+      }
 
       /* ---------- Draw hint ---------- */
       .draw-hint {
@@ -948,6 +965,149 @@
       .map-grid button.wide .g { font-size: 1.18rem; letter-spacing: 0.03em; padding-top: 5px; }
       .map-grid button.wide .r { font-size: 0.86rem; }
 
+      /* ---------- Section card / diagram / predict ---------- */
+      .section-board, .diagram-board, .predict-board {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; padding: 56px 24px 8%;
+        text-align: center;
+      }
+      .section-board[hidden], .diagram-board[hidden], .predict-board[hidden] { display: none; }
+      .section-kicker {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72rem; letter-spacing: 0.34em; text-indent: 0.34em; color: var(--muted);
+        animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .section-kicker .boss-star { color: var(--short); letter-spacing: 0; }
+      .section-title {
+        font-size: clamp(2.4rem, 8vw, 4.2rem); font-weight: 700;
+        letter-spacing: -0.02em; line-height: 1.02;
+        animation: rise 0.45s 0.03s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .section-line {
+        font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 500;
+        font-size: clamp(1.25rem, 4vw, 1.7rem); color: var(--muted); line-height: 1.25;
+        animation: rise 0.45s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .section-preview {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 9px;
+        max-width: 560px; margin-top: 8px;
+        animation: rise 0.45s 0.09s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .section-preview > span {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
+        box-shadow: var(--shadow-sm);
+        font-size: clamp(1.25rem, 4.4vw, 1.8rem); font-weight: 700; line-height: 1;
+        padding: 13px 16px 11px;
+      }
+      .section-preview > span.boss {
+        background: var(--ink); color: var(--stage); border-color: var(--ink);
+      }
+      .section-preview > span.boss .boss-star { color: var(--short); }
+      .diagram-rows { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      .diagram-row {
+        display: flex; align-items: center; gap: 9px;
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .diagram-row .d-label {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.78rem; letter-spacing: 0.18em; color: var(--short);
+        min-width: 3.2em; text-align: right;
+      }
+      .diagram-row .d-chip {
+        width: clamp(52px, 13vw, 68px); height: clamp(52px, 13vw, 68px);
+        border-radius: 17px; background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; line-height: 1;
+      }
+      .diagram-row .d-chip.hl { border-color: var(--short); }
+      .diagram-row .d-chip.wide { width: auto; padding: 0 18px; }
+      .diagram-row .d-op {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        color: var(--muted); font-size: 1.05rem;
+      }
+
+      .predict-grid { display: flex; flex-direction: column; gap: 9px; align-items: center; }
+      .predict-grid[hidden], .predict-big[hidden] { display: none; }
+      .predict-row { display: flex; gap: 9px; }
+      .predict-cell {
+        width: clamp(58px, 15vw, 76px); height: clamp(58px, 15vw, 76px);
+        border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line);
+        box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+        font-size: clamp(1.7rem, 6vw, 2.3rem); font-weight: 700; line-height: 1;
+      }
+      .predict-cell.missing {
+        border-style: dashed; border-color: var(--short); color: var(--short);
+        animation: slotPulse 1.25s ease-in-out infinite;
+      }
+      .predict-cell.filled {
+        border-style: solid; border-color: var(--ink);
+        background: var(--ink); color: var(--stage); animation: slotPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      .predict-big {
+        font-size: clamp(5rem, 22vw, 8.5rem); font-weight: 700; line-height: 1.05;
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .predict-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 10px; }
+      .predict-options button {
+        min-width: 92px; height: 62px; padding: 0 24px;
+        border-radius: 999px; background: var(--surface);
+        border: 1.5px solid var(--line-strong); box-shadow: var(--shadow-sm);
+        font-size: 1.55rem; font-weight: 700; line-height: 1;
+        transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      }
+      .predict-options button.roman-opt {
+        font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 500; font-size: 1.5rem;
+      }
+      .predict-options button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--ink); }
+      .predict-options button:active:not(:disabled) { transform: scale(0.96); }
+      .predict-options button.right { background: var(--ink); color: var(--stage); border-color: var(--ink); }
+      .predict-options button.wrong { opacity: 0.32; }
+      .predict-options button.shake { animation: shake 0.42s ease; }
+      .predict-options button:disabled { cursor: default; }
+
+      /* context strip: the row / family this letter belongs to */
+      .context-bar {
+        position: absolute; left: 50%; bottom: 24px; z-index: 6;
+        transform: translateX(-50%);
+        display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px;
+        width: max-content; max-width: calc(100% - 24px);
+        pointer-events: none; white-space: nowrap;
+        animation: eqIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .context-bar[hidden] { display: none; }
+      .context-bar .ctx-note {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.68rem; letter-spacing: 0.26em; color: var(--muted);
+        margin-right: 5px;
+      }
+      .context-bar .ctx-chip {
+        min-width: 40px; height: 40px; padding: 0 10px; border-radius: 12px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        display: inline-grid; place-items: center;
+        font-size: 1.2rem; font-weight: 700; line-height: 1; color: var(--muted);
+      }
+      .context-bar .ctx-chip.active { border-color: var(--short); color: var(--ink); transform: translateY(-2px); }
+      .context-bar .ctx-op {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--muted); font-size: 0.9rem;
+      }
+      .stage.has-context .draw-hint { bottom: 80px; }
+      .final { gap: 13px; padding-top: 20px; }
+      @media (max-height: 700px) {
+        .final { gap: 9px; padding: 16px 18px 6%; }
+        .parade span { padding: 5px 2px 4px; font-size: 0.95rem; }
+        .final .big-star { font-size: 1.8rem; }
+        .parade-phrases span { padding: 8px 16px 7px; }
+      }
+      .final-line {
+        font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 500;
+        font-size: clamp(1.4rem, 4.5vw, 2rem); color: var(--muted);
+      }
+      .parade { grid-template-columns: repeat(10, 1fr); }
+      .parade span { font-size: clamp(1rem, 3vw, 1.45rem); padding: 8px 2px 6px; border-radius: 11px; }
+
       /* ---------- Map overlay ---------- */
       .map {
         position: fixed; inset: 0; z-index: 50;
@@ -999,15 +1159,21 @@
         .mascot { bottom: 24px; }
         .mascot.left { left: 26px; width: 24px; }
         .mascot.right { right: 26px; width: 44px; }
-        .board svg.letter { width: min(86%, calc(100dvh - 330px)); }
-        .tray { min-height: 96px; gap: 10px; }
-        .draw-cue { flex: 1; min-width: 0; height: 90px; padding: 0 16px; }
+        .board svg.letter { width: min(86%, calc(100dvh - 374px)); }
+        .tray { min-height: 84px; gap: 10px; }
+        .draw-cue { flex: 1; min-width: 0; height: 80px; padding: 0 16px; }
         .round-btn { width: 48px; height: 48px; }
-        .big-btn { min-width: 200px; height: 62px; }
+        .big-btn { min-width: 200px; height: 58px; }
         .badge { bottom: 13%; padding-left: 22px; gap: 13px; }
         .badge .glyph { font-size: 2rem; }
         .badge .roman { font-size: 1.35rem; padding-right: 13px; }
-        .parade { grid-template-columns: repeat(6, 1fr); }
+        .parade { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+        .context-bar { bottom: 18px; gap: 5px; max-width: calc(100% - 16px); }
+        .context-bar .ctx-chip { min-width: 34px; height: 34px; font-size: 1.05rem; border-radius: 10px; }
+        .context-bar .ctx-note { letter-spacing: 0.14em; }
+        .stage.has-context .draw-hint { bottom: 66px; }
+        .section-board, .diagram-board, .predict-board { padding: 50px 16px 9%; gap: 11px; }
+        .predict-options button { min-width: 80px; height: 56px; }
         .map-grid { grid-template-columns: repeat(4, 1fr); }
         .map-card { padding: 20px; }
         .phrase-board { padding: 80px 16px 5%; }
@@ -1020,7 +1186,9 @@
         .draw-hint { bottom: 20px; }
         .mix-eq { top: 58px; gap: 7px; }
         .mix-chip { width: 48px; height: 48px; border-radius: 14px; font-size: 1.42rem; }
-        .next-btn { top: 16px; right: 20px; height: 40px; padding: 0 15px 0 20px; font-size: 0.8rem; }
+        .nav-btn { height: 44px; font-size: 0.78rem; }
+        .prev-btn { min-width: 152px; padding: 0 16px 0 13px; }
+        .next-btn { min-width: 116px; padding: 0 13px 0 18px; }
         .badge.phrase { padding-left: 19px; gap: 11px; }
         .badge.phrase .glyph { font-size: 1.38rem; }
         .badge.phrase .roman { font-size: 0.94rem; white-space: normal; line-height: 1.18; padding-right: 11px; }
@@ -1032,12 +1200,18 @@
         .break-eq { margin-top: 11px; }
         .break-chip { height: 46px; }
         .trace-pad { margin-top: 12px; }
+        .opening-line-wrap { min-height: 100px; }
+        .opening-line { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+        .opening-duo { min-height: 154px; margin-top: 4px; }
+        .opening-shape.shape-stick .opening-art { width: 48px; }
+        .opening-shape.shape-circle .opening-art { width: 100px; }
       }
       @media (max-height: 560px) {
         .tray { min-height: 80px; }
         .draw-cue { height: 74px; }
         .cue-shape { font-size: 2rem; }
         .big-btn { height: 56px; }
+        .nav-btn { height: 40px; }
         .intro-duo { margin-top: 14px; }
         .intro-duo .duo-stick .duo-art { width: 46px; }
         .intro-duo .duo-circle .duo-art { width: 92px; }
@@ -1224,6 +1398,28 @@
           <div class="cross-dots" id="cross-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         </div>
 
+        <!-- Section card: title, one line, and a preview of what is coming -->
+        <div class="section-board" id="section-board" hidden>
+          <div class="section-title" id="section-title">PRINCIPLE</div>
+          <div class="section-line" id="section-line">Two shapes. That’s all.</div>
+          <div class="section-preview" id="section-preview" aria-hidden="true"></div>
+        </div>
+
+        <!-- Diagram: a matrix / transformation, seen before it is drawn -->
+        <div class="diagram-board" id="diagram-board" hidden>
+          <div class="section-kicker" id="diagram-kicker">COMBINE</div>
+          <div class="diagram-rows" id="diagram-rows"></div>
+          <div class="section-line" id="diagram-line"></div>
+        </div>
+
+        <!-- Predict: fill the missing cell / read the new syllable -->
+        <div class="predict-board" id="predict-board" hidden>
+          <div class="section-kicker" id="predict-kicker">WHAT’S MISSING?</div>
+          <div class="predict-grid" id="predict-grid"></div>
+          <div class="predict-big" id="predict-big" hidden></div>
+          <div class="predict-options" id="predict-options"></div>
+        </div>
+
         <!-- Letter board -->
         <div class="board" id="board" hidden tabindex="0" aria-label="Drawing board. Draw the glowing stroke, or press Enter to draw it automatically.">
           <svg class="letter" id="letter-svg" viewBox="0 0 360 360" role="img" aria-label="Letter being built"></svg>
@@ -1233,7 +1429,7 @@
         <div class="phrase-board" id="phrase-board" hidden>
           <div class="slots" id="slots" aria-label="Phrase being built"></div>
           <div class="phrase-inner">
-            <div class="phrase-caption">SAY IT · <span class="kr">말해요</span></div>
+            <div class="phrase-caption" id="phrase-caption">SAY IT · <span class="kr">말해요</span></div>
             <div class="phrase-meaning" id="phrase-meaning">BTS</div>
             <!-- 비티에스 breakdown: ㅂ 브 + ㅣ 이 → 비 -->
             <div class="break-eq" id="break-eq" hidden aria-live="polite">
@@ -1251,10 +1447,12 @@
         </div>
 
         <div class="draw-hint" id="draw-hint" aria-hidden="true"><span class="dh-pencil">✎</span>DRAW</div>
+        <div class="context-bar" id="context-bar" hidden aria-live="polite"></div>
 
         <!-- Final parade -->
         <div class="final" id="final" hidden>
           <div class="big-star" aria-hidden="true">★</div>
+          <div class="final-line">Two shapes. You can read it.</div>
           <div class="parade" id="parade" aria-label="All the letters you built"></div>
           <div class="parade-phrases" id="parade-phrases" aria-label="All the phrases you built"></div>
         </div>
@@ -1275,8 +1473,6 @@
           </button>
         </div>
 
-        <!-- Always visible: skip ahead any time -->
-        <button type="button" class="next-btn" id="btn-next" aria-label="Go to the next letter">NEXT<span class="tri" aria-hidden="true">▶</span></button>
       </div>
 
       <!-- Tray -->
@@ -1296,7 +1492,14 @@
         <button type="button" class="big-btn" id="btn-play"><span class="tri" aria-hidden="true">▶</span>PLAY</button>
         <button type="button" class="big-btn" id="btn-skip" hidden>SKIP<span class="tri" aria-hidden="true">▶▶</span></button>
         <button type="button" class="big-btn" id="btn-replay" hidden><span class="tri" aria-hidden="true">↺</span>AGAIN</button>
+        <button type="button" class="big-btn" id="btn-continue" hidden>CONTINUE<span class="tri" aria-hidden="true">▶</span></button>
       </div>
+
+      <!-- Bottom navigation: always visible, PREVIOUS left / NEXT right -->
+      <nav class="page-nav" aria-label="Page navigation">
+        <button type="button" class="nav-btn prev-btn" id="btn-prev" aria-label="Go to the previous page" disabled><span class="tri" aria-hidden="true">◀</span>PREVIOUS</button>
+        <button type="button" class="nav-btn next-btn" id="btn-next" aria-label="Go to the next page">NEXT<span class="tri" aria-hidden="true">▶</span></button>
+      </nav>
     </div>
 
     <!-- Letter map -->
@@ -1349,77 +1552,291 @@
         function SH(d) { return { type: "stick", d: d, cls: "s-short" }; }
         function C(d) { return { type: "circle", d: d, cls: "s-circle" }; }
 
-        var LEVELS = [
-          /* Cross vowels: up, down, left, right */
-          /* 오 is built ㅇ → ㅣ → ㅡ: circle, up-stick, then the long stick */
-          { glyph: "오", roman: "o", say: "오", dir: "↑", parts: [C(circlePath(180, 100, 56)), SH(line(180, 262, 180, 192)), S(line(72, 262, 288, 262))] },
-          { glyph: "우", roman: "u", say: "우", dir: "↓", parts: [C(circlePath(180, 92, 56)), S(line(72, 212, 288, 212)), SH(line(180, 212, 180, 292))] },
-          /* 어 is built ㅇ → ㅡ → ㅣ: circle, left-stick, then the long stick */
-          { glyph: "어", roman: "eo", say: "어", dir: "←", parts: [C(circlePath(102, 180, 56)), SH(line(262, 180, 192, 180)), S(line(262, 58, 262, 302))] },
-          { glyph: "아", roman: "a", say: "아", dir: "→", parts: [C(circlePath(92, 180, 56)), S(line(222, 58, 222, 302)), SH(line(222, 180, 302, 180))] },
-          /* Consonants are sounded with ㅡ (ㄱ = 그), so ㄱ + ㅏ reads 그 + 아 → 가. */
-          /* Basic consonants */
-          { glyph: "ㄱ", roman: "geu", say: "그", parts: [S(line(82, 102, 278, 102)), S(line(278, 102, 278, 282))] },
-          { glyph: "ㄴ", roman: "neu", say: "느", parts: [S(line(92, 82, 92, 272)), S(line(92, 272, 272, 272))] },
-          { glyph: "ㄷ", roman: "deu", say: "드", parts: [S(line(92, 92, 272, 92)), S(line(92, 92, 92, 272)), S(line(92, 272, 272, 272))] },
-          { glyph: "ㅁ", roman: "meu", say: "므", parts: [S(line(92, 92, 268, 92)), S(line(268, 92, 268, 268)), S(line(268, 268, 92, 268)), S(line(92, 268, 92, 92))] },
-          { glyph: "ㅅ", roman: "seu", say: "스", parts: [S(line(180, 82, 92, 282)), S(line(180, 82, 268, 282))] },
-          { glyph: "ㅇ", roman: "eu", say: "으", parts: [C(circlePath(180, 180, 84))] },
-          /* One more stick */
-          { glyph: "ㅋ", roman: "keu", say: "크", parts: [S(line(82, 92, 278, 92)), S(line(278, 92, 278, 282)), SH(line(148, 186, 278, 186))] },
-          { glyph: "ㅌ", roman: "teu", say: "트", parts: [S(line(92, 82, 272, 82)), S(line(92, 82, 92, 278)), S(line(92, 278, 272, 278)), SH(line(92, 180, 238, 180))] },
-          { glyph: "ㅈ", roman: "jeu", say: "즈", parts: [S(line(82, 92, 278, 92)), S(line(180, 92, 92, 282)), S(line(180, 92, 268, 282))] },
-          { glyph: "ㅂ", roman: "beu", say: "브", parts: [S(line(102, 82, 102, 278)), S(line(258, 82, 258, 278)), S(line(102, 180, 258, 180)), S(line(102, 278, 258, 278))] },
-          { glyph: "ㅎ", roman: "heu", say: "흐", parts: [SH(line(180, 52, 180, 108)), S(line(92, 140, 268, 140)), C(circlePath(180, 238, 54))] },
-          /* Longer / split */
-          { glyph: "ㅊ", roman: "cheu", say: "츠", parts: [SH(line(180, 46, 180, 92)), S(line(82, 126, 278, 126)), S(line(180, 126, 92, 292)), S(line(180, 126, 268, 292))] },
-          { glyph: "ㅍ", roman: "peu", say: "프", parts: [S(line(72, 92, 288, 92)), S(line(124, 92, 124, 268)), S(line(236, 92, 236, 268)), S(line(72, 268, 288, 268))] },
-          /* The path */
-          { glyph: "ㄹ", roman: "reu", say: "르", parts: [S(line(92, 78, 268, 78)), S(line(268, 78, 268, 162)), S(line(268, 162, 92, 162)), S(line(92, 162, 92, 282)), S(line(92, 282, 268, 282))] },
-          /* Mix it: consonant + vowel become one syllable — 그 + 오 → 고.
-             First the vowel sits below (ㅗ), then beside (ㅏ); 사·하 lead into the phrases. */
-          { glyph: "고", roman: "go", say: "고", dir: "+", mix: { cons: "그", vowel: "오", consCount: 2 },
-            parts: [S(line(82, 78, 262, 78)), S(line(262, 78, 262, 182)), SH(line(180, 262, 180, 202)), S(line(72, 262, 288, 262))] },
-          { glyph: "노", roman: "no", say: "노", dir: "+", mix: { cons: "느", vowel: "오", consCount: 2 },
-            parts: [S(line(92, 72, 92, 182)), S(line(92, 182, 262, 182)), SH(line(180, 262, 180, 202)), S(line(72, 262, 288, 262))] },
-          { glyph: "가", roman: "ga", say: "가", dir: "+", mix: { cons: "그", vowel: "아", consCount: 2 },
-            parts: [S(line(58, 108, 188, 108)), S(line(188, 108, 188, 252)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] },
-          { glyph: "나", roman: "na", say: "나", dir: "+", mix: { cons: "느", vowel: "아", consCount: 2 },
-            parts: [S(line(68, 88, 68, 252)), S(line(68, 252, 198, 252)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] },
-          { glyph: "사", roman: "sa", say: "사", dir: "+", mix: { cons: "스", vowel: "아", consCount: 2 },
-            parts: [S(line(128, 82, 52, 268)), S(line(128, 82, 204, 268)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] },
-          { glyph: "하", roman: "ha", say: "하", dir: "+", mix: { cons: "흐", vowel: "아", consCount: 3 },
-            parts: [SH(line(128, 52, 128, 102)), S(line(58, 132, 198, 132)), C(circlePath(128, 218, 52)), S(line(256, 58, 256, 302)), SH(line(256, 180, 320, 180))] }
+        /* ---------- Curriculum: five sections, one new rule each ----------
+           1 PRINCIPLE — two shapes, cross vowels, six representative
+             transformations (ㄱ ㄴ ㅁ ㅅ ㅇ ㅎ), boss: 비티에스.
+           2 COMBINE — 가나다·거너더·고노도·구누두 matrix with missing-cell
+             prediction; the other consonants arrive as families, when needed.
+           3 MORE VOWELS — one more short stick: ㅑㅕㅛㅠ, then ㅡㅣㅐㅔ.
+           4 BOTTOM — 받침: the same shapes, downstairs. 한·글·밥.
+           5 READ — unseen syllables and real words. */
+        var SECTIONS = [
+          { n: 1, title: "PRINCIPLE", line: "Two shapes. That’s all.",
+            preview: ["ㅣ", "ㅇ", "ㄱ", "아", "가", "ㅗㅜㅓㅏ"], boss: "★ 비티에스" },
+          { n: 2, title: "COMBINE", line: "Same consonant. The vowel turns.",
+            preview: ["가", "나", "다", "거", "너", "더", "고", "노", "도"] },
+          { n: 3, title: "MORE VOWELS", line: "One more short stick.",
+            preview: ["ㅑ", "ㅕ", "ㅛ", "ㅠ", "ㅡ", "ㅣ", "ㅐ", "ㅔ"] },
+          { n: 4, title: "BOTTOM", line: "Same shapes, downstairs.",
+            preview: ["한", "글", "밥"] },
+          { n: 5, title: "READ", line: "New syllables. Real words.",
+            preview: ["감사합니다", "사랑해요"] }
         ];
 
-        /* Next learning: say it — trace each syllable by hand */
-        var PHRASES = [
-          /* 비티에스 (BTS): each syllable is heard as consonant + vowel → syllable,
-             ㅂ 브~ ㅣ 이~ 비~, then 티, 에, 스 the same way. The whole word stays
-             small at the top while the syllable being written is big below. */
-          { glyph: "비티에스", roman: "biti-eseu", meaning: "BTS", say: "비티에스",
-            syllables: [["비", "bi"], ["티", "ti"], ["에", "e"], ["스", "seu"]],
-            breakdown: [
-              { consJamo: "ㅂ", cons: "브", vowelJamo: "ㅣ", vowel: "이" },
-              { consJamo: "ㅌ", cons: "트", vowelJamo: "ㅣ", vowel: "이" },
-              { consJamo: "ㅇ", cons: "으", vowelJamo: "ㅔ", vowel: "에" },
-              { consJamo: "ㅅ", cons: "스", vowelJamo: "ㅡ", vowel: "으" }
-            ] },
-          { glyph: "감사합니다", roman: "gamsahamnida", meaning: "thank you", say: "감사합니다",
-            syllables: [["감", "gam"], ["사", "sa"], ["합", "ham"], ["니", "ni"], ["다", "da"]] },
-          { glyph: "사랑해요", roman: "saranghaeyo", meaning: "I love you", say: "사랑해요",
-            syllables: [["사", "sa"], ["랑", "rang"], ["해", "hae"], ["요", "yo"]] },
-          { glyph: "잘 자요", roman: "jal jayo", meaning: "good night", say: "잘 자요", spaces: [0],
-            syllables: [["잘", "jal"], ["자", "ja"], ["요", "yo"]] }
-        ];
-        var TOTAL = LEVELS.length + PHRASES.length;
-        function isPhraseLevel(i) { return i >= LEVELS.length && i < TOTAL; }
-        function currentItem() {
-          return isPhraseLevel(level) ? PHRASES[level - LEVELS.length] : LEVELS[level];
+        /* Consonant templates in a 0..100 box: [x1,y1,x2,y2] sticks,
+           ["o",cx,cy,r] circle, ["s",x1,y1,x2,y2] short stick.
+           Sounded with ㅡ (ㄱ = 그), so 그 + 아 → 가. */
+        var CONS = {
+          "ㄱ": { sound: "그", roman: "geu", parts: [[10, 18, 90, 18], [90, 18, 90, 86]] },
+          "ㄴ": { sound: "느", roman: "neu", parts: [[16, 14, 16, 86], [16, 86, 86, 86]] },
+          "ㄷ": { sound: "드", roman: "deu", parts: [[16, 16, 86, 16], [16, 16, 16, 86], [16, 86, 86, 86]] },
+          "ㄹ": { sound: "르", roman: "reu", parts: [[14, 10, 86, 10], [86, 10, 86, 42], [86, 42, 14, 42], [14, 42, 14, 90], [14, 90, 86, 90]] },
+          "ㅁ": { sound: "므", roman: "meu", parts: [[16, 16, 84, 16], [84, 16, 84, 84], [84, 84, 16, 84], [16, 84, 16, 16]] },
+          "ㅂ": { sound: "브", roman: "beu", parts: [[18, 12, 18, 88], [82, 12, 82, 88], [18, 52, 82, 52], [18, 88, 82, 88]] },
+          "ㅅ": { sound: "스", roman: "seu", parts: [[50, 12, 12, 90], [50, 12, 88, 90]] },
+          "ㅇ": { sound: "으", roman: "eu", parts: [["o", 50, 50, 38]] },
+          "ㅈ": { sound: "즈", roman: "jeu", parts: [[10, 18, 90, 18], [50, 18, 12, 90], [50, 18, 88, 90]] },
+          "ㅊ": { sound: "츠", roman: "cheu", parts: [["s", 50, 4, 50, 24], [10, 38, 90, 38], [50, 38, 12, 94], [50, 38, 88, 94]] },
+          "ㅋ": { sound: "크", roman: "keu", parts: [[10, 14, 90, 14], [90, 14, 90, 88], ["s", 34, 52, 90, 52]] },
+          "ㅌ": { sound: "트", roman: "teu", parts: [[14, 12, 86, 12], [14, 12, 14, 88], [14, 88, 86, 88], ["s", 14, 50, 72, 50]] },
+          "ㅍ": { sound: "프", roman: "peu", parts: [[8, 16, 92, 16], [30, 16, 30, 86], [70, 16, 70, 86], [8, 86, 92, 86]] },
+          "ㅎ": { sound: "흐", roman: "heu", parts: [["s", 50, 2, 50, 24], [14, 38, 86, 38], ["o", 50, 72, 24]] }
+        };
+        /* Vowel templates in a 0..100 box. vertical: consonant sits left;
+           horizontal: consonant sits on top. */
+        var VOWELS = {
+          "ㅏ": { sound: "아", vertical: true, parts: [[34, 4, 34, 96], ["s", 34, 50, 86, 50]] },
+          "ㅑ": { sound: "야", vertical: true, parts: [[34, 4, 34, 96], ["s", 34, 34, 86, 34], ["s", 34, 66, 86, 66]] },
+          "ㅓ": { sound: "어", vertical: true, parts: [["s", 66, 50, 14, 50], [66, 4, 66, 96]] },
+          "ㅕ": { sound: "여", vertical: true, parts: [["s", 66, 34, 14, 34], ["s", 66, 66, 14, 66], [66, 4, 66, 96]] },
+          "ㅣ": { sound: "이", vertical: true, parts: [[50, 4, 50, 96]] },
+          "ㅐ": { sound: "애", vertical: true, parts: [[22, 4, 22, 96], ["s", 22, 50, 62, 50], [78, 4, 78, 96]] },
+          "ㅔ": { sound: "에", vertical: true, parts: [["s", 44, 50, 6, 50], [44, 4, 44, 96], [84, 4, 84, 96]] },
+          "ㅗ": { sound: "오", vertical: false, parts: [["s", 50, 62, 50, 14], [6, 62, 94, 62]] },
+          "ㅛ": { sound: "요", vertical: false, parts: [["s", 32, 62, 32, 14], ["s", 68, 62, 68, 14], [6, 62, 94, 62]] },
+          "ㅜ": { sound: "우", vertical: false, parts: [[6, 34, 94, 34], ["s", 50, 34, 50, 88]] },
+          "ㅠ": { sound: "유", vertical: false, parts: [[6, 34, 94, 34], ["s", 32, 34, 32, 88], ["s", 68, 34, 68, 88]] },
+          "ㅡ": { sound: "으", vertical: false, parts: [[6, 50, 94, 50]] }
+        };
+        function placeParts(tpl, box) {
+          /* box: [x, y, w, h] on the 360 board */
+          return tpl.map(function (p) {
+            if (p[0] === "o") {
+              return C(circlePath(box[0] + p[1] / 100 * box[2], box[1] + p[2] / 100 * box[3],
+                p[3] / 100 * Math.min(box[2], box[3]) * 0.92));
+            }
+            var short = p[0] === "s";
+            var q = short ? p.slice(1) : p;
+            var d = line(box[0] + q[0] / 100 * box[2], box[1] + q[1] / 100 * box[3],
+                         box[0] + q[2] / 100 * box[2], box[1] + q[3] / 100 * box[3]);
+            return short ? SH(d) : S(d);
+          });
         }
+        function consStage(section, jamo, note, context) {
+          var c = CONS[jamo];
+          return { kind: "draw", section: section, glyph: jamo, roman: c.roman, say: c.sound,
+            note: note || "", context: context || null,
+            parts: placeParts(c.parts, [72, 62, 216, 236]) };
+        }
+        function sylStage(section, glyph, roman, consJamo, vowelJamo, context) {
+          var c = CONS[consJamo], v = VOWELS[vowelJamo];
+          var consParts, vowelParts;
+          if (v.vertical) {
+            consParts = placeParts(c.parts, [34, 66, 164, 228]);
+            vowelParts = placeParts(v.parts, [212, 52, 124, 256]);
+          } else {
+            consParts = placeParts(c.parts, [84, 30, 192, 168]);
+            vowelParts = placeParts(v.parts, [52, 196, 256, 134]);
+          }
+          var silent = consJamo === "ㅇ"; /* ㅇ is silent here: no mix equation */
+          return { kind: "draw", section: section, glyph: glyph, roman: roman, say: glyph,
+            dir: silent ? vowelJamo : "+", context: context || null,
+            mix: silent ? null : { cons: c.sound, vowel: v.sound, consCount: consParts.length },
+            parts: consParts.concat(vowelParts) };
+        }
+        function bottomStage(glyph, roman, consJamo, vowelJamo, bottomJamo, context) {
+          var c = CONS[consJamo], v = VOWELS[vowelJamo], b = CONS[bottomJamo];
+          var parts;
+          if (v.vertical) {
+            parts = placeParts(c.parts, [40, 34, 150, 176])
+              .concat(placeParts(v.parts, [202, 26, 118, 192]));
+          } else {
+            parts = placeParts(c.parts, [92, 22, 176, 118])
+              .concat(placeParts(v.parts, [62, 138, 236, 62]));
+          }
+          parts = parts.concat(placeParts(b.parts, [104, 232, 152, 104]));
+          return { kind: "draw", section: 4, glyph: glyph, roman: roman, say: glyph,
+            dir: "↓", context: context || null, parts: parts };
+        }
+        function sectionStage(n) { return { kind: "section", section: n }; }
+        function predictStage(section, glyph, roman, grid, options) {
+          return { kind: "predict", section: section, glyph: glyph, roman: roman,
+            say: glyph, grid: grid, options: options, answer: glyph };
+        }
+        function readStage(glyph, roman, options) {
+          return { kind: "predict", section: 5, glyph: glyph, roman: roman,
+            say: glyph, grid: null, options: options, answer: roman, read: true };
+        }
+
+        var STAGES = [];
+        /* ===== Section 1 · PRINCIPLE ===== */
+        STAGES.push(sectionStage(1));
+        STAGES.push({ kind: "opening", section: 1 });
+        STAGES.push({ kind: "sample", section: 1 });
+        STAGES.push({ kind: "cross", section: 1 });
+        /* Cross vowels: up, down, left, right.
+           오 is built ㅇ → ㅣ → ㅡ; 어 is built ㅇ → ㅡ → ㅣ. */
+        STAGES.push({ kind: "draw", section: 1, glyph: "오", roman: "o", say: "오", dir: "↑",
+          note: "UP", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 0 },
+          parts: [C(circlePath(180, 100, 56)), SH(line(180, 262, 180, 192)), S(line(72, 262, 288, 262))] });
+        STAGES.push({ kind: "draw", section: 1, glyph: "우", roman: "u", say: "우", dir: "↓",
+          note: "DOWN", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 1 },
+          parts: [C(circlePath(180, 92, 56)), S(line(72, 212, 288, 212)), SH(line(180, 212, 180, 292))] });
+        STAGES.push({ kind: "draw", section: 1, glyph: "어", roman: "eo", say: "어", dir: "←",
+          note: "LEFT", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 2 },
+          parts: [C(circlePath(102, 180, 56)), SH(line(262, 180, 192, 180)), S(line(262, 58, 262, 302))] });
+        STAGES.push({ kind: "draw", section: 1, glyph: "아", roman: "a", say: "아", dir: "→",
+          note: "RIGHT", context: { items: ["ㅗ", "ㅜ", "ㅓ", "ㅏ"], active: 3 },
+          parts: [C(circlePath(92, 180, 56)), S(line(222, 58, 222, 302)), SH(line(222, 180, 302, 180))] });
+        /* Six transformations only — not the whole alphabet list. */
+        STAGES.push(consStage(1, "ㄱ", "BEND", { items: ["ㅣ", "→", "ㄱ"], active: 2 }));
+        STAGES.push(consStage(1, "ㄴ", "CORNER", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 1 }));
+        STAGES.push(consStage(1, "ㅁ", "BOX", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 2 }));
+        STAGES.push(consStage(1, "ㅅ", "ROOF", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 3 }));
+        STAGES.push(consStage(1, "ㅇ", "CIRCLE", { items: ["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅎ"], active: 4 }));
+        STAGES.push(consStage(1, "ㅎ", "STACK", { items: ["ㅣ", "+", "ㅡ", "+", "ㅇ", "→", "ㅎ"], active: 6 }));
+        /* Boss of section 1: 비티에스, guided syllable by syllable —
+           ㅂ 브~ ㅣ 이~ 비~, then 티, 에, 스 the same way. */
+        STAGES.push({ kind: "phrase", section: 1, boss: true,
+          glyph: "비티에스", roman: "biti-eseu", meaning: "BTS", say: "비티에스",
+          syllables: [["비", "bi"], ["티", "ti"], ["에", "e"], ["스", "seu"]],
+          breakdown: [
+            { consJamo: "ㅂ", cons: "브", vowelJamo: "ㅣ", vowel: "이" },
+            { consJamo: "ㅌ", cons: "트", vowelJamo: "ㅣ", vowel: "이" },
+            { consJamo: "ㅇ", cons: "으", vowelJamo: "ㅔ", vowel: "에" },
+            { consJamo: "ㅅ", cons: "스", vowelJamo: "ㅡ", vowel: "으" }
+          ] });
+
+        /* ===== Section 2 · COMBINE ===== */
+        STAGES.push(sectionStage(2));
+        STAGES.push({ kind: "diagram", section: 2, kicker: "THE MATRIX",
+          line: "Same consonant. The vowel turns.",
+          rows: [
+            { label: "ㅏ →", cells: ["가", "나", "다"] },
+            { label: "ㅓ ←", cells: ["거", "너", "더"] },
+            { label: "ㅗ ↑", cells: ["고", "노", "도"] },
+            { label: "ㅜ ↓", cells: ["구", "누", "두"] }
+          ] });
+        var ROW_A = { items: ["가", "나", "다"], active: 0 };
+        STAGES.push(sylStage(2, "가", "ga", "ㄱ", "ㅏ", { items: ROW_A.items, active: 0 }));
+        STAGES.push(sylStage(2, "나", "na", "ㄴ", "ㅏ", { items: ROW_A.items, active: 1 }));
+        STAGES.push(consStage(2, "ㄷ", "ONE MORE", { items: ["ㄱ", "+", "ㅣ", "→", "ㄷ"], active: 4 }));
+        STAGES.push(sylStage(2, "다", "da", "ㄷ", "ㅏ", { items: ROW_A.items, active: 2 }));
+        STAGES.push(sylStage(2, "거", "geo", "ㄱ", "ㅓ", { items: ["거", "너", "더"], active: 0 }));
+        STAGES.push(sylStage(2, "너", "neo", "ㄴ", "ㅓ", { items: ["거", "너", "더"], active: 1 }));
+        STAGES.push(predictStage(2, "더", "deo",
+          [["가", "나", "다"], ["거", "너", "?"]], ["더", "다", "도"]));
+        STAGES.push(sylStage(2, "더", "deo", "ㄷ", "ㅓ", { items: ["거", "너", "더"], active: 2 }));
+        STAGES.push(sylStage(2, "고", "go", "ㄱ", "ㅗ", { items: ["고", "노", "도"], active: 0 }));
+        STAGES.push(sylStage(2, "노", "no", "ㄴ", "ㅗ", { items: ["고", "노", "도"], active: 1 }));
+        STAGES.push(predictStage(2, "도", "do",
+          [["거", "너", "더"], ["고", "노", "?"]], ["도", "두", "더"]));
+        STAGES.push(sylStage(2, "도", "do", "ㄷ", "ㅗ", { items: ["고", "노", "도"], active: 2 }));
+        STAGES.push(sylStage(2, "구", "gu", "ㄱ", "ㅜ", { items: ["구", "누", "두"], active: 0 }));
+        STAGES.push(sylStage(2, "누", "nu", "ㄴ", "ㅜ", { items: ["구", "누", "두"], active: 1 }));
+        STAGES.push(predictStage(2, "두", "du",
+          [["고", "노", "도"], ["구", "누", "?"]], ["두", "도", "다"]));
+        STAGES.push(sylStage(2, "두", "du", "ㄷ", "ㅜ", { items: ["구", "누", "두"], active: 2 }));
+        /* The rest of the consonants, as families — when they are needed. */
+        STAGES.push(consStage(2, "ㄹ", "THE PATH", { items: ["ㄷ", "→", "ㄹ"], active: 2 }));
+        STAGES.push(sylStage(2, "라", "ra", "ㄹ", "ㅏ", { items: ["ㄹ", "+", "ㅏ", "→", "라"], active: 4 }));
+        STAGES.push(consStage(2, "ㅂ", "TWO WALLS", { items: ["ㅁ", "→", "ㅂ"], active: 2 }));
+        STAGES.push(sylStage(2, "바", "ba", "ㅂ", "ㅏ", { items: ["ㅂ", "+", "ㅏ", "→", "바"], active: 4 }));
+        STAGES.push(consStage(2, "ㅈ", "ROOF + LINE", { items: ["ㅅ", "+", "ㅡ", "→", "ㅈ"], active: 4 }));
+        STAGES.push(sylStage(2, "자", "ja", "ㅈ", "ㅏ", { items: ["ㅈ", "+", "ㅏ", "→", "자"], active: 4 }));
+        STAGES.push(consStage(2, "ㅊ", "ONE MORE", { items: ["ㅈ", "+", "ㅣ", "→", "ㅊ"], active: 4 }));
+        STAGES.push(sylStage(2, "차", "cha", "ㅊ", "ㅏ", { items: ["ㅊ", "+", "ㅏ", "→", "차"], active: 4 }));
+        STAGES.push(consStage(2, "ㅋ", "ONE MORE", { items: ["ㄱ", "+", "ㅣ", "→", "ㅋ"], active: 4 }));
+        STAGES.push(sylStage(2, "카", "ka", "ㅋ", "ㅏ", { items: ["ㅋ", "+", "ㅏ", "→", "카"], active: 4 }));
+        STAGES.push(consStage(2, "ㅌ", "ONE MORE", { items: ["ㄷ", "+", "ㅣ", "→", "ㅌ"], active: 4 }));
+        STAGES.push(sylStage(2, "타", "ta", "ㅌ", "ㅏ", { items: ["ㅌ", "+", "ㅏ", "→", "타"], active: 4 }));
+        STAGES.push(consStage(2, "ㅍ", "SPLIT", { items: ["ㅂ", "→", "ㅍ"], active: 2 }));
+        STAGES.push(sylStage(2, "파", "pa", "ㅍ", "ㅏ", { items: ["ㅍ", "+", "ㅏ", "→", "파"], active: 4 }));
+
+        /* ===== Section 3 · MORE VOWELS ===== */
+        STAGES.push(sectionStage(3));
+        STAGES.push({ kind: "diagram", section: 3, kicker: "ONE MORE SHORT STICK",
+          line: "Two short sticks: ya, yeo, yo, yu.",
+          rows: [
+            { label: "ㅏ →", cells: ["아", "→", "야"] },
+            { label: "ㅓ ←", cells: ["어", "→", "여"] },
+            { label: "ㅗ ↑", cells: ["오", "→", "요"] },
+            { label: "ㅜ ↓", cells: ["우", "→", "유"] }
+          ] });
+        STAGES.push(sylStage(3, "야", "ya", "ㅇ", "ㅑ", { items: ["아", "→", "야"], active: 2 }));
+        STAGES.push(sylStage(3, "여", "yeo", "ㅇ", "ㅕ", { items: ["어", "→", "여"], active: 2 }));
+        STAGES.push(predictStage(3, "요", "yo",
+          [["아", "야"], ["어", "여"], ["오", "?"]], ["요", "유", "오"]));
+        STAGES.push(sylStage(3, "요", "yo", "ㅇ", "ㅛ", { items: ["오", "→", "요"], active: 2 }));
+        STAGES.push(sylStage(3, "유", "yu", "ㅇ", "ㅠ", { items: ["우", "→", "유"], active: 2 }));
+        STAGES.push(sylStage(3, "으", "eu", "ㅇ", "ㅡ", { items: ["ㅡ", "ㅣ", "ㅐ", "ㅔ"], active: 0 }));
+        STAGES.push(sylStage(3, "이", "i", "ㅇ", "ㅣ", { items: ["ㅡ", "ㅣ", "ㅐ", "ㅔ"], active: 1 }));
+        STAGES.push(sylStage(3, "애", "ae", "ㅇ", "ㅐ", { items: ["ㅏ", "+", "ㅣ", "→", "ㅐ"], active: 4 }));
+        STAGES.push(sylStage(3, "에", "e", "ㅇ", "ㅔ", { items: ["ㅓ", "+", "ㅣ", "→", "ㅔ"], active: 4 }));
+        STAGES.push(sylStage(3, "교", "gyo", "ㄱ", "ㅛ", { items: ["ㄱ", "+", "ㅛ", "→", "교"], active: 4 }));
+        STAGES.push(sylStage(3, "휴", "hyu", "ㅎ", "ㅠ", { items: ["ㅎ", "+", "ㅠ", "→", "휴"], active: 4 }));
+
+        /* ===== Section 4 · BOTTOM (받침) ===== */
+        STAGES.push(sectionStage(4));
+        STAGES.push({ kind: "diagram", section: 4, kicker: "받침 · DOWNSTAIRS",
+          line: "Not new letters. The same shapes move down.",
+          rows: [
+            { label: "ㄴ ↓", cells: ["가", "+", "ㄴ", "→", "간"] },
+            { label: "ㄴ ↓", cells: ["하", "+", "ㄴ", "→", "한"] },
+            { label: "ㅂ ↓", cells: ["바", "+", "ㅂ", "→", "밥"] }
+          ] });
+        STAGES.push(bottomStage("간", "gan", "ㄱ", "ㅏ", "ㄴ",
+          { items: ["가", "+", "ㄴ", "↓", "간"], active: 4 }));
+        STAGES.push(bottomStage("한", "han", "ㅎ", "ㅏ", "ㄴ",
+          { items: ["하", "+", "ㄴ", "↓", "한"], active: 4 }));
+        STAGES.push(bottomStage("글", "geul", "ㄱ", "ㅡ", "ㄹ",
+          { items: ["그", "+", "ㄹ", "↓", "글"], active: 4 }));
+        STAGES.push(bottomStage("밥", "bap", "ㅂ", "ㅏ", "ㅂ",
+          { items: ["바", "+", "ㅂ", "↓", "밥"], active: 4 }));
+        STAGES.push({ kind: "phrase", section: 4,
+          glyph: "한글", roman: "hangeul", meaning: "Hangul", say: "한글",
+          syllables: [["한", "han"], ["글", "geul"]] });
+
+        /* ===== Section 5 · READ ===== */
+        STAGES.push(sectionStage(5));
+        STAGES.push(readStage("뇨", "nyo", ["nyo", "nyu", "no"]));
+        STAGES.push(readStage("쟈", "jya", ["ja", "jya", "cha"]));
+        STAGES.push(readStage("퓨", "pyu", ["pu", "pyo", "pyu"]));
+        STAGES.push(readStage("혀", "hyeo", ["heo", "hyeo", "hyu"]));
+        STAGES.push({ kind: "phrase", section: 5,
+          glyph: "감사합니다", roman: "gamsahamnida", meaning: "thank you", say: "감사합니다",
+          syllables: [["감", "gam"], ["사", "sa"], ["합", "ham"], ["니", "ni"], ["다", "da"]] });
+        STAGES.push({ kind: "phrase", section: 5,
+          glyph: "사랑해요", roman: "saranghaeyo", meaning: "I love you", say: "사랑해요",
+          syllables: [["사", "sa"], ["랑", "rang"], ["해", "hae"], ["요", "yo"]] });
+        STAGES.push({ kind: "phrase", section: 5,
+          glyph: "잘 자요", roman: "jal jayo", meaning: "good night", say: "잘 자요", spaces: [0],
+          syllables: [["잘", "jal"], ["자", "ja"], ["요", "yo"]] });
+
+        var TOTAL = STAGES.length;
+        var PLAYABLE = STAGES.filter(function (s) {
+          return s.kind === "draw" || s.kind === "phrase" || s.kind === "predict";
+        }).length;
+        function stageAt(i) { return STAGES[i] || null; }
+        function isPhraseLevel(i) { var s = stageAt(i); return !!s && s.kind === "phrase"; }
+        function isDrawLevel(i) { var s = stageAt(i); return !!s && s.kind === "draw"; }
+        function currentItem() { return stageAt(level); }
         function totalSteps() {
-          return isPhraseLevel(level) ? currentItem().syllables.length : LEVELS[level].parts.length;
+          var s = currentItem();
+          if (!s) return 0;
+          if (s.kind === "phrase") return s.syllables.length;
+          if (s.kind === "draw") return s.parts.length;
+          if (s.kind === "predict") return 1;
+          return 0;
         }
+        function sectionProgress(i) {
+          var s = stageAt(i);
+          if (!s) return "";
+          var inSec = STAGES.filter(function (x) { return x.section === s.section; });
+          return s.section + " " + SECTIONS[s.section - 1].title + " · " +
+            (inSec.indexOf(s) + 1) + "/" + inSec.length;
+        }
+
 
         /* ---------- Elements ---------- */
         var stage = document.getElementById("stage");
@@ -1439,6 +1856,7 @@
         var btnReset = document.getElementById("btn-reset");
         var btnPlay = document.getElementById("btn-play");
         var btnNext = document.getElementById("btn-next");
+        var btnPrev = document.getElementById("btn-prev");
         var btnReplay = document.getElementById("btn-replay");
         var mascotStick = document.getElementById("mascot-stick");
         var mascotCircle = document.getElementById("mascot-circle");
@@ -1492,6 +1910,23 @@
         var mixCons = document.getElementById("mix-cons");
         var mixVowel = document.getElementById("mix-vowel");
         var mixResult = document.getElementById("mix-result");
+        var sectionBoard = document.getElementById("section-board");
+        var sectionTitle = document.getElementById("section-title");
+        var sectionLine = document.getElementById("section-line");
+        var sectionPreview = document.getElementById("section-preview");
+        var diagramBoard = document.getElementById("diagram-board");
+        var diagramKicker = document.getElementById("diagram-kicker");
+        var diagramRows = document.getElementById("diagram-rows");
+        var diagramLine = document.getElementById("diagram-line");
+        var predictBoard = document.getElementById("predict-board");
+        var predictKicker = document.getElementById("predict-kicker");
+        var predictGrid = document.getElementById("predict-grid");
+        var predictBig = document.getElementById("predict-big");
+        var predictOptions = document.getElementById("predict-options");
+        var contextBar = document.getElementById("context-bar");
+        var phraseCaption = document.getElementById("phrase-caption");
+        var btnContinue = document.getElementById("btn-continue");
+        var starTotal = document.querySelector(".stars .of");
 
         /* ---------- State ---------- */
         var level = -1; /* -1 intro, 0..TOTAL-1 play, TOTAL final */
@@ -1502,7 +1937,6 @@
         var soundOn = true;
         var hintTimer = null;
         var drawLearned = false;
-        var crossSeen = false; /* the directions intro plays once, before the vowels */
         var crossPlaying = false;
         var crossTimers = [];
         var openingPlaying = false; /* the two-shapes intro, before the sample */
@@ -1796,18 +2230,23 @@
         function updateHud() {
           var count = Object.keys(done).length;
           starCount.textContent = count;
-          progressFill.style.width = (count / TOTAL * 100) + "%";
+          starTotal.textContent = "/ " + PLAYABLE;
+          progressFill.style.width = (count / PLAYABLE * 100) + "%";
+          progressEl.setAttribute("aria-valuemax", PLAYABLE);
           progressEl.setAttribute("aria-valuenow", count);
         }
         function showTray(mode) {
           btnPlay.hidden = mode !== "intro";
           btnSkip.hidden = mode !== "cross" && mode !== "opening" && mode !== "sample";
           btnReplay.hidden = mode !== "final";
+          btnContinue.hidden = mode !== "section" && mode !== "diagram";
           var playing = mode === "play" || mode === "phrase";
           drawCue.hidden = !playing;
           btnShow.hidden = !playing;
-          btnReset.hidden = !(playing || mode === "complete");
-          /* btnNext lives on the stage and is never hidden */
+          btnReset.hidden = !(playing || mode === "complete" || mode === "predict");
+          /* PREVIOUS / NEXT live in the bottom nav and are never hidden;
+             PREVIOUS is disabled only on the first screen (the title). */
+          btnPrev.disabled = level === -1;
         }
         function clearHint() {
           if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
@@ -1815,16 +2254,17 @@
         function hintCorrect() {
           if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
           if (isPhraseLevel(level)) flashGlyph();
-          else demoStroke();
+          else if (isDrawLevel(level)) demoStroke();
         }
         function armHint() {
           clearHint();
           if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
+          if (!isPhraseLevel(level) && !isDrawLevel(level)) return;
           hintTimer = setTimeout(hintCorrect, 5200);
         }
         /* 그 + 오 → ? — the side being drawn lights up; the result lands last */
         function updateMixEq() {
-          var lv = LEVELS[level];
+          var lv = currentItem();
           if (!lv || !lv.mix) { mixEq.hidden = true; return; }
           mixEq.hidden = false;
           mixCons.textContent = lv.mix.cons;
@@ -1838,8 +2278,37 @@
           mixEq.setAttribute("aria-label",
             lv.mix.cons + " plus " + lv.mix.vowel + (allDone ? " makes " + lv.glyph : ""));
         }
+        /* The row / family this letter belongs to, along the bottom */
+        function renderContext() {
+          var lv = currentItem();
+          var ctx = lv && lv.context;
+          if (!ctx && !(lv && lv.note)) {
+            contextBar.hidden = true;
+            stage.classList.remove("has-context");
+            return;
+          }
+          var html = "";
+          if (lv.note) html += '<span class="ctx-note">' + lv.note + "</span>";
+          if (ctx) {
+            ctx.items.forEach(function (item, i) {
+              if (item === "+" || item === "→" || item === "↓") {
+                html += '<span class="ctx-op" aria-hidden="true">' + item + "</span>";
+              } else {
+                html += '<span class="ctx-chip' + (i === ctx.active ? " active" : "") + '">' + item + "</span>";
+              }
+            });
+          }
+          contextBar.innerHTML = html;
+          contextBar.hidden = false;
+          stage.classList.add("has-context");
+        }
+        function updatePill(dirText) {
+          levelNum.textContent = sectionProgress(level);
+          levelDir.textContent = dirText || "";
+          levelDir.style.display = dirText ? "" : "none";
+        }
         function renderLevel(animateLast) {
-          var lv = LEVELS[level];
+          var lv = currentItem();
           var html = "";
           lv.parts.forEach(function (p) { html += strokeEl(p.d, "guide", true); });
           for (var i = 0; i < step; i++) html += strokeEl(lv.parts[i].d, lv.parts[i].cls);
@@ -1872,9 +2341,7 @@
               );
             }
           }
-          levelNum.textContent = ("0" + (level + 1)).slice(-2) + " / " + TOTAL;
-          levelDir.textContent = lv.dir || "";
-          levelDir.style.display = lv.dir ? "" : "none";
+          updatePill(lv.dir || "");
           updateMixEq();
           updateCue();
         }
@@ -1899,12 +2366,112 @@
         function setupPhrase() {
           var ph = currentItem();
           phraseMeaning.textContent = ph.meaning;
+          phraseCaption.innerHTML = ph.boss
+            ? '<span class="kr">★ BOSS</span> · END OF SECTION 1'
+            : 'SAY IT · <span class="kr">말해요</span>';
           phraseBoard.classList.remove("celebrate");
-          levelNum.textContent = ("0" + (level + 1)).slice(-2) + " / " + TOTAL;
-          levelDir.textContent = "→";
-          levelDir.style.display = "";
+          updatePill(ph.boss ? "★" : "→");
           renderSlots(false);
           setupTrace();
+        }
+        function setupSection() {
+          var sec = SECTIONS[currentItem().section - 1];
+          sectionTitle.textContent = sec.title;
+          sectionLine.textContent = sec.line;
+          sectionPreview.innerHTML = sec.preview.map(function (g) {
+            return "<span>" + g + "</span>";
+          }).join("") + (sec.boss
+            ? '<span class="boss"><span class="boss-star">★</span> ' + sec.boss.replace("★ ", "") + "</span>"
+            : "");
+        }
+        function setupDiagram() {
+          var st = currentItem();
+          diagramKicker.textContent = st.kicker;
+          diagramLine.textContent = st.line;
+          diagramRows.innerHTML = st.rows.map(function (row, r) {
+            var cells = row.cells.map(function (cell) {
+              if (cell === "+" || cell === "→" || cell === "↓") {
+                return '<span class="d-op" aria-hidden="true">' + cell + "</span>";
+              }
+              var hl = r === st.rows.length - 1 && cell === row.cells[row.cells.length - 1];
+              return '<span class="d-chip' + (cell.length > 1 ? " wide" : "") + (hl ? " hl" : "") + '">' + cell + "</span>";
+            }).join("");
+            return '<div class="diagram-row" style="animation-delay:' + (r * 0.07) + 's">' +
+              '<span class="d-label">' + row.label + "</span>" + cells + "</div>";
+          }).join("");
+          updatePill("");
+        }
+        function setupPredict() {
+          var st = currentItem();
+          predictKicker.textContent = st.read ? "READ IT" : "WHAT’S MISSING?";
+          updatePill("?");
+          if (st.grid) {
+            predictBig.hidden = true;
+            predictGrid.hidden = false;
+            predictGrid.innerHTML = st.grid.map(function (row) {
+              return '<div class="predict-row">' + row.map(function (cell) {
+                return '<span class="predict-cell' + (cell === "?" ? " missing" : "") + '">' + cell + "</span>";
+              }).join("") + "</div>";
+            }).join("");
+          } else {
+            predictGrid.hidden = true;
+            predictBig.hidden = false;
+            predictBig.textContent = st.glyph;
+          }
+          predictOptions.style.visibility = "";
+          predictOptions.innerHTML = "";
+          st.options.forEach(function (opt) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = opt;
+            if (st.read) b.className = "roman-opt";
+            b.setAttribute("aria-label", "Choose " + opt);
+            b.addEventListener("click", function () { choosePredict(b, opt); });
+            predictOptions.appendChild(b);
+          });
+        }
+        function choosePredict(btn, opt) {
+          var st = currentItem();
+          if (!st || st.kind !== "predict" || step >= 1 || btn.disabled) return;
+          ensureAudio();
+          if (opt === st.answer) {
+            step = 1;
+            btn.classList.add("right");
+            var missing = predictGrid.querySelector(".predict-cell.missing");
+            if (missing) {
+              missing.textContent = st.glyph;
+              missing.className = "predict-cell filled";
+            }
+            Array.prototype.forEach.call(predictOptions.children, function (b) { b.disabled = true; });
+            popSound();
+            burst();
+            react(mascotStick, "jump");
+            react(mascotCircle, "jump");
+            var atLevel = level;
+            setTimeout(function () {
+              if (level === atLevel && step >= 1) completeLevel();
+            }, reduced ? 60 : 420);
+          } else {
+            btn.disabled = true;
+            btn.classList.add("wrong");
+            shakeBtn(btn);
+            wrongSound();
+            react(mascotCircle, "wobble");
+          }
+        }
+        function hideAllBoards() {
+          introEl.hidden = true;
+          boardEl.hidden = true;
+          phraseBoard.hidden = true;
+          finalEl.hidden = true;
+          sectionBoard.hidden = true;
+          diagramBoard.hidden = true;
+          predictBoard.hidden = true;
+          hideBadge();
+          mixEq.hidden = true;
+          contextBar.hidden = true;
+          stage.classList.remove("has-context");
+          drawHint.classList.remove("show");
         }
         function goLevel(i) {
           cancelBreakdown();
@@ -1916,27 +2483,49 @@
           wrongs = 0;
           locked = false;
           cancelDrawing();
-          introEl.hidden = true;
-          finalEl.hidden = true;
-          hideBadge();
+          hideAllBoards();
           levelPill.hidden = false;
           mascotStick.style.display = "";
           mascotCircle.style.display = "";
-          drawHint.classList.toggle("show", !drawLearned);
           if (mixSayTimer) { clearTimeout(mixSayTimer); mixSayTimer = null; }
-          if (isPhraseLevel(i)) {
-            boardEl.hidden = true;
+          var st = STAGES[i];
+          if (st.kind === "opening") { startOpeningIntro(); return; }
+          if (st.kind === "sample") { startSampleIntro(); return; }
+          if (st.kind === "cross") { startCrossIntro(); return; }
+          if (st.kind === "section") {
+            levelPill.hidden = true;
+            sectionBoard.hidden = false;
+            setupSection();
+            showTray("section");
+            clearHint();
+            return;
+          }
+          if (st.kind === "diagram") {
+            diagramBoard.hidden = false;
+            setupDiagram();
+            showTray("diagram");
+            clearHint();
+            return;
+          }
+          if (st.kind === "predict") {
+            predictBoard.hidden = false;
+            setupPredict();
+            showTray("predict");
+            clearHint();
+            return;
+          }
+          drawHint.classList.toggle("show", !drawLearned);
+          if (st.kind === "phrase") {
             phraseBoard.hidden = false;
-            mixEq.hidden = true;
             setupPhrase();
             showTray("phrase");
           } else {
-            phraseBoard.hidden = true;
             boardEl.hidden = false;
             boardEl.classList.remove("celebrate");
             showTray("play");
             renderLevel(false);
-            if (LEVELS[i].mix) {
+            renderContext();
+            if (st.mix) {
               mixEq.classList.remove("pop");
               void mixEq.offsetWidth;
               mixEq.classList.add("pop");
@@ -1944,7 +2533,7 @@
               var mixLevel = i;
               mixSayTimer = setTimeout(function () {
                 if (level === mixLevel && step === 0) {
-                  speakSeq([LEVELS[mixLevel].mix.cons, LEVELS[mixLevel].mix.vowel]);
+                  speakSeq([STAGES[mixLevel].mix.cons, STAGES[mixLevel].mix.vowel]);
                 }
               }, 450);
             }
@@ -1957,14 +2546,14 @@
           stopSample();
           stopCross();
           level = -1;
+          step = 0;
+          wrongs = 0;
+          locked = false;
+          cancelDrawing();
+          if (mixSayTimer) { clearTimeout(mixSayTimer); mixSayTimer = null; }
+          hideAllBoards();
           introEl.hidden = false;
-          boardEl.hidden = true;
-          phraseBoard.hidden = true;
-          finalEl.hidden = true;
-          hideBadge();
-          mixEq.hidden = true;
           levelPill.hidden = true;
-          drawHint.classList.remove("show");
           mascotStick.style.display = "none";
           mascotCircle.style.display = "none";
           showTray("intro");
@@ -1976,14 +2565,9 @@
           stopSample();
           stopCross();
           level = TOTAL;
-          introEl.hidden = true;
-          boardEl.hidden = true;
-          phraseBoard.hidden = true;
+          hideAllBoards();
           finalEl.hidden = false;
-          hideBadge();
-          mixEq.hidden = true;
           levelPill.hidden = true;
-          drawHint.classList.remove("show");
           mascotStick.style.display = "";
           mascotCircle.style.display = "";
           showTray("final");
@@ -1993,6 +2577,21 @@
           react(mascotStick, "jump");
           react(mascotCircle, "jump");
         }
+        /* One step forward / back through every screen — section cards,
+           intros, diagrams and predictions included, across boundaries. */
+        function goNext() {
+          if (level < 0) goLevel(0);
+          else if (level >= TOTAL) goIntro();
+          else if (level + 1 >= TOTAL) goFinal();
+          else goLevel(level + 1);
+        }
+        function goPrev() {
+          if (level === -1) return;
+          if (level === 0) goIntro();
+          else if (level >= TOTAL) goLevel(TOTAL - 1);
+          else goLevel(level - 1);
+        }
+
 
         /* ---------- Opening intro: two shapes, before the directions ----------
            Narration: "Hangul, the Korean alphabet, is made of only two
@@ -2019,20 +2618,14 @@
         }
         function startOpeningIntro() {
           openingPlaying = true;
-          level = -3; /* before the directions intro (-2) */
+          /* level already points at this stage (section 1, after its card) */
           step = 0;
           locked = false;
           cancelDrawing();
           clearHint();
-          stopCross();
-          introEl.hidden = true;
-          boardEl.hidden = true;
-          phraseBoard.hidden = true;
-          finalEl.hidden = true;
-          hideBadge();
-          levelPill.hidden = true;
-          mixEq.hidden = true;
-          drawHint.classList.remove("show");
+          hideAllBoards();
+          levelPill.hidden = false;
+          updatePill("");
           mascotStick.style.display = "none";
           mascotCircle.style.display = "none";
           openingStick.classList.remove("in");
@@ -2076,17 +2669,14 @@
           });
           openingAt(t, function () {
             if (!openingPlaying) return;
-            stopOpening();
-            startSampleIntro(); /* prove it first: ㄱ + 아 → 가 */
+            goNext(); /* prove it next: ㄱ + 아 → 가 */
           });
         }
         /* SKIP during the opening or the sample skips every intro, straight
            to 오. NEXT only advances to the next scene. */
         function skipAllIntros() {
-          stopOpening();
-          stopSample();
-          crossSeen = true;
-          goLevel(0);
+          var firstDraw = STAGES.findIndex(function (st) { return st.kind === "draw"; });
+          goLevel(firstDraw); /* straight to 오 */
         }
 
         /* ---------- Sample proof: ㄱ + 아 → 가, before the vowels ----------
@@ -2103,20 +2693,13 @@
         }
         function startSampleIntro() {
           samplePlaying = true;
-          level = -4; /* between the opening (-3) and the directions (-2) */
           step = 0;
           locked = false;
           cancelDrawing();
           clearHint();
-          stopCross();
-          introEl.hidden = true;
-          boardEl.hidden = true;
-          phraseBoard.hidden = true;
-          finalEl.hidden = true;
-          hideBadge();
-          levelPill.hidden = true;
-          mixEq.hidden = true;
-          drawHint.classList.remove("show");
+          hideAllBoards();
+          levelPill.hidden = false;
+          updatePill("");
           mascotStick.style.display = "none";
           mascotCircle.style.display = "none";
           sampleEl.className = "sample-intro";
@@ -2168,8 +2751,7 @@
           });
           sampleAt(4200, function () {
             if (!samplePlaying) return;
-            stopSample();
-            startCrossIntro(); /* now the vowels: first, up / down / left / right */
+            goNext(); /* now the vowels: first, up / down / left / right */
           });
         }
 
@@ -2226,23 +2808,16 @@
           crossWordRow.classList.add("pop");
         }
         function startCrossIntro() {
-          crossSeen = true;
           crossPlaying = true;
-          level = -2; /* between the title (-1) and the first vowel (0) */
           step = 0;
           locked = false;
           cancelDrawing();
           clearHint();
-          introEl.hidden = true;
-          boardEl.hidden = true;
-          phraseBoard.hidden = true;
-          finalEl.hidden = true;
-          hideBadge();
-          levelPill.hidden = true;
-          drawHint.classList.remove("show");
+          hideAllBoards();
+          levelPill.hidden = false;
+          updatePill("");
           mascotStick.style.display = "";
           mascotCircle.style.display = "";
-          stopSample();
           for (var i = 0; i < crossArms.length; i++) crossArms[i].classList.remove("active", "done");
           for (var j = 0; j < crossDots.length; j++) crossDots[j].classList.remove("on");
           crossEl.classList.remove("beat", "final");
@@ -2312,14 +2887,13 @@
           crossAt(lead + CROSS_DIRS.length * stepDur + hold, finishCrossIntro);
         }
         function finishCrossIntro() {
-          stopCross();
-          goLevel(0); /* straight into the first vowel: 오, up */
+          goNext(); /* straight into the first vowel: 오, up */
         }
-        /* PLAY (and NEXT from the title) runs the intros once — two shapes,
-           the ㄱ + 아 → 가 proof, then the vowels — then the game */
+        /* PLAY (and NEXT from the title) opens section 1's card; the
+           two-shapes declaration, ㄱ + 아 → 가 proof and cross vowels
+           follow inside the section. */
         function startGame() {
-          if (crossSeen) goLevel(0);
-          else startOpeningIntro();
+          goLevel(0);
         }
 
         /* ---------- Gameplay ---------- */
@@ -2335,6 +2909,9 @@
           }
           clearHint();
           drawHint.classList.remove("show");
+          contextBar.hidden = true;
+          stage.classList.remove("has-context");
+          if (lv.kind === "predict") predictOptions.style.visibility = "hidden";
           boardEl.classList.remove("celebrate");
           phraseBoard.classList.remove("celebrate");
           void boardEl.offsetWidth;
@@ -2363,10 +2940,10 @@
           popSound();
           react(step % 2 ? mascotStick : mascotCircle, "jump");
           /* mixing: finishing each side says its sound — 그, then 오, then 고 */
-          var mixLv = LEVELS[level];
+          var mixLv = currentItem();
           if (mixLv.mix && step === mixLv.mix.consCount) speak(mixLv.mix.cons);
           else if (mixLv.mix && step === mixLv.parts.length) speak(mixLv.mix.vowel);
-          if (step >= LEVELS[level].parts.length) {
+          if (step >= mixLv.parts.length) {
             var doneLevel = level;
             setTimeout(function () {
               if (level === doneLevel && step >= totalSteps()) completeLevel();
@@ -2389,7 +2966,7 @@
             wrongs = 0;
             setTimeout(function () {
               if (level < 0 || level >= TOTAL || step >= totalSteps()) return;
-              if (isPhraseLevel(level)) flashGlyph(); else demoStroke();
+              if (isPhraseLevel(level)) flashGlyph(); else if (isDrawLevel(level)) demoStroke();
             }, 380);
           } else {
             armHint();
@@ -2473,29 +3050,35 @@
         btnSkip.addEventListener("click", function () {
           ensureAudio();
           popSound();
-          if (level === -3 || level === -4) skipAllIntros(); /* skip every intro */
+          var kind = currentItem() && currentItem().kind;
+          if (kind === "opening" || kind === "sample") skipAllIntros();
           else finishCrossIntro();
+        });
+        btnPrev.addEventListener("click", function () {
+          if (level === -1) return; /* first screen: nowhere to go back to */
+          ensureAudio();
+          popSound();
+          goPrev();
         });
         btnNext.addEventListener("click", function () {
           ensureAudio();
           popSound();
-          if (level === -3) { stopOpening(); startSampleIntro(); } /* NEXT: on to the proof */
-          else if (level === -4) { stopSample(); startCrossIntro(); } /* NEXT: on to the vowels */
-          else if (level === -2) finishCrossIntro(); /* NEXT skips the intro video */
-          else if (level < 0) startGame();
-          else if (level >= TOTAL) goIntro();
-          else if (level + 1 >= TOTAL) goFinal();
-          else goLevel(level + 1);
+          goNext();
+        });
+        btnContinue.addEventListener("click", function () {
+          ensureAudio();
+          popSound();
+          goNext();
         });
         btnReplay.addEventListener("click", function () {
           ensureAudio();
           done = {};
           updateHud();
-          startGame(); /* intro already seen: straight back to 오 */
+          startGame(); /* back to section 1's card */
         });
         document.getElementById("btn-say").addEventListener("click", function () {
           ensureAudio();
-          if (level >= 0 && level < TOTAL) speak(currentItem().say);
+          if (level >= 0 && level < TOTAL && currentItem().say) speak(currentItem().say);
         });
 
         /* ---------- Draw it yourself ---------- */
@@ -2550,8 +3133,8 @@
             cueShape.textContent = syl;
             cueShape.className = "cue-shape c-syllable";
             drawCue.setAttribute("aria-label", "Draw " + syl);
-          } else {
-            var part = LEVELS[level].parts[Math.min(step, LEVELS[level].parts.length - 1)];
+          } else if (isDrawLevel(level)) {
+            var part = currentItem().parts[Math.min(step, currentItem().parts.length - 1)];
             cueShape.textContent = part.type === "circle" ? "ㅇ" : "ㅣ";
             cueShape.className = "cue-shape " +
               (part.type === "circle" ? "c-circle" : part.cls === "s-short" ? "c-short" : "c-stick");
@@ -2561,11 +3144,11 @@
 
         /* Watch the next stroke draw itself */
         function demoStroke() {
-          if (level < 0 || level >= LEVELS.length || step >= LEVELS[level].parts.length) return;
+          if (!isDrawLevel(level) || step >= currentItem().parts.length) return;
           if (demoEl) demoEl.remove();
           var el = document.createElementNS(NS, "path");
           el.setAttribute("class", "stroke demo");
-          el.setAttribute("d", LEVELS[level].parts[step].d);
+          el.setAttribute("d", currentItem().parts[step].d);
           el.setAttribute("pathLength", "100");
           letterSvg.appendChild(el);
           demoEl = el;
@@ -2586,8 +3169,8 @@
           };
         }
         function autoDrawStroke() {
-          if (locked || level < 0 || level >= LEVELS.length) return;
-          if (step >= LEVELS[level].parts.length) return;
+          if (locked || !isDrawLevel(level)) return;
+          if (step >= currentItem().parts.length) return;
           var atLevel = level, atStep = step;
           demoStroke();
           locked = true;
@@ -2600,7 +3183,7 @@
         /* ----- letter strokes ----- */
         function startLetterStroke(e) {
           if (drawing || locked) return;
-          if (level < 0 || level >= LEVELS.length || step >= LEVELS[level].parts.length) return;
+          if (!isDrawLevel(level) || step >= currentItem().parts.length) return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
           ensureAudio();
           clearHint();
@@ -2615,7 +3198,7 @@
           }
           var pt = svgPoint(e, letterSvg);
           var el = document.createElementNS(NS, "path");
-          el.setAttribute("class", "stroke ink " + LEVELS[level].parts[step].cls);
+          el.setAttribute("class", "stroke ink " + currentItem().parts[step].cls);
           el.setAttribute("d", pointsToPath([pt]));
           letterSvg.appendChild(el);
           var dot = letterSvg.querySelector(".start-dot");
@@ -2645,7 +3228,7 @@
             armHint();
             return;
           }
-          var part = LEVELS[d.level].parts[d.step];
+          var part = STAGES[d.level].parts[d.step];
           var cov = coverageOf(d.target.points, d.points, 40);
           var prec = coverageOf(d.points, d.target.points, 48);
           var ratio = d.len / Math.max(1, d.target.length);
@@ -2841,29 +3424,38 @@
           if (soundOn) { ensureAudio(); popSound(); }
         });
 
-        /* ---------- Map ---------- */
+        /* ---------- Map: the five sections ---------- */
         function renderMap() {
           mapGrid.innerHTML = "";
-          LEVELS.concat(PHRASES).forEach(function (lv, i) {
-            if (lv.mix && (i === 0 || !LEVELS[i - 1].mix)) {
-              var mixLab = document.createElement("div");
-              mixLab.className = "map-label";
-              mixLab.textContent = "MIX IT · 섞어요";
-              mapGrid.appendChild(mixLab);
-            }
-            if (i === LEVELS.length) {
+          var lastSection = 0;
+          STAGES.forEach(function (lv, i) {
+            if (lv.section !== lastSection) {
+              lastSection = lv.section;
               var lab = document.createElement("div");
               lab.className = "map-label";
-              lab.textContent = "SAY IT · 말해요";
+              lab.textContent = lv.section + " · " + SECTIONS[lv.section - 1].title;
               mapGrid.appendChild(lab);
             }
+            if (lv.kind === "opening" || lv.kind === "sample" || lv.kind === "cross" ||
+                lv.kind === "diagram") return;
             var b = document.createElement("button");
             b.type = "button";
-            b.className = (i >= LEVELS.length ? "wide " : "") + (i === level ? "current" : "");
-            b.setAttribute("aria-label", "Play " + (i >= LEVELS.length ? "phrase " : "letter ") + lv.glyph + ", " + lv.roman);
-            b.innerHTML =
-              (done[i] ? '<span class="done-star" aria-hidden="true">★</span>' : "") +
-              '<span class="g">' + lv.glyph + '</span><span class="r">' + lv.roman + "</span>";
+            var wide = lv.kind === "phrase" || lv.kind === "section";
+            b.className = (wide ? "wide " : "") + (i === level ? "current" : "");
+            if (lv.kind === "section") {
+              var sec = SECTIONS[lv.section - 1];
+              b.setAttribute("aria-label", "Section " + sec.n + ", " + sec.title);
+              b.innerHTML = '<span class="g">' + sec.n + " " + sec.title + '</span>' +
+                '<span class="r">' + sec.line + "</span>";
+            } else {
+              b.setAttribute("aria-label", "Play " +
+                (lv.kind === "phrase" ? "phrase " : lv.kind === "predict" ? "prediction " : "letter ") +
+                lv.glyph + ", " + lv.roman);
+              b.innerHTML =
+                (done[i] ? '<span class="done-star" aria-hidden="true">★</span>' : "") +
+                '<span class="g">' + (lv.boss ? "★ " : "") + lv.glyph + '</span>' +
+                '<span class="r">' + lv.roman + (lv.boss ? " · boss" : "") + "</span>";
+            }
             b.addEventListener("click", function () {
               ensureAudio();
               mapEl.hidden = true;
@@ -2890,18 +3482,26 @@
 
         /* ---------- Final parade ---------- */
         var parade = document.getElementById("parade");
-        LEVELS.forEach(function (lv, i) {
-          var s = document.createElement("span");
-          s.textContent = lv.glyph;
-          s.style.animationDelay = (i * 0.08) + "s";
-          parade.appendChild(s);
-        });
         var paradePhrases = document.getElementById("parade-phrases");
-        PHRASES.forEach(function (ph, i) {
-          var s = document.createElement("span");
-          s.textContent = ph.glyph;
-          s.style.animationDelay = (i * 0.13) + "s";
-          paradePhrases.appendChild(s);
+        var paradeCount = 0;
+        var paradeSeen = {};
+        STAGES.forEach(function (lv) {
+          if ((lv.kind === "draw" || lv.kind === "predict") && paradeSeen[lv.glyph]) return;
+          paradeSeen[lv.glyph] = true;
+          if (lv.kind === "phrase") {
+            var chip = document.createElement("span");
+            chip.textContent = (lv.boss ? "★ " : "") + lv.glyph;
+            chip.style.animationDelay = (paradeCount * 0.05) + "s";
+            paradePhrases.appendChild(chip);
+          } else if (lv.kind === "draw" || lv.kind === "predict") {
+            var s = document.createElement("span");
+            s.textContent = lv.glyph;
+            s.style.animationDelay = ((paradeCount % 20) * 0.08) + "s";
+            parade.appendChild(s);
+          } else {
+            return;
+          }
+          paradeCount++;
         });
 
         updateHud();
