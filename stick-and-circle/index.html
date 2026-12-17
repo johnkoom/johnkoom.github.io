@@ -425,29 +425,32 @@
       .cross-center {
         fill: var(--stage); stroke: var(--circle); stroke-width: 15;
         transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.45s ease, transform 0.45s ease;
       }
+      /* while a vowel builds big in the middle, the hub circle steps back */
+      .cross-intro.beat .cross-center { opacity: 0.14; transform: scale(0.7); }
       .cross-center.pulse { animation: centerPulse 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
       @keyframes centerPulse { 35% { transform: scale(1.14); } }
       .cross-arm .arm-line {
-        stroke: var(--short); stroke-width: 14; stroke-linecap: round; fill: none;
+        stroke: var(--short); stroke-width: 9; stroke-linecap: round; fill: none;
         stroke-dasharray: 100; stroke-dashoffset: 100;
         transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
       }
       .cross-arm .arm-head {
-        stroke: var(--short); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; fill: none;
+        stroke: var(--short); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; fill: none;
         opacity: 0;
         transition: opacity 0.3s ease 0.32s;
       }
       .cross-arm.active .arm-line, .cross-arm.done .arm-line { stroke-dashoffset: 0; }
-      .cross-arm.active .arm-head { opacity: 1; }
+      .cross-arm.active .arm-head { opacity: 0.55; }
       .cross-arm.done .arm-line { opacity: 0.42; }
-      .cross-arm.done .arm-head { opacity: 0.42; transition-delay: 0s; }
+      .cross-arm.done .arm-head { opacity: 0.35; transition-delay: 0s; }
       .cross-chip {
         opacity: 0; transform: scale(0.5);
         transform-box: fill-box; transform-origin: center;
         transition: opacity 0.35s ease 0.3s, transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) 0.3s;
       }
-      .cross-arm.active .cross-chip { opacity: 1; transform: scale(1.12); }
+      .cross-arm.active .cross-chip { opacity: 1; transform: scale(1.12); transition-delay: 1.45s; }
       .cross-arm.done .cross-chip { opacity: 1; transform: scale(1); transition-delay: 0s; }
       .cross-chip circle {
         fill: var(--surface); stroke: var(--line-strong); stroke-width: 2;
@@ -456,7 +459,7 @@
       .cross-arm.active .cross-chip circle { stroke: var(--short); stroke-width: 4; }
       .cross-chip text {
         font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
-        font-size: 46px; font-weight: 700; fill: var(--ink);
+        font-size: 54px; font-weight: 700; fill: var(--ink);
         text-anchor: middle; dominant-baseline: central;
       }
       .cross-word-row {
@@ -485,6 +488,45 @@
         transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
       }
       .cross-dots span.on { background: var(--short); border-color: var(--short); transform: scale(1.25); }
+      /* the vowel itself, built big in the centre: long stick, then the
+         short stick pointing its way — ㅗ ㅜ ㅓ ㅏ, not just an arrow */
+      .cross-build {
+        transform-origin: 260px 260px;
+        transition: opacity 0.45s ease, transform 0.45s ease;
+      }
+      .cross-build.away { opacity: 0; transform: scale(0.8); }
+      .cross-build.pop { animation: buildPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1); }
+      @keyframes buildPop { 35% { transform: scale(1.055); } }
+      .cross-build .build-long {
+        stroke: var(--stick); stroke-width: 27; stroke-linecap: round; fill: none;
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        filter: drop-shadow(0 10px 16px rgba(36, 64, 216, 0.18));
+        transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+      }
+      .cross-build .build-short {
+        stroke: var(--short); stroke-width: 24; stroke-linecap: round; fill: none;
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        filter: drop-shadow(0 10px 16px rgba(207, 138, 10, 0.2));
+        transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+      }
+      .cross-build .build-head {
+        stroke: var(--short); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; fill: none;
+        opacity: 0;
+        transition: opacity 0.3s ease 1.25s;
+      }
+      .cross-build.build .build-long, .cross-build.build .build-short { stroke-dashoffset: 0; }
+      .cross-build.build .build-head { opacity: 1; }
+      /* lead-in row: the roadmap, quieter than the glyphs */
+      .cross-word-row.lead .cross-word {
+        font-size: clamp(0.88rem, 3.9vw, 1.15rem);
+        letter-spacing: 0.14em; color: var(--muted);
+        white-space: nowrap;
+      }
+      /* finale: all four vowel glyphs stay, in their cross */
+      .cross-intro.final .cross-arm .cross-chip {
+        opacity: 1; transform: scale(1.16); transition-delay: 0s;
+      }
+      .cross-intro.final .cross-chip circle { stroke: var(--short); stroke-width: 4; }
 
       /* opening intro: the two shapes appear, before the cross-directions */
       .opening-intro {
@@ -567,6 +609,77 @@
       .opening-label .kr-circle { color: var(--circle); letter-spacing: 0; }
       .opening-duo.celebrate .bob { animation: jump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
       .opening-duo.celebrate .shape-circle .bob { animation-delay: 0.09s; }
+
+      /* sample proof: a stick bends into ㄱ, circle + sticks build 아,
+         then ㄱ takes the circle's place — 가. Two shapes, proven. */
+      .sample-intro {
+        position: absolute; inset: 0; z-index: 4;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 8px; padding: 24px 24px 6%;
+        text-align: center;
+      }
+      .sample-intro[hidden] { display: none; }
+      .sample-scene {
+        width: min(560px, 100%, calc((100dvh - 390px) * 1.6));
+        min-width: 260px;
+        aspect-ratio: 640 / 400;
+        animation: rise 0.7s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .sample-scene svg { width: 100%; height: auto; display: block; overflow: visible; }
+      .sample-piece { fill: none; stroke-linecap: round; stroke-width: 25; }
+      .sample-stick { stroke: var(--stick); filter: drop-shadow(0 10px 16px rgba(36, 64, 216, 0.18)); }
+      .sample-short { stroke: var(--short); filter: drop-shadow(0 10px 16px rgba(207, 138, 10, 0.2)); }
+      .sample-circle { stroke: var(--circle); filter: drop-shadow(0 10px 16px rgba(221, 63, 36, 0.16)); }
+      #sample-giyeok {
+        opacity: 0; transform: translateY(-34px);
+        transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sample-intro.beat-g #sample-giyeok { opacity: 1; transform: none; }
+      /* the straight stick folds at the corner into ㄱ */
+      #sample-giyeok-bend {
+        transform: rotate(-90deg); transform-origin: 220px 120px;
+        transition: transform 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) 0.28s;
+      }
+      .sample-intro.beat-g #sample-giyeok-bend { transform: rotate(0deg); }
+      #sample-a-circle {
+        opacity: 0; transform: scale(0.35);
+        transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      .sample-intro.beat-a #sample-a-circle { opacity: 1; transform: scale(1); }
+      #sample-a-long, #sample-a-short {
+        stroke-dasharray: 100; stroke-dashoffset: 100;
+        transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+                    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #sample-a-short { transition-delay: 0.48s, 0s; }
+      .sample-intro.beat-a #sample-a-long,
+      .sample-intro.beat-a #sample-a-short { stroke-dashoffset: 0; }
+      #sample-plus {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 44px; font-weight: 500; fill: var(--muted);
+        text-anchor: middle; dominant-baseline: central;
+        opacity: 0; transform: scale(0.6);
+        transform-box: fill-box; transform-origin: center;
+        transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      .sample-intro.beat-a #sample-plus { opacity: 1; transform: scale(1); transition-delay: 0.55s; }
+      /* merge: ㄱ slides in where the circle was, the circle pops away,
+         ㅏ stays — 가 */
+      .sample-intro.beat-ga #sample-giyeok {
+        transform: translate(72px, 6px);
+        transition-duration: 0.4s, 0.65s;
+      }
+      .sample-intro.beat-ga #sample-a-circle {
+        opacity: 0; transform: translate(-82px, 0) scale(0.18);
+        transition-duration: 0.45s, 0.6s;
+      }
+      .sample-intro.beat-ga #sample-a-long,
+      .sample-intro.beat-ga #sample-a-short { transform: translateX(-82px); }
+      .sample-intro.beat-ga #sample-plus { opacity: 0; transform: scale(0.6); transition-delay: 0s; }
+      .sample-eq { display: flex; align-items: center; justify-content: center; gap: 9px; }
+      .sample-eq .break-chip { min-width: 92px; }
+      .sample-eq .break-chip.result.filled small { color: var(--stage); opacity: 0.75; }
 
       /* final parade */
       .final {
@@ -946,6 +1059,8 @@
         .opening-shape.shape-stick .opening-art { width: 44px; }
         .opening-shape.shape-circle .opening-art { width: 92px; }
         .cross-scene { width: min(300px, 72vw, 52dvh); }
+        .sample-scene { width: min(400px, 92vw); }
+        .sample-eq .break-chip { min-width: 72px; }
         .cross-word-row { min-height: 42px; gap: 12px; }
         .cross-arrow { font-size: 1.5rem; }
         .cross-word { font-size: 1.35rem; }
@@ -1034,10 +1149,40 @@
           <div class="cross-dots" id="opening-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         </div>
 
+        <!-- Sample proof: ㄱ bends, 아 assembles, together 가 — then the vowels -->
+        <div class="sample-intro" id="sample-intro" hidden
+             aria-label="Watch: a stick bends into ㄱ, a circle and sticks build 아, and together they make 가.">
+          <div class="opening-caption">SEE IT BUILD</div>
+          <div class="sample-scene" aria-hidden="true">
+            <svg viewBox="0 0 640 400">
+              <g id="sample-giyeok">
+                <line class="sample-piece sample-stick" x1="80" y1="120" x2="220" y2="120"/>
+                <g id="sample-giyeok-bend">
+                  <line class="sample-piece sample-stick" x1="220" y1="120" x2="220" y2="300"/>
+                </g>
+              </g>
+              <text id="sample-plus" x="262" y="212">+</text>
+              <g id="sample-a">
+                <circle class="sample-piece sample-circle" id="sample-a-circle" cx="360" cy="200" r="56"/>
+                <line class="sample-piece sample-stick" id="sample-a-long" x1="472" y1="72" x2="472" y2="328" pathLength="100"/>
+                <line class="sample-piece sample-short" id="sample-a-short" x1="472" y1="200" x2="548" y2="200" pathLength="100"/>
+              </g>
+            </svg>
+          </div>
+          <div class="sample-eq" aria-live="polite">
+            <span class="break-chip" id="sample-chip-g">ㄱ<small>그</small></span>
+            <span class="mix-op" aria-hidden="true">+</span>
+            <span class="break-chip" id="sample-chip-a">아<small>a</small></span>
+            <span class="mix-op" aria-hidden="true">→</span>
+            <span class="break-chip result" id="sample-chip-ga">가<small>ga</small></span>
+          </div>
+          <div class="cross-dots" id="sample-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+
         <!-- Cross-directions intro: plays once, before the vowel game -->
         <div class="cross-intro" id="cross-intro" hidden role="img"
-             aria-label="The four directions: up 오, down 우, left 어, right 아">
-          <div class="cross-caption">FOUR DIRECTIONS</div>
+             aria-label="First, the vowels: up ㅗ 오, down ㅜ 우, left ㅓ 어, right ㅏ 아">
+          <div class="cross-caption">FIRST, THE VOWELS</div>
           <div class="cross-scene" aria-hidden="true">
             <svg viewBox="0 0 520 520">
               <line class="cross-guide" x1="260" y1="72" x2="260" y2="448"/>
@@ -1045,24 +1190,29 @@
               <g class="cross-arm" data-dir="up">
                 <line class="arm-line" x1="260" y1="212" x2="260" y2="130" pathLength="100"/>
                 <polyline class="arm-head" points="237,146 260,120 283,146"/>
-                <g transform="translate(260 72)"><g class="cross-chip"><circle r="45"/><text y="3">오</text></g></g>
+                <g transform="translate(260 72)"><g class="cross-chip"><circle r="50"/><text y="4">ㅗ</text></g></g>
               </g>
               <g class="cross-arm" data-dir="down">
                 <line class="arm-line" x1="260" y1="308" x2="260" y2="390" pathLength="100"/>
                 <polyline class="arm-head" points="237,374 260,400 283,374"/>
-                <g transform="translate(260 448)"><g class="cross-chip"><circle r="45"/><text y="3">우</text></g></g>
+                <g transform="translate(260 448)"><g class="cross-chip"><circle r="50"/><text y="4">ㅜ</text></g></g>
               </g>
               <g class="cross-arm" data-dir="left">
                 <line class="arm-line" x1="212" y1="260" x2="130" y2="260" pathLength="100"/>
                 <polyline class="arm-head" points="146,237 120,260 146,283"/>
-                <g transform="translate(72 260)"><g class="cross-chip"><circle r="45"/><text y="3">어</text></g></g>
+                <g transform="translate(72 260)"><g class="cross-chip"><circle r="50"/><text y="4">ㅓ</text></g></g>
               </g>
               <g class="cross-arm" data-dir="right">
                 <line class="arm-line" x1="308" y1="260" x2="390" y2="260" pathLength="100"/>
                 <polyline class="arm-head" points="374,237 400,260 374,283"/>
-                <g transform="translate(448 260)"><g class="cross-chip"><circle r="45"/><text y="3">아</text></g></g>
+                <g transform="translate(448 260)"><g class="cross-chip"><circle r="50"/><text y="4">ㅏ</text></g></g>
               </g>
               <circle class="cross-center" id="cross-center" cx="260" cy="260" r="35"/>
+              <g class="cross-build" id="cross-build">
+                <line class="build-long" id="cross-build-long" pathLength="100"/>
+                <line class="build-short" id="cross-build-short" pathLength="100"/>
+                <polyline class="build-head" id="cross-build-head"/>
+              </g>
             </svg>
           </div>
           <div class="cross-word-row" id="cross-word-row" aria-live="polite">
@@ -1327,6 +1477,17 @@
         var openingStick = document.getElementById("opening-stick");
         var openingCircle = document.getElementById("opening-circle");
         var openingDots = document.getElementById("opening-dots").children;
+        var sampleEl = document.getElementById("sample-intro");
+        var sampleDots = document.getElementById("sample-dots").children;
+        var sampleChips = [
+          document.getElementById("sample-chip-g"),
+          document.getElementById("sample-chip-a"),
+          document.getElementById("sample-chip-ga")
+        ];
+        var crossBuild = document.getElementById("cross-build");
+        var crossBuildLong = document.getElementById("cross-build-long");
+        var crossBuildShort = document.getElementById("cross-build-short");
+        var crossBuildHead = document.getElementById("cross-build-head");
         var mixEq = document.getElementById("mix-eq");
         var mixCons = document.getElementById("mix-cons");
         var mixVowel = document.getElementById("mix-vowel");
@@ -1344,8 +1505,10 @@
         var crossSeen = false; /* the directions intro plays once, before the vowels */
         var crossPlaying = false;
         var crossTimers = [];
-        var openingPlaying = false; /* the two-shapes intro, before the directions */
+        var openingPlaying = false; /* the two-shapes intro, before the sample */
         var openingTimers = [];
+        var samplePlaying = false; /* the ㄱ + 아 → 가 proof, before the vowels */
+        var sampleTimers = [];
         var mixSayTimer = null;
 
         /* ---------- Sound ---------- */
@@ -1638,7 +1801,7 @@
         }
         function showTray(mode) {
           btnPlay.hidden = mode !== "intro";
-          btnSkip.hidden = mode !== "cross" && mode !== "opening";
+          btnSkip.hidden = mode !== "cross" && mode !== "opening" && mode !== "sample";
           btnReplay.hidden = mode !== "final";
           var playing = mode === "play" || mode === "phrase";
           drawCue.hidden = !playing;
@@ -1746,6 +1909,7 @@
         function goLevel(i) {
           cancelBreakdown();
           stopOpening();
+          stopSample();
           stopCross();
           level = i;
           step = 0;
@@ -1790,6 +1954,7 @@
         function goIntro() {
           cancelBreakdown();
           stopOpening();
+          stopSample();
           stopCross();
           level = -1;
           introEl.hidden = false;
@@ -1808,6 +1973,7 @@
         function goFinal() {
           cancelBreakdown();
           stopOpening();
+          stopSample();
           stopCross();
           level = TOTAL;
           introEl.hidden = true;
@@ -1911,23 +2077,115 @@
           openingAt(t, function () {
             if (!openingPlaying) return;
             stopOpening();
-            startCrossIntro(); /* straight into up / down / left / right */
+            startSampleIntro(); /* prove it first: ㄱ + 아 → 가 */
           });
         }
-        /* SKIP during the opening skips both intros, straight to 오.
-           NEXT only advances to the next scene (the directions). */
+        /* SKIP during the opening or the sample skips every intro, straight
+           to 오. NEXT only advances to the next scene. */
         function skipAllIntros() {
           stopOpening();
+          stopSample();
           crossSeen = true;
           goLevel(0);
         }
 
+        /* ---------- Sample proof: ㄱ + 아 → 가, before the vowels ----------
+           The claim ("only two shapes") is proven before it is explained:
+           a stick bends into ㄱ (그), a circle and sticks assemble 아,
+           then ㄱ takes the circle's place and ㅏ stays — 가! */
+        function sampleAt(ms, fn) { sampleTimers.push(setTimeout(fn, ms)); }
+        function stopSample() {
+          sampleTimers.forEach(function (t) { clearTimeout(t); });
+          sampleTimers = [];
+          if (samplePlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          samplePlaying = false;
+          sampleEl.hidden = true;
+        }
+        function startSampleIntro() {
+          samplePlaying = true;
+          level = -4; /* between the opening (-3) and the directions (-2) */
+          step = 0;
+          locked = false;
+          cancelDrawing();
+          clearHint();
+          stopCross();
+          introEl.hidden = true;
+          boardEl.hidden = true;
+          phraseBoard.hidden = true;
+          finalEl.hidden = true;
+          hideBadge();
+          levelPill.hidden = true;
+          mixEq.hidden = true;
+          drawHint.classList.remove("show");
+          mascotStick.style.display = "none";
+          mascotCircle.style.display = "none";
+          sampleEl.className = "sample-intro";
+          sampleChips[0].className = "break-chip";
+          sampleChips[1].className = "break-chip";
+          sampleChips[2].className = "break-chip result";
+          for (var j = 0; j < sampleDots.length; j++) sampleDots[j].classList.remove("on");
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          sampleEl.hidden = false;
+          showTray("sample");
+
+          /* Three quick beats — 그 … 아 … 가! — each sound landing as its
+             letter finishes building, with silence between them. */
+          sampleAt(180, function () {
+            if (!samplePlaying) return;
+            sampleEl.classList.add("beat-g"); /* the stick folds into ㄱ */
+            sampleDots[0].classList.add("on");
+            tone(660, 0, 0.22, "sine", 0.1);
+          });
+          sampleAt(900, function () {
+            if (!samplePlaying) return;
+            sampleChips[0].className = "break-chip active";
+            speakOneKo("그");
+          });
+          sampleAt(1350, function () {
+            if (!samplePlaying) return;
+            sampleEl.classList.add("beat-a"); /* circle + sticks build 아 */
+            sampleDots[1].classList.add("on");
+            tone(520, 0, 0.22, "sine", 0.1);
+          });
+          sampleAt(2100, function () {
+            if (!samplePlaying) return;
+            sampleChips[0].className = "break-chip done";
+            sampleChips[1].className = "break-chip active";
+            speakOneKo("아");
+          });
+          sampleAt(2500, function () {
+            if (!samplePlaying) return;
+            sampleEl.classList.add("beat-ga"); /* ㄱ replaces ㅇ — 가 */
+            sampleDots[2].classList.add("on");
+          });
+          sampleAt(3100, function () {
+            if (!samplePlaying) return;
+            sampleChips[0].className = "break-chip done";
+            sampleChips[1].className = "break-chip done";
+            sampleChips[2].className = "break-chip result filled";
+            burst();
+            speakOneKo("가");
+          });
+          sampleAt(4200, function () {
+            if (!samplePlaying) return;
+            stopSample();
+            startCrossIntro(); /* now the vowels: first, up / down / left / right */
+          });
+        }
+
         /* ---------- Cross-directions intro (once, before the vowel game) ---------- */
+        /* Each direction builds its vowel glyph big in the centre — the long
+           stick, then the short stick pointing that way — while its sound
+           is heard: up ㅗ 오, down ㅜ 우, left ㅓ 어, right ㅏ 아. */
         var CROSS_DIRS = [
-          { arrow: "↑", word: "UP", say: "Up", glyph: "오", roman: "o", tones: [523, 784] },
-          { arrow: "↓", word: "DOWN", say: "Down", glyph: "우", roman: "u", tones: [784, 523] },
-          { arrow: "←", word: "LEFT", say: "Left", glyph: "어", roman: "eo", tones: [587, 440] },
-          { arrow: "→", word: "RIGHT", say: "Right", glyph: "아", roman: "a", tones: [659, 880] }
+          { arrow: "↑", word: "UP", say: "Up", glyph: "오", roman: "o",
+            long: [155, 300, 365, 300], short: [260, 300, 260, 205], head: "238,202 260,176 282,202" },
+          { arrow: "↓", word: "DOWN", say: "Down", glyph: "우", roman: "u",
+            long: [155, 220, 365, 220], short: [260, 220, 260, 315], head: "238,318 260,344 282,318" },
+          { arrow: "←", word: "LEFT", say: "Left", glyph: "어", roman: "eo",
+            long: [300, 155, 300, 365], short: [300, 260, 205, 260], head: "202,238 176,260 202,282" },
+          { arrow: "→", word: "RIGHT", say: "Right", glyph: "아", roman: "a",
+            long: [220, 155, 220, 365], short: [220, 260, 315, 260], head: "318,238 344,260 318,282" }
         ];
         function crossAt(ms, fn) { crossTimers.push(setTimeout(fn, ms)); }
         function stopCross() {
@@ -1936,7 +2194,27 @@
           speakDirToken++; /* drop any vowel still waiting its turn */
           if (crossPlaying && "speechSynthesis" in window) window.speechSynthesis.cancel();
           crossPlaying = false;
+          crossEl.classList.remove("beat", "final");
           crossEl.hidden = true;
+        }
+        /* Lay the next vowel's sticks down unbuilt, then let them draw:
+           long stick first, short stick pointing its way. */
+        function buildCrossGlyph(dir) {
+          var pieces = [crossBuildLong, crossBuildShort, crossBuildHead];
+          crossBuild.setAttribute("class", "cross-build");
+          pieces.forEach(function (el) { el.style.transition = "none"; });
+          crossBuildLong.setAttribute("x1", dir.long[0]);
+          crossBuildLong.setAttribute("y1", dir.long[1]);
+          crossBuildLong.setAttribute("x2", dir.long[2]);
+          crossBuildLong.setAttribute("y2", dir.long[3]);
+          crossBuildShort.setAttribute("x1", dir.short[0]);
+          crossBuildShort.setAttribute("y1", dir.short[1]);
+          crossBuildShort.setAttribute("x2", dir.short[2]);
+          crossBuildShort.setAttribute("y2", dir.short[3]);
+          crossBuildHead.setAttribute("points", dir.head);
+          void crossBuild.getBoundingClientRect();
+          pieces.forEach(function (el) { el.style.transition = ""; });
+          crossBuild.classList.add("build");
         }
         function setCrossWord(arrow, word, glyph, roman) {
           crossArrow.textContent = arrow;
@@ -1964,8 +2242,11 @@
           drawHint.classList.remove("show");
           mascotStick.style.display = "";
           mascotCircle.style.display = "";
+          stopSample();
           for (var i = 0; i < crossArms.length; i++) crossArms[i].classList.remove("active", "done");
           for (var j = 0; j < crossDots.length; j++) crossDots[j].classList.remove("on");
+          crossEl.classList.remove("beat", "final");
+          crossBuild.setAttribute("class", "cross-build");
           crossArrow.textContent = "";
           crossWord.textContent = "";
           crossGlyph.textContent = "";
@@ -1977,9 +2258,17 @@
              pause, the slow vowel, then silence — to finish before the next
              one starts, so nothing is cut off. Speech takes the same time
              either way, so reduced motion does not shorten the steps. */
-          var lead = reduced ? 400 : 900;
+          /* Lead-in, spoken over the empty cross: "First, the vowels.
+             Up, down, left, right." Then each direction gets room for
+             "Up … 오 …" to finish before the next starts. */
+          crossWordRow.classList.add("lead");
+          setCrossWord("", "UP · DOWN · LEFT · RIGHT", "", "");
+          crossAt(200, function () {
+            if (crossPlaying) speakOpening("First, the vowels. Up, down, left, right.");
+          });
+          var lead = 3900;
           var stepDur = 4600;
-          var hold = 2400;
+          var hold = 2600;
           CROSS_DIRS.forEach(function (dir, i) {
             crossAt(lead + i * stepDur, function () {
               if (!crossPlaying) return;
@@ -1989,13 +2278,17 @@
               }
               crossArms[i].classList.add("active");
               crossDots[i].classList.add("on");
-              crossCenter.classList.remove("pulse");
-              void crossCenter.getBoundingClientRect();
-              crossCenter.classList.add("pulse");
+              crossEl.classList.add("beat");
+              crossWordRow.classList.remove("lead");
+              buildCrossGlyph(dir); /* ㅗ itself, big in the centre */
               setCrossWord(dir.arrow, dir.word, dir.glyph, dir.roman);
               /* No chime here: it sat on top of the spoken word and masked
                  the vowel. Speech alone, with silence around it. */
               speakDirection(dir.say, dir.glyph);
+            });
+            /* the finished glyph pops just as its vowel sound lands */
+            crossAt(lead + i * stepDur + 1550, function () {
+              if (crossPlaying) crossBuild.classList.add("pop");
             });
           });
           crossAt(lead + CROSS_DIRS.length * stepDur, function () {
@@ -2004,6 +2297,13 @@
               crossArms[k].classList.remove("done");
               crossArms[k].classList.add("active");
             }
+            /* ㅗ ㅜ ㅓ ㅏ stay on screen together, in their cross */
+            crossEl.classList.remove("beat");
+            crossEl.classList.add("final");
+            crossBuild.setAttribute("class", "cross-build away");
+            crossCenter.classList.remove("pulse");
+            void crossCenter.getBoundingClientRect();
+            crossCenter.classList.add("pulse");
             setCrossWord("✎", "YOUR TURN", "오", "o");
             [523, 659, 784].forEach(function (f, i) { tone(f, i * 0.11, 0.34, "sine", 0.16); });
             react(mascotStick, "jump");
@@ -2016,7 +2316,7 @@
           goLevel(0); /* straight into the first vowel: 오, up */
         }
         /* PLAY (and NEXT from the title) runs the intros once — two shapes,
-           then the four directions — then the game */
+           the ㄱ + 아 → 가 proof, then the vowels — then the game */
         function startGame() {
           if (crossSeen) goLevel(0);
           else startOpeningIntro();
@@ -2173,13 +2473,14 @@
         btnSkip.addEventListener("click", function () {
           ensureAudio();
           popSound();
-          if (level === -3) skipAllIntros(); /* skip both intros */
+          if (level === -3 || level === -4) skipAllIntros(); /* skip every intro */
           else finishCrossIntro();
         });
         btnNext.addEventListener("click", function () {
           ensureAudio();
           popSound();
-          if (level === -3) { stopOpening(); startCrossIntro(); } /* NEXT: on to the directions */
+          if (level === -3) { stopOpening(); startSampleIntro(); } /* NEXT: on to the proof */
+          else if (level === -4) { stopSample(); startCrossIntro(); } /* NEXT: on to the vowels */
           else if (level === -2) finishCrossIntro(); /* NEXT skips the intro video */
           else if (level < 0) startGame();
           else if (level >= TOTAL) goIntro();
