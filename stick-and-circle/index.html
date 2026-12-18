@@ -1876,6 +1876,11 @@
         }
         function detectLanguage() {
           try {
+            var param = new URLSearchParams(window.location.search).get("lang");
+            var paramLang = primaryLang(param);
+            if (SUPPORTED_LANGS.indexOf(paramLang) !== -1) return paramLang;
+          } catch (e) { /* URL params may be unavailable */ }
+          try {
             var stored = window.localStorage.getItem(LANG_STORAGE_KEY);
             if (SUPPORTED_LANGS.indexOf(stored) !== -1) return stored;
           } catch (e) { /* storage may be unavailable */ }
