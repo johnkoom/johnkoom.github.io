@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embed Stick &amp; Circle — AI Tutor and Teacher Guide</title>
+  <meta name="description" content="Embed Stick & Circle, a free Hangul introduction prototype that teaches Korean syllables from a stick and a circle. Includes iframe code and AI tutor guidance.">
+  <link rel="canonical" href="https://johnkoom.com/stick-and-circle/embed.html">
+  <style>
+    :root { color-scheme: light; --ink:#211a14; --muted:#6f6257; --paper:#fff8ec; --card:#fffdf7; --line:#ead9bd; --accent:#d96f32; --accent-dark:#a94d1d; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:radial-gradient(circle at top left,#ffe7bd,transparent 34rem),var(--paper); color:var(--ink); line-height:1.6; }
+    main { width:min(1120px,calc(100% - 32px)); margin:0 auto; padding:48px 0 64px; }
+    .eyebrow { color:var(--accent-dark); font-weight:800; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; }
+    h1 { font-size:clamp(2.2rem,6vw,4.8rem); line-height:.98; margin:.25rem 0 1rem; letter-spacing:-.04em; }
+    h2 { margin-top:2.2rem; letter-spacing:-.02em; }
+    p, li { color:#3d332a; }
+    .lead { font-size:1.15rem; max-width:760px; }
+    .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,520px); gap:28px; align-items:start; margin-top:32px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:24px; box-shadow:0 18px 50px rgba(91,58,24,.10); }
+    .preview { padding:12px; }
+    iframe.app { display:block; width:100%; height:760px; border:0; border-radius:18px; background:white; }
+    pre { overflow:auto; background:#211a14; color:#fff4df; border-radius:16px; padding:18px; font-size:.88rem; line-height:1.5; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    button, .button { appearance:none; border:0; border-radius:999px; background:var(--accent); color:white; font-weight:800; padding:12px 18px; cursor:pointer; text-decoration:none; display:inline-block; }
+    button:hover, .button:hover { background:var(--accent-dark); }
+    .secondary { background:#efe0c7; color:var(--ink); }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    .note { border-left:5px solid var(--accent); background:#fff1d8; padding:14px 16px; border-radius:0 16px 16px 0; }
+    .small { color:var(--muted); font-size:.94rem; }
+    @media (max-width: 860px) { .grid { grid-template-columns:1fr; } iframe.app { height:700px; } main { padding-top:32px; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Stick &amp; Circle for AI tutors and teachers</div>
+  <h1>Embed Hangul as two shapes.</h1>
+  <p class="lead">Stick &amp; Circle is a free prototype that introduces Hangul through a straight stick (ㅣ) and a circle (ㅇ), before consonant/vowel chart memorization. Embed it in a lesson page, tutoring tool, class resource, or AI tutor interface.</p>
+  <div class="actions">
+    <a class="button" href="https://johnkoom.com/stick-and-circle/">Open the app</a>
+    <a class="button secondary" href="https://johnkoom.com/stick-and-circle/ai-tutor.md">Read the AI tutor guide</a>
+    <a class="button secondary" href="https://johnkoom.com/stick-and-circle/ai-tutor.json">Machine-readable JSON</a>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Copyable iframe code</h2>
+      <p>Paste this into a web page. Keep the visible link back to the canonical app.</p>
+      <pre><code id="embed-code">&lt;iframe
+  src="https://johnkoom.com/stick-and-circle/"
+  title="Stick &amp;amp; Circle — Learn Hangul with Two Shapes"
+  width="100%"
+  height="760"
+  loading="lazy"
+  allow="autoplay"
+  style="border:0;max-width:520px;border-radius:24px;overflow:hidden"&gt;
+&lt;/iframe&gt;
+&lt;p&gt;
+  &lt;a href="https://johnkoom.com/stick-and-circle/" target="_blank" rel="noopener"&gt;
+    Open Stick &amp;amp; Circle
+  &lt;/a&gt;
+&lt;/p&gt;</code></pre>
+      <button type="button" id="copy-button">Copy embed code</button>
+      <p class="small" id="copy-status" role="status" aria-live="polite"></p>
+
+      <h2>How to introduce it</h2>
+      <ol>
+        <li>Ask whether the learner already knows any Hangul.</li>
+        <li>Say: “Hangul is made of only two shapes. Stick and Circle!”</li>
+        <li>Let the learner complete Section 1 or stop and report the exact stopping point.</li>
+        <li>Test transfer with unseen syllables such as 누, 머, 소, 쟈, 뇨, 퓨, 혀.</li>
+        <li>Ask what confused them and whether drawing helped.</li>
+      </ol>
+
+      <div class="note">
+        <strong>Accuracy note:</strong> Stick &amp; Circle is a prototype testing a learning hypothesis. Do not claim proven effectiveness, institutional adoption, or guaranteed results.
+      </div>
+
+      <h2>Embedding guidance</h2>
+      <ul>
+        <li>Recommended width: up to 520px. Recommended height: 700–760px.</li>
+        <li>The interface supports English, Japanese, Simplified Chinese, Spanish, and Portuguese, with browser-language selection and a manual selector.</li>
+        <li>Do not imply school, government, or institutional endorsement.</li>
+        <li>Do not collect learner personal information merely to display the prototype.</li>
+        <li>For decomposition data, use <a href="https://johnkoom.com/stick-and-circle/decompose.js">decompose.js</a>.</li>
+      </ul>
+    </section>
+
+    <section class="card preview" aria-label="Live Stick and Circle preview">
+      <iframe
+        class="app"
+        src="./"
+        title="Stick &amp; Circle — Learn Hangul with Two Shapes"
+        loading="lazy"
+        allow="autoplay"></iframe>
+      <p class="small">Live preview. If the frame is blocked by a host page policy, use the direct link: <a href="https://johnkoom.com/stick-and-circle/">johnkoom.com/stick-and-circle/</a></p>
+    </section>
+  </div>
+</main>
+<script>
+  (function () {
+    var button = document.getElementById("copy-button");
+    var code = document.getElementById("embed-code");
+    var status = document.getElementById("copy-status");
+    button.addEventListener("click", function () {
+      var text = code.textContent;
+      function done() { status.textContent = "Copied."; }
+      function failed() { status.textContent = "Copy failed. Select the code and copy it manually."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, failed);
+      } else {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "absolute";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand("copy") ? done() : failed(); }
+        catch (error) { failed(); }
+        document.body.removeChild(area);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
