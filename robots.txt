@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# AI discovery resources
+# https://johnkoom.com/llms.txt
+# https://johnkoom.com/stick-and-circle/ai-tutor.md
+# https://johnkoom.com/stick-and-circle/ai-tutor.json
+# https://johnkoom.com/stick-and-circle/decompose.js
+# https://johnkoom.com/stick-and-circle/embed.html
+
+Sitemap: https://johnkoom.com/sitemap.xml

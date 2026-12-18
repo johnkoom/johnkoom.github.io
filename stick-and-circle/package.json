@@ -1,0 +1,34 @@
+{
+  "bin": {
+    "stick-and-circle-mcp": "./mcp-server.mjs"
+  },
+  "description": "MCP tools for teaching Hangul from two shapes: a stick and a circle.",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "mcp-server.mjs",
+    "decompose.js",
+    "ai-tutor.md",
+    "ai-tutor.json",
+    "server.json",
+    "package.json"
+  ],
+  "homepage": "https://johnkoom.com/stick-and-circle/",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "hangul",
+    "korean",
+    "language-learning",
+    "ai-tutor"
+  ],
+  "mcpName": "io.github.johnkoom/stick-and-circle",
+  "name": "stick-and-circle-mcp",
+  "repository": {
+    "directory": "stick-and-circle",
+    "type": "git",
+    "url": "https://github.com/johnkoom/johnkoom.github.io.git"
+  },
+  "version": "0.1.0"
+}
