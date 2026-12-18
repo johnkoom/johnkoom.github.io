@@ -26,6 +26,10 @@
     <meta property="og:url" content="https://johnkoom.com/stick-and-circle/" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="pt_BR" />
     <meta property="og:title" content="Stick and Circle (한글교육 방법) — Learn Hangul with Two Shapes" />
     <meta
       property="og:description"
@@ -153,6 +157,29 @@
       .stars .star { color: var(--short); font-size: 1rem; line-height: 1; align-self: center; }
       .stars .of { color: var(--muted); font-size: 0.8rem; }
       .stars.bump { animation: bump 0.5s ease; }
+      .language-select {
+        flex: none; height: 42px; max-width: 112px;
+        padding: 0 30px 0 13px;
+        border-radius: 999px;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+        font: inherit; font-size: 0.86rem; font-weight: 600;
+        cursor: pointer;
+      }
+      .language-select:focus-visible { outline: 2px solid var(--stick); outline-offset: 3px; }
+      html[lang="ja"] .caption, html[lang="zh-CN"] .caption,
+      html[lang="ja"] .opening-caption, html[lang="zh-CN"] .opening-caption,
+      html[lang="ja"] .cross-caption, html[lang="zh-CN"] .cross-caption,
+      html[lang="ja"] .phrase-caption, html[lang="zh-CN"] .phrase-caption,
+      html[lang="ja"] .section-kicker, html[lang="zh-CN"] .section-kicker {
+        letter-spacing: 0.16em; text-indent: 0.16em;
+      }
+      html[lang="ja"] .big-btn, html[lang="zh-CN"] .big-btn,
+      html[lang="ja"] .nav-btn, html[lang="zh-CN"] .nav-btn,
+      html[lang="ja"] .cue-label, html[lang="zh-CN"] .cue-label,
+      html[lang="ja"] .draw-hint, html[lang="zh-CN"] .draw-hint {
+        letter-spacing: 0.12em; text-indent: 0;
+      }
       @keyframes bump { 35% { transform: scale(1.22); } }
 
       /* ---------- Stage ---------- */
@@ -1153,7 +1180,9 @@
 
       @media (max-width: 640px) {
         .game { padding: 12px 12px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); gap: 12px; }
-        .hud { gap: 12px; }
+        .hud { gap: 9px; }
+        .language-select { max-width: 94px; padding-left: 10px; padding-right: 24px; font-size: 0.8rem; }
+        .stars { font-size: 0.84rem; }
         .frame { inset: 10px; border-radius: 13px; }
         .level-pill { top: 22px; left: 24px; }
         .mascot { bottom: 24px; }
@@ -1259,6 +1288,13 @@
           <div class="progress-fill" id="progress-fill"></div>
         </div>
         <div class="stars" id="stars" aria-label="Stars earned"><span class="star" aria-hidden="true">★</span><span id="star-count">0</span><span class="of">/ 28</span></div>
+        <select class="language-select" id="language-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh">简体中文</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+        </select>
         <button type="button" class="icon-btn" id="btn-sound" aria-label="Turn sound off" aria-pressed="true">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" id="sound-icon">
             <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="var(--ink)"/>
@@ -1287,17 +1323,17 @@
 
         <!-- Intro -->
         <div class="intro" id="intro">
-          <div class="caption">HANGUL · TWO SHAPES</div>
-          <h1>Stick <span class="amp">&amp;</span> Circle</h1>
+          <div class="caption" id="intro-caption">HANGUL · TWO SHAPES</div>
+          <h1 id="intro-title">Stick <span class="amp">&amp;</span> Circle</h1>
           <div class="marks" aria-hidden="true"><span class="m-stick">ㅣ</span><span class="m-circle">ㅇ</span></div>
           <div class="intro-duo">
             <button type="button" class="duo-stick" id="duo-stick" aria-label="Tap the stick">
               <span class="duo-art" id="duo-stick-art"></span>
-              <span class="duo-label">STICK <span class="kr-stick">ㅣ</span></span>
+              <span class="duo-label" id="duo-stick-label">STICK <span class="kr-stick">ㅣ</span></span>
             </button>
             <button type="button" class="duo-circle" id="duo-circle" aria-label="Tap the circle">
               <span class="duo-art" id="duo-circle-art"></span>
-              <span class="duo-label">CIRCLE <span class="kr-circle">ㅇ</span></span>
+              <span class="duo-label" id="duo-circle-label">CIRCLE <span class="kr-circle">ㅇ</span></span>
             </button>
           </div>
         </div>
@@ -1305,7 +1341,7 @@
         <!-- Opening intro: "Hangul is made of only two shapes" — stick & circle appear -->
         <div class="opening-intro" id="opening-intro" hidden
              aria-label="Hangul, the Korean alphabet, is made of only two shapes: a stick and a circle.">
-          <div class="opening-caption">HANGUL · 한글</div>
+          <div class="opening-caption" id="opening-caption">HANGUL · 한글</div>
           <div class="opening-line-wrap" id="opening-line-wrap" aria-live="polite">
             <div class="opening-line" id="opening-line"></div>
             <div class="opening-sub" id="opening-sub"></div>
@@ -1313,11 +1349,11 @@
           <div class="opening-duo" id="opening-duo" aria-hidden="true">
             <div class="opening-shape shape-stick" id="opening-stick">
               <span class="opening-art" id="opening-stick-art"></span>
-              <span class="opening-label">STICK <span class="kr-stick">ㅣ</span></span>
+              <span class="opening-label" id="opening-stick-label">STICK <span class="kr-stick">ㅣ</span></span>
             </div>
             <div class="opening-shape shape-circle" id="opening-circle">
               <span class="opening-art" id="opening-circle-art"></span>
-              <span class="opening-label">CIRCLE <span class="kr-circle">ㅇ</span></span>
+              <span class="opening-label" id="opening-circle-label">CIRCLE <span class="kr-circle">ㅇ</span></span>
             </div>
           </div>
           <div class="cross-dots" id="opening-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -1326,7 +1362,7 @@
         <!-- Sample proof: ㄱ bends, 아 assembles, together 가 — then the vowels -->
         <div class="sample-intro" id="sample-intro" hidden
              aria-label="Watch: a stick bends into ㄱ, a circle and sticks build 아, and together they make 가.">
-          <div class="opening-caption">SEE IT BUILD</div>
+          <div class="opening-caption" id="sample-caption">SEE IT BUILD</div>
           <div class="sample-scene" aria-hidden="true">
             <svg viewBox="0 0 640 400">
               <g id="sample-giyeok">
@@ -1356,7 +1392,7 @@
         <!-- Cross-directions intro: plays once, before the vowel game -->
         <div class="cross-intro" id="cross-intro" hidden role="img"
              aria-label="First, the vowels: up ㅗ 오, down ㅜ 우, left ㅓ 어, right ㅏ 아">
-          <div class="cross-caption">FIRST, THE VOWELS</div>
+          <div class="cross-caption" id="cross-caption">FIRST, THE VOWELS</div>
           <div class="cross-scene" aria-hidden="true">
             <svg viewBox="0 0 520 520">
               <line class="cross-guide" x1="260" y1="72" x2="260" y2="448"/>
@@ -1446,13 +1482,13 @@
           </div>
         </div>
 
-        <div class="draw-hint" id="draw-hint" aria-hidden="true"><span class="dh-pencil">✎</span>DRAW</div>
+        <div class="draw-hint" id="draw-hint" aria-hidden="true"><span class="dh-pencil">✎</span><span id="draw-hint-label">DRAW</span></div>
         <div class="context-bar" id="context-bar" hidden aria-live="polite"></div>
 
         <!-- Final parade -->
         <div class="final" id="final" hidden>
           <div class="big-star" aria-hidden="true">★</div>
-          <div class="final-line">Two shapes. You can read it.</div>
+          <div class="final-line" id="final-line">Two shapes. You can read it.</div>
           <div class="parade" id="parade" aria-label="All the letters you built"></div>
           <div class="parade-phrases" id="parade-phrases" aria-label="All the phrases you built"></div>
         </div>
@@ -1481,7 +1517,7 @@
         <div class="draw-cue" id="draw-cue" hidden role="status" aria-label="Draw a stick">
           <span class="cue-pencil" aria-hidden="true">✎</span>
           <span class="cue-shape c-stick" id="cue-shape" aria-hidden="true">ㅣ</span>
-          <span class="cue-label" aria-hidden="true">DRAW</span>
+          <span class="cue-label" id="cue-label" aria-hidden="true">DRAW</span>
         </div>
         <button type="button" class="round-btn" id="btn-show" aria-label="Show me how to draw it" hidden>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1489,16 +1525,16 @@
             <circle cx="12" cy="12" r="3.2" fill="var(--short)"/>
           </svg>
         </button>
-        <button type="button" class="big-btn" id="btn-play"><span class="tri" aria-hidden="true">▶</span>PLAY</button>
-        <button type="button" class="big-btn" id="btn-skip" hidden>SKIP<span class="tri" aria-hidden="true">▶▶</span></button>
-        <button type="button" class="big-btn" id="btn-replay" hidden><span class="tri" aria-hidden="true">↺</span>AGAIN</button>
-        <button type="button" class="big-btn" id="btn-continue" hidden>CONTINUE<span class="tri" aria-hidden="true">▶</span></button>
+        <button type="button" class="big-btn" id="btn-play"><span class="tri" aria-hidden="true">▶</span><span id="btn-play-label">PLAY</span></button>
+        <button type="button" class="big-btn" id="btn-skip" hidden><span id="btn-skip-label">SKIP</span><span class="tri" aria-hidden="true">▶▶</span></button>
+        <button type="button" class="big-btn" id="btn-replay" hidden><span class="tri" aria-hidden="true">↺</span><span id="btn-replay-label">AGAIN</span></button>
+        <button type="button" class="big-btn" id="btn-continue" hidden><span id="btn-continue-label">CONTINUE</span><span class="tri" aria-hidden="true">▶</span></button>
       </div>
 
       <!-- Bottom navigation: always visible, PREVIOUS left / NEXT right -->
-      <nav class="page-nav" aria-label="Page navigation">
-        <button type="button" class="nav-btn prev-btn" id="btn-prev" aria-label="Go to the previous page" disabled><span class="tri" aria-hidden="true">◀</span>PREVIOUS</button>
-        <button type="button" class="nav-btn next-btn" id="btn-next" aria-label="Go to the next page">NEXT<span class="tri" aria-hidden="true">▶</span></button>
+      <nav class="page-nav" id="page-nav" aria-label="Page navigation">
+        <button type="button" class="nav-btn prev-btn" id="btn-prev" aria-label="Go to the previous page" disabled><span class="tri" aria-hidden="true">◀</span><span id="btn-prev-label">PREVIOUS</span></button>
+        <button type="button" class="nav-btn next-btn" id="btn-next" aria-label="Go to the next page"><span id="btn-next-label">NEXT</span><span class="tri" aria-hidden="true">▶</span></button>
       </nav>
     </div>
 
@@ -1521,6 +1557,371 @@
       (function () {
         "use strict";
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Languages ----------
+           The interface and spoken directions follow the learner's language.
+           Korean letter, syllable, and phrase sounds always stay Korean. */
+        var SUPPORTED_LANGS = ["en", "ja", "zh", "es", "pt"];
+        var LANG_STORAGE_KEY = "stick-circle-language";
+        var LANG_LOCALES = { en: "en-US", ja: "ja-JP", zh: "zh-CN", es: "es-ES", pt: "pt-BR" };
+        var I18N = {
+          en: {
+            metaTitle: "Stick and Circle (한글교육 방법) — Learn Hangul with Two Shapes",
+            metaDescription: "한글교육 방법 — Stick & Circle is a way to learn Hangul: the Korean alphabet is made of only two shapes, a stick (ㅣ) and a circle (ㅇ). Learn to read and write Korean by drawing — cross vowels 오·우·어·아, consonants, and syllables, step by step.",
+            language: "Language", openMap: "Open the letter map", lettersBuilt: "Letters built",
+            starsEarned: "Stars earned", soundOff: "Turn sound off", soundOn: "Turn sound on",
+            caption: "HANGUL · TWO SHAPES", titleStick: "Stick", titleCircle: "Circle",
+            stick: "STICK", circle: "CIRCLE", tapStick: "Tap the stick", tapCircle: "Tap the circle",
+            hangulCaption: "HANGUL · 한글",
+            openingAria: "Hangul, the Korean alphabet, is made of only two shapes: a stick and a circle.",
+            seeItBuild: "SEE IT BUILD",
+            sampleAria: "Watch: a stick bends into ㄱ, a circle and sticks build 아, and together they make 가.",
+            firstVowels: "FIRST, THE VOWELS",
+            crossAria: "First, the vowels: up ㅗ 오, down ㅜ 우, left ㅓ 어, right ㅏ 아",
+            whatsMissing: "WHAT’S MISSING?", readIt: "READ IT",
+            drawingBoard: "Drawing board. Draw the glowing stroke, or press Enter to draw it automatically.",
+            letterBeingBuilt: "Letter being built", phraseBeingBuilt: "Phrase being built",
+            sayIt: "SAY IT", draw: "DRAW", finalLine: "Two shapes. You can read it.",
+            allLetters: "All the letters you built", allPhrases: "All the phrases you built",
+            hearIt: "Hear it", startOver: "Start this letter over",
+            drawStick: "Draw a stick", drawCircle: "Draw a circle",
+            showHow: "Show me how to draw it", play: "PLAY", skip: "SKIP", again: "AGAIN",
+            continueLabel: "CONTINUE", pageNav: "Page navigation",
+            previous: "PREVIOUS", next: "NEXT",
+            previousAria: "Go to the previous page", nextAria: "Go to the next page",
+            letterMap: "Letter map", closeMap: "Close the letter map",
+            boss: "BOSS", endSection1: "END OF SECTION 1", bossWord: "boss",
+            sections: [
+              ["PRINCIPLE", "Two shapes. That’s all."],
+              ["COMBINE", "Same consonant. The vowel turns."],
+              ["MORE VOWELS", "One more short stick."],
+              ["BOTTOM", "Same shapes, downstairs."],
+              ["READ", "New syllables. Real words."]
+            ],
+            notes: { UP: "UP", DOWN: "DOWN", LEFT: "LEFT", RIGHT: "RIGHT", BEND: "BEND",
+              CORNER: "CORNER", BOX: "BOX", ROOF: "ROOF", CIRCLE: "CIRCLE", STACK: "STACK",
+              "ONE MORE": "ONE MORE", "THE PATH": "THE PATH", "TWO WALLS": "TWO WALLS",
+              "ROOF + LINE": "ROOF + LINE", SPLIT: "SPLIT" },
+            diagrams: {
+              matrixKicker: "THE MATRIX", matrixLine: "Same consonant. The vowel turns.",
+              shortKicker: "ONE MORE SHORT STICK", shortLine: "Two short sticks: ya, yeo, yo, yu.",
+              bottomKicker: "받침 · DOWNSTAIRS", bottomLine: "Not new letters. The same shapes move down."
+            },
+            meanings: { "한글": "Hangul", "감사합니다": "thank you", "사랑해요": "I love you", "잘 자요": "good night" },
+            opening: [
+              { html: 'Hangul, the Korean alphabet,<br>is made of only <span class="hl-two">two shapes</span>.', sub: "", say: "Hangul, the Korean alphabet, is made of only two shapes.", dur: 4400 },
+              { html: 'A <span class="hl-stick">stick</span>.', sub: "", say: "A stick.", dur: 2200, shape: "stick" },
+              { html: 'And a <span class="hl-circle">circle</span>.', sub: "", say: "And a circle.", dur: 2500, shape: "circle" },
+              { html: 'Stick <span class="amp">&amp;</span> Circle', sub: "That’s all you need.", say: "Stick and circle. That's all you need.", dur: 4400, celebrate: true }
+            ],
+            crossLeadDisplay: "UP · DOWN · LEFT · RIGHT",
+            crossLeadSay: "First, the vowels. Up, down, left, right.",
+            directions: { up: ["UP", "Up"], down: ["DOWN", "Down"], left: ["LEFT", "Left"], right: ["RIGHT", "Right"] },
+            yourTurn: "YOUR TURN",
+            drawLetter: "Draw the letter {glyph}", choose: "Choose {glyph}",
+            drawSyllable: "Draw {glyph}",
+            traceAria: "Draw {glyph} here, or press Enter to complete it automatically.",
+            plus: "plus", makes: "makes",
+            sectionAria: "Section {section}, {title}",
+            playAria: "Play {kind} {glyph}, {roman}",
+            kinds: { phrase: "phrase", predict: "prediction", letter: "letter" }
+          },
+          ja: {
+            metaTitle: "棒と円 — 2つの形で覚えるハングル",
+            metaDescription: "ハングルは棒（ㅣ）と円（ㅇ）、たった2つの形でできています。描きながら、十字の母音 오・우・어・아 から子音と音節まで少しずつ覚えましょう。",
+            language: "言語", openMap: "文字マップを開く", lettersBuilt: "作った文字",
+            starsEarned: "獲得した星", soundOff: "音を消す", soundOn: "音を出す",
+            caption: "ハングル・2つの形", titleStick: "棒", titleCircle: "円",
+            stick: "棒", circle: "円", tapStick: "棒をタップ", tapCircle: "円をタップ",
+            hangulCaption: "ハングル・한글",
+            openingAria: "ハングルは棒と円、たった2つの形でできています。",
+            seeItBuild: "組み立ててみよう",
+            sampleAria: "見てください。棒が曲がってㄱになり、円と棒で아ができ、合わせると가になります。",
+            firstVowels: "まず母音",
+            crossAria: "まず母音です。上はㅗ 오、下はㅜ 우、左はㅓ 어、右はㅏ 아です。",
+            whatsMissing: "何が足りない？", readIt: "読んでみよう",
+            drawingBoard: "描画ボード。光る線を描くか、Enterキーで自動的に描きます。",
+            letterBeingBuilt: "組み立て中の文字", phraseBeingBuilt: "組み立て中の言葉",
+            sayIt: "言ってみよう", draw: "描く", finalLine: "2つの形で、読めるようになった。",
+            allLetters: "作ったすべての文字", allPhrases: "作ったすべての言葉",
+            hearIt: "音を聞く", startOver: "この文字を最初から",
+            drawStick: "棒を描く", drawCircle: "円を描く",
+            showHow: "描き方を見せる", play: "始める", skip: "スキップ", again: "もう一度",
+            continueLabel: "続ける", pageNav: "ページナビゲーション",
+            previous: "前へ", next: "次へ",
+            previousAria: "前のページへ", nextAria: "次のページへ",
+            letterMap: "文字マップ", closeMap: "文字マップを閉じる",
+            boss: "ボス", endSection1: "セクション1の最後", bossWord: "ボス",
+            sections: [
+              ["原理", "形は2つだけ。"],
+              ["組み合わせ", "子音は同じ。母音が向きを変える。"],
+              ["母音を増やす", "短い棒をもう1本。"],
+              ["下段", "同じ形が下へ。"],
+              ["読む", "初めての音節。本物の言葉。"]
+            ],
+            notes: { UP: "上", DOWN: "下", LEFT: "左", RIGHT: "右", BEND: "曲げる",
+              CORNER: "角", BOX: "箱", ROOF: "屋根", CIRCLE: "円", STACK: "重ねる",
+              "ONE MORE": "もう1本", "THE PATH": "道", "TWO WALLS": "2つの壁",
+              "ROOF + LINE": "屋根＋線", SPLIT: "分ける" },
+            diagrams: {
+              matrixKicker: "表", matrixLine: "子音は同じ。母音が向きを変える。",
+              shortKicker: "短い棒をもう1本", shortLine: "短い棒2本：야・여・요・유（ya・yeo・yo・yu）。",
+              bottomKicker: "받침・下段", bottomLine: "新しい文字じゃない。同じ形が下へ移るだけ。"
+            },
+            meanings: { "한글": "ハングル", "감사합니다": "ありがとうございます", "사랑해요": "愛しています", "잘 자요": "おやすみなさい" },
+            opening: [
+              { html: 'ハングルは、<br>たった<span class="hl-two">2つの形</span>でできています。', sub: "", say: "ハングルは、たった2つの形でできています。", dur: 4400 },
+              { html: '<span class="hl-stick">棒</span>。', sub: "", say: "棒。", dur: 2200, shape: "stick" },
+              { html: 'そして、<span class="hl-circle">円</span>。', sub: "", say: "そして、円。", dur: 2500, shape: "circle" },
+              { html: '棒 <span class="amp">&amp;</span> 円', sub: "それだけでいい。", say: "棒と円。それだけでいい。", dur: 4400, celebrate: true }
+            ],
+            crossLeadDisplay: "上・下・左・右",
+            crossLeadSay: "まず母音です。上、下、左、右。",
+            directions: { up: ["上", "上"], down: ["下", "下"], left: ["左", "左"], right: ["右", "右"] },
+            yourTurn: "あなたの番",
+            drawLetter: "文字{glyph}を描く", choose: "{glyph}を選ぶ",
+            drawSyllable: "{glyph}を描く",
+            traceAria: "ここに{glyph}を描くか、Enterキーで自動的に完成させます。",
+            plus: "＋", makes: "→",
+            sectionAria: "セクション{section}、{title}",
+            playAria: "{kind} {glyph}（{roman}）を始める",
+            kinds: { phrase: "言葉", predict: "予測", letter: "文字" }
+          },
+          zh: {
+            metaTitle: "竖线与圆 — 用两种形状学谚文",
+            metaDescription: "谚文只由一根竖线（ㅣ）和一个圆（ㅇ）组成。边画边学，从十字元音 오·우·어·아 到辅音和音节，一步一步来。",
+            language: "语言", openMap: "打开字母地图", lettersBuilt: "已拼出的字母",
+            starsEarned: "获得的星星", soundOff: "关闭声音", soundOn: "打开声音",
+            caption: "谚文 · 两种形状", titleStick: "竖线", titleCircle: "圆",
+            stick: "竖线", circle: "圆", tapStick: "点一下竖线", tapCircle: "点一下圆",
+            hangulCaption: "谚文 · 한글",
+            openingAria: "谚文只由两种形状组成：一根竖线和一个圆。",
+            seeItBuild: "看它拼出来",
+            sampleAria: "看：一根竖线弯成ㄱ，圆和竖线拼成아，合起来就是가。",
+            firstVowels: "先学元音",
+            crossAria: "先学元音：上 ㅗ 오，下 ㅜ 우，左 ㅓ 어，右 ㅏ 아。",
+            whatsMissing: "缺了什么？", readIt: "读一读",
+            drawingBoard: "画板。画出发光的笔画，或按回车键自动画出。",
+            letterBeingBuilt: "正在拼的字母", phraseBeingBuilt: "正在拼的词",
+            sayIt: "说一说", draw: "画", finalLine: "两种形状，你已经能读了。",
+            allLetters: "你拼出的所有字母", allPhrases: "你拼出的所有词",
+            hearIt: "听发音", startOver: "重新开始这个字母",
+            drawStick: "画一根竖线", drawCircle: "画一个圆",
+            showHow: "给我看怎么画", play: "开始", skip: "跳过", again: "再来一次",
+            continueLabel: "继续", pageNav: "页面导航",
+            previous: "上一页", next: "下一页",
+            previousAria: "去上一页", nextAria: "去下一页",
+            letterMap: "字母地图", closeMap: "关闭字母地图",
+            boss: "大关卡", endSection1: "第1部分结尾", bossWord: "大关卡",
+            sections: [
+              ["原理", "只有两种形状。"],
+              ["组合", "辅音不变，元音转向。"],
+              ["更多元音", "再加一根短线。"],
+              ["下层", "同样的形状，移到下面。"],
+              ["阅读", "没见过的音节，真实的词。"]
+            ],
+            notes: { UP: "上", DOWN: "下", LEFT: "左", RIGHT: "右", BEND: "弯折",
+              CORNER: "拐角", BOX: "方框", ROOF: "屋顶", CIRCLE: "圆", STACK: "叠加",
+              "ONE MORE": "再加一根", "THE PATH": "路径", "TWO WALLS": "两面墙",
+              "ROOF + LINE": "屋顶＋横线", SPLIT: "分开" },
+            diagrams: {
+              matrixKicker: "表格", matrixLine: "辅音不变，元音转向。",
+              shortKicker: "再加一根短线", shortLine: "两根短线：야·여·요·유（ya·yeo·yo·yu）。",
+              bottomKicker: "받침 · 下层", bottomLine: "不是新字母，只是同样的形状移到下面。"
+            },
+            meanings: { "한글": "谚文", "감사합니다": "谢谢", "사랑해요": "我爱你", "잘 자요": "晚安" },
+            opening: [
+              { html: '谚文只由<br><span class="hl-two">两种形状</span>组成。', sub: "", say: "谚文只由两种形状组成。", dur: 4400 },
+              { html: '一根<span class="hl-stick">竖线</span>。', sub: "", say: "一根竖线。", dur: 2200, shape: "stick" },
+              { html: '还有一个<span class="hl-circle">圆</span>。', sub: "", say: "还有一个圆。", dur: 2500, shape: "circle" },
+              { html: '竖线 <span class="amp">&amp;</span> 圆', sub: "这就够了。", say: "竖线和圆。这就够了。", dur: 4400, celebrate: true }
+            ],
+            crossLeadDisplay: "上 · 下 · 左 · 右",
+            crossLeadSay: "先学元音。上，下，左，右。",
+            directions: { up: ["上", "上"], down: ["下", "下"], left: ["左", "左"], right: ["右", "右"] },
+            yourTurn: "轮到你了",
+            drawLetter: "画字母{glyph}", choose: "选择{glyph}",
+            drawSyllable: "画{glyph}",
+            traceAria: "在这里画{glyph}，或按回车键自动完成。",
+            plus: "加", makes: "变成",
+            sectionAria: "第{section}部分，{title}",
+            playAria: "开始{kind} {glyph}，{roman}",
+            kinds: { phrase: "词", predict: "预测", letter: "字母" }
+          },
+          es: {
+            metaTitle: "Palito y círculo — Aprende hangul con dos formas",
+            metaDescription: "El hangul, el alfabeto coreano, está hecho de solo dos formas: un palito (ㅣ) y un círculo (ㅇ). Aprende a leer y escribir coreano dibujando, desde las vocales en cruz 오·우·어·아 hasta consonantes y sílabas.",
+            language: "Idioma", openMap: "Abrir el mapa de letras", lettersBuilt: "Letras formadas",
+            starsEarned: "Estrellas ganadas", soundOff: "Silenciar", soundOn: "Activar el sonido",
+            caption: "HANGUL · DOS FORMAS", titleStick: "Palito", titleCircle: "Círculo",
+            stick: "PALITO", circle: "CÍRCULO", tapStick: "Toca el palito", tapCircle: "Toca el círculo",
+            hangulCaption: "HANGUL · 한글",
+            openingAria: "El hangul, el alfabeto coreano, está hecho de solo dos formas: un palito y un círculo.",
+            seeItBuild: "MIRA CÓMO SE FORMA",
+            sampleAria: "Mira: un palito se dobla y forma ㄱ, un círculo y unos palitos forman 아, y juntos hacen 가.",
+            firstVowels: "PRIMERO, LAS VOCALES",
+            crossAria: "Primero, las vocales: arriba ㅗ 오, abajo ㅜ 우, izquierda ㅓ 어, derecha ㅏ 아",
+            whatsMissing: "¿QUÉ FALTA?", readIt: "LÉELO",
+            drawingBoard: "Tablero de dibujo. Dibuja el trazo brillante o pulsa Intro para dibujarlo automáticamente.",
+            letterBeingBuilt: "Letra en formación", phraseBeingBuilt: "Palabra en formación",
+            sayIt: "DILO", draw: "DIBUJA", finalLine: "Dos formas. Ya puedes leerlo.",
+            allLetters: "Todas las letras que formaste", allPhrases: "Todas las palabras que formaste",
+            hearIt: "Escúchalo", startOver: "Empezar esta letra de nuevo",
+            drawStick: "Dibuja un palito", drawCircle: "Dibuja un círculo",
+            showHow: "Muéstrame cómo dibujarlo", play: "JUGAR", skip: "SALTAR", again: "OTRA VEZ",
+            continueLabel: "CONTINUAR", pageNav: "Navegación de páginas",
+            previous: "ANTERIOR", next: "SIGUIENTE",
+            previousAria: "Ir a la página anterior", nextAria: "Ir a la página siguiente",
+            letterMap: "Mapa de letras", closeMap: "Cerrar el mapa de letras",
+            boss: "JEFE", endSection1: "FIN DE LA SECCIÓN 1", bossWord: "jefe",
+            sections: [
+              ["PRINCIPIO", "Dos formas. Nada más."],
+              ["COMBINAR", "La misma consonante. La vocal gira."],
+              ["MÁS VOCALES", "Un palito corto más."],
+              ["ABAJO", "Las mismas formas, abajo."],
+              ["LEER", "Sílabas nuevas. Palabras reales."]
+            ],
+            notes: { UP: "ARRIBA", DOWN: "ABAJO", LEFT: "IZQUIERDA", RIGHT: "DERECHA", BEND: "DOBLA",
+              CORNER: "ESQUINA", BOX: "CAJA", ROOF: "TECHO", CIRCLE: "CÍRCULO", STACK: "APILA",
+              "ONE MORE": "UNO MÁS", "THE PATH": "EL CAMINO", "TWO WALLS": "DOS PAREDES",
+              "ROOF + LINE": "TECHO + LÍNEA", SPLIT: "DIVIDE" },
+            diagrams: {
+              matrixKicker: "LA MATRIZ", matrixLine: "La misma consonante. La vocal gira.",
+              shortKicker: "UN PALITO CORTO MÁS", shortLine: "Dos palitos cortos: ya, yeo, yo, yu.",
+              bottomKicker: "받침 · ABAJO", bottomLine: "No son letras nuevas. Las mismas formas bajan."
+            },
+            meanings: { "한글": "Hangul", "감사합니다": "gracias", "사랑해요": "te quiero", "잘 자요": "buenas noches" },
+            opening: [
+              { html: 'El hangul, el alfabeto coreano,<br>está hecho de solo <span class="hl-two">dos formas</span>.', sub: "", say: "El hangul, el alfabeto coreano, está hecho de solo dos formas.", dur: 5000 },
+              { html: 'Un <span class="hl-stick">palito</span>.', sub: "", say: "Un palito.", dur: 2200, shape: "stick" },
+              { html: 'Y un <span class="hl-circle">círculo</span>.', sub: "", say: "Y un círculo.", dur: 2500, shape: "circle" },
+              { html: 'Palito <span class="amp">&amp;</span> Círculo', sub: "Eso es todo lo que necesitas.", say: "Palito y círculo. Eso es todo lo que necesitas.", dur: 5000, celebrate: true }
+            ],
+            crossLeadDisplay: "ARRIBA · ABAJO · IZQUIERDA · DERECHA",
+            crossLeadSay: "Primero, las vocales. Arriba, abajo, izquierda, derecha.",
+            directions: { up: ["ARRIBA", "Arriba"], down: ["ABAJO", "Abajo"], left: ["IZQUIERDA", "Izquierda"], right: ["DERECHA", "Derecha"] },
+            yourTurn: "TU TURNO",
+            drawLetter: "Dibuja la letra {glyph}", choose: "Elige {glyph}",
+            drawSyllable: "Dibuja {glyph}",
+            traceAria: "Dibuja {glyph} aquí o pulsa Intro para completarlo automáticamente.",
+            plus: "más", makes: "forma",
+            sectionAria: "Sección {section}, {title}",
+            playAria: "Jugar {kind} {glyph}, {roman}",
+            kinds: { phrase: "la palabra", predict: "la predicción", letter: "la letra" }
+          },
+          pt: {
+            metaTitle: "Palito e círculo — Aprenda hangul com duas formas",
+            metaDescription: "O hangul, o alfabeto coreano, é feito de apenas duas formas: um palito (ㅣ) e um círculo (ㅇ). Aprenda a ler e escrever coreano desenhando, das vogais em cruz 오·우·어·아 às consoantes e sílabas.",
+            language: "Idioma", openMap: "Abrir o mapa de letras", lettersBuilt: "Letras formadas",
+            starsEarned: "Estrelas ganhas", soundOff: "Desligar o som", soundOn: "Ligar o som",
+            caption: "HANGUL · DUAS FORMAS", titleStick: "Palito", titleCircle: "Círculo",
+            stick: "PALITO", circle: "CÍRCULO", tapStick: "Toque no palito", tapCircle: "Toque no círculo",
+            hangulCaption: "HANGUL · 한글",
+            openingAria: "O hangul, o alfabeto coreano, é feito de apenas duas formas: um palito e um círculo.",
+            seeItBuild: "VEJA COMO SE FORMA",
+            sampleAria: "Veja: um palito se dobra e forma ㄱ, um círculo e palitos formam 아, e juntos fazem 가.",
+            firstVowels: "PRIMEIRO, AS VOGAIS",
+            crossAria: "Primeiro, as vogais: cima ㅗ 오, baixo ㅜ 우, esquerda ㅓ 어, direita ㅏ 아",
+            whatsMissing: "O QUE FALTA?", readIt: "LEIA",
+            drawingBoard: "Quadro de desenho. Desenhe o traço brilhante ou pressione Enter para desenhar automaticamente.",
+            letterBeingBuilt: "Letra sendo formada", phraseBeingBuilt: "Palavra sendo formada",
+            sayIt: "FALE", draw: "DESENHE", finalLine: "Duas formas. Você já consegue ler.",
+            allLetters: "Todas as letras que você formou", allPhrases: "Todas as palavras que você formou",
+            hearIt: "Ouvir", startOver: "Recomeçar esta letra",
+            drawStick: "Desenhe um palito", drawCircle: "Desenhe um círculo",
+            showHow: "Mostre como desenhar", play: "JOGAR", skip: "PULAR", again: "DE NOVO",
+            continueLabel: "CONTINUAR", pageNav: "Navegação de páginas",
+            previous: "ANTERIOR", next: "PRÓXIMO",
+            previousAria: "Ir para a página anterior", nextAria: "Ir para a próxima página",
+            letterMap: "Mapa de letras", closeMap: "Fechar o mapa de letras",
+            boss: "CHEFE", endSection1: "FIM DA SEÇÃO 1", bossWord: "chefe",
+            sections: [
+              ["PRINCÍPIO", "Duas formas. Só isso."],
+              ["COMBINAR", "A mesma consoante. A vogal gira."],
+              ["MAIS VOGAIS", "Mais um palito curto."],
+              ["EMBAIXO", "As mesmas formas, embaixo."],
+              ["LER", "Sílabas novas. Palavras de verdade."]
+            ],
+            notes: { UP: "CIMA", DOWN: "BAIXO", LEFT: "ESQUERDA", RIGHT: "DIREITA", BEND: "DOBRA",
+              CORNER: "CANTO", BOX: "CAIXA", ROOF: "TELHADO", CIRCLE: "CÍRCULO", STACK: "EMPILHA",
+              "ONE MORE": "MAIS UM", "THE PATH": "O CAMINHO", "TWO WALLS": "DUAS PAREDES",
+              "ROOF + LINE": "TELHADO + LINHA", SPLIT: "DIVIDE" },
+            diagrams: {
+              matrixKicker: "A MATRIZ", matrixLine: "A mesma consoante. A vogal gira.",
+              shortKicker: "MAIS UM PALITO CURTO", shortLine: "Dois palitos curtos: ya, yeo, yo, yu.",
+              bottomKicker: "받침 · EMBAIXO", bottomLine: "Não são letras novas. As mesmas formas descem."
+            },
+            meanings: { "한글": "Hangul", "감사합니다": "obrigado", "사랑해요": "eu te amo", "잘 자요": "boa noite" },
+            opening: [
+              { html: 'O hangul, o alfabeto coreano,<br>é feito de apenas <span class="hl-two">duas formas</span>.', sub: "", say: "O hangul, o alfabeto coreano, é feito de apenas duas formas.", dur: 5000 },
+              { html: 'Um <span class="hl-stick">palito</span>.', sub: "", say: "Um palito.", dur: 2200, shape: "stick" },
+              { html: 'E um <span class="hl-circle">círculo</span>.', sub: "", say: "E um círculo.", dur: 2500, shape: "circle" },
+              { html: 'Palito <span class="amp">&amp;</span> Círculo', sub: "É só isso que você precisa.", say: "Palito e círculo. É só isso que você precisa.", dur: 5000, celebrate: true }
+            ],
+            crossLeadDisplay: "CIMA · BAIXO · ESQUERDA · DIREITA",
+            crossLeadSay: "Primeiro, as vogais. Cima, baixo, esquerda, direita.",
+            directions: { up: ["CIMA", "Cima"], down: ["BAIXO", "Baixo"], left: ["ESQUERDA", "Esquerda"], right: ["DIREITA", "Direita"] },
+            yourTurn: "SUA VEZ",
+            drawLetter: "Desenhe a letra {glyph}", choose: "Escolha {glyph}",
+            drawSyllable: "Desenhe {glyph}",
+            traceAria: "Desenhe {glyph} aqui ou pressione Enter para completar automaticamente.",
+            plus: "mais", makes: "forma",
+            sectionAria: "Seção {section}, {title}",
+            playAria: "Jogar {kind} {glyph}, {roman}",
+            kinds: { phrase: "a palavra", predict: "a previsão", letter: "a letra" }
+          }
+        };
+        function primaryLang(tag) {
+          return String(tag || "").toLowerCase().split("-")[0];
+        }
+        function detectLanguage() {
+          try {
+            var stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+            if (SUPPORTED_LANGS.indexOf(stored) !== -1) return stored;
+          } catch (e) { /* storage may be unavailable */ }
+          var tags = (navigator.languages && navigator.languages.length)
+            ? navigator.languages : [navigator.language];
+          for (var i = 0; i < tags.length; i++) {
+            var lang = primaryLang(tags[i]);
+            if (SUPPORTED_LANGS.indexOf(lang) !== -1) return lang;
+          }
+          return "en";
+        }
+        var currentLang = detectLanguage();
+        var currentSpeechLang = LANG_LOCALES[currentLang];
+        (function matchSpeechVariant() {
+          var tags = (navigator.languages && navigator.languages.length)
+            ? navigator.languages : [navigator.language];
+          for (var i = 0; i < tags.length; i++) {
+            if (primaryLang(tags[i]) === currentLang && tags[i]) {
+              currentSpeechLang = tags[i];
+              break;
+            }
+          }
+        })();
+        function ui() { return I18N[currentLang] || I18N.en; }
+        function formatText(template, values) {
+          return String(template).replace(/\{(\w+)\}/g, function (m, key) {
+            return values && values[key] != null ? values[key] : m;
+          });
+        }
+        function sectionText(section) {
+          return ui().sections[section - 1] || I18N.en.sections[section - 1];
+        }
+        function noteText(note) {
+          return note ? (ui().notes[note] || note) : "";
+        }
+        function meaningText(stage) {
+          return ui().meanings[stage.glyph] || stage.meaning || "";
+        }
+        function diagramText(stage) {
+          var d = ui().diagrams;
+          if (stage.section === 2) return [d.matrixKicker, d.matrixLine];
+          if (stage.section === 3) return [d.shortKicker, d.shortLine];
+          if (stage.section === 4) return [d.bottomKicker, d.bottomLine];
+          return [stage.kicker, stage.line];
+        }
+
 
         /* ---------- Shape artwork: pure stick & circle, no faces ---------- */
         function stickSVG() {
@@ -1833,7 +2234,7 @@
           var s = stageAt(i);
           if (!s) return "";
           var inSec = STAGES.filter(function (x) { return x.section === s.section; });
-          return s.section + " " + SECTIONS[s.section - 1].title + " · " +
+          return s.section + " " + sectionText(s.section)[0] + " · " +
             (inSec.indexOf(s) + 1) + "/" + inSec.length;
         }
 
@@ -2022,19 +2423,34 @@
             });
           } catch (e) { /* speech is a bonus */ }
         }
-        /* "Up … 오 …" — the English direction, a long pause, then the vowel
+        function findVoice(lang) {
+          if (!("speechSynthesis" in window)) return null;
+          var voices = window.speechSynthesis.getVoices();
+          var wanted = String(lang || "").replace("_", "-").toLowerCase();
+          var primary = primaryLang(wanted);
+          var fallback = null;
+          for (var i = 0; i < voices.length; i++) {
+            var voiceLang = (voices[i].lang || "").replace("_", "-").toLowerCase();
+            if (voiceLang === wanted) return voices[i];
+            if (!fallback && primaryLang(voiceLang) === primary) fallback = voices[i];
+          }
+          return fallback;
+        }
+        /* "Up … 오 …" — the direction in the learner's language, a long pause, then the vowel
            it makes, spoken slowly so a single syllable is easy to hear, with
            silence after it before the next direction. The token drops a
            pending vowel if the intro is skipped or moves on. */
         var speakDirToken = 0;
-        function speakDirection(en, ko) {
+        function speakDirection(direction, ko) {
           if (!soundOn || !("speechSynthesis" in window)) return;
           var token = ++speakDirToken;
           try {
             window.speechSynthesis.cancel();
-            var uEn = new SpeechSynthesisUtterance(en);
-            uEn.lang = "en-US";
+            var uEn = new SpeechSynthesisUtterance(direction);
+            uEn.lang = currentSpeechLang;
             uEn.rate = 0.72;
+            var guideVoice = findVoice(currentSpeechLang);
+            if (guideVoice) uEn.voice = guideVoice;
             var uKo = new SpeechSynthesisUtterance(ko);
             uKo.lang = "ko-KR";
             uKo.rate = 0.52;
@@ -2055,9 +2471,9 @@
             uEn.onend = function () { setTimeout(speakKo, PAUSE); };
             uEn.onerror = function () { setTimeout(speakKo, PAUSE); };
             window.speechSynthesis.speak(uEn);
-            /* Some browsers never fire onend. Wait until the English word is
+            /* Some browsers never fire onend. Wait until the direction word is
                really finished, then keep the same pause — queueing the vowel
-               early would play it the instant the English ends, no pause. */
+               early would play it the instant the direction ends, no pause. */
             (function fallback(delay) {
               setTimeout(function () {
                 if (spokeKo || token !== speakDirToken || !soundOn) return;
@@ -2071,7 +2487,7 @@
           } catch (e) { /* speech is a bonus */ }
         }
 
-        /* The opening narration, in English for first-time learners.
+        /* The opening narration, in the learner's selected language.
            Each line gets its own slow utterance; the scene timers leave
            silence after it, so lines never run into each other. */
         function speakOpening(text) {
@@ -2079,18 +2495,12 @@
           try {
             window.speechSynthesis.cancel();
             var u = new SpeechSynthesisUtterance(text);
-            u.lang = "en-US";
+            u.lang = currentSpeechLang;
             u.rate = 0.86;
             u.pitch = 1.02;
             u.volume = 1;
-            var voices = window.speechSynthesis.getVoices();
-            var enVoice = null;
-            for (var i = 0; i < voices.length; i++) {
-              var lang = (voices[i].lang || "").replace("_", "-").toLowerCase();
-              if (lang === "en-us") { enVoice = voices[i]; break; }
-              if (!enVoice && lang.indexOf("en") === 0) enVoice = voices[i];
-            }
-            if (enVoice) u.voice = enVoice;
+            var guideVoice = findVoice(currentSpeechLang);
+            if (guideVoice) u.voice = guideVoice;
             window.speechSynthesis.speak(u);
           } catch (e) { /* speech is a bonus */ }
         }
@@ -2125,8 +2535,8 @@
           breakVowel.className = "break-chip";
           breakResult.className = "break-chip result";
           breakEq.setAttribute("aria-label",
-            bd.consJamo + " " + bd.cons + " plus " + bd.vowelJamo + " " + bd.vowel +
-            " makes " + result);
+            bd.consJamo + " " + bd.cons + " " + ui().plus + " " + bd.vowelJamo + " " + bd.vowel +
+            " " + ui().makes + " " + result);
           breakEq.classList.remove("pop");
           void breakEq.offsetWidth;
           breakEq.classList.add("pop");
@@ -2276,7 +2686,8 @@
           mixResult.textContent = allDone ? lv.glyph : "?";
           mixResult.className = "mix-chip result" + (allDone ? " filled" : "");
           mixEq.setAttribute("aria-label",
-            lv.mix.cons + " plus " + lv.mix.vowel + (allDone ? " makes " + lv.glyph : ""));
+            lv.mix.cons + " " + ui().plus + " " + lv.mix.vowel +
+            (allDone ? " " + ui().makes + " " + lv.glyph : ""));
         }
         /* The row / family this letter belongs to, along the bottom */
         function renderContext() {
@@ -2288,7 +2699,7 @@
             return;
           }
           var html = "";
-          if (lv.note) html += '<span class="ctx-note">' + lv.note + "</span>";
+          if (lv.note) html += '<span class="ctx-note">' + noteText(lv.note) + "</span>";
           if (ctx) {
             ctx.items.forEach(function (item, i) {
               if (item === "+" || item === "→" || item === "↓") {
@@ -2314,7 +2725,7 @@
           for (var i = 0; i < step; i++) html += strokeEl(lv.parts[i].d, lv.parts[i].cls);
           letterSvg.innerHTML = html;
           demoEl = null;
-          letterSvg.setAttribute("aria-label", "Draw the letter " + lv.glyph);
+          letterSvg.setAttribute("aria-label", formatText(ui().drawLetter, { glyph: lv.glyph }));
           if (step < lv.parts.length) {
             var guidePaths = letterSvg.querySelectorAll("path");
             if (guidePaths[step]) {
@@ -2365,10 +2776,10 @@
         }
         function setupPhrase() {
           var ph = currentItem();
-          phraseMeaning.textContent = ph.meaning;
+          phraseMeaning.textContent = meaningText(ph);
           phraseCaption.innerHTML = ph.boss
-            ? '<span class="kr">★ BOSS</span> · END OF SECTION 1'
-            : 'SAY IT · <span class="kr">말해요</span>';
+            ? '<span class="kr">★ ' + ui().boss + '</span> · ' + ui().endSection1
+            : ui().sayIt + ' · <span class="kr">말해요</span>';
           phraseBoard.classList.remove("celebrate");
           updatePill(ph.boss ? "★" : "→");
           renderSlots(false);
@@ -2376,8 +2787,9 @@
         }
         function setupSection() {
           var sec = SECTIONS[currentItem().section - 1];
-          sectionTitle.textContent = sec.title;
-          sectionLine.textContent = sec.line;
+          var localizedSection = sectionText(sec.n);
+          sectionTitle.textContent = localizedSection[0];
+          sectionLine.textContent = localizedSection[1];
           sectionPreview.innerHTML = sec.preview.map(function (g) {
             return "<span>" + g + "</span>";
           }).join("") + (sec.boss
@@ -2386,8 +2798,9 @@
         }
         function setupDiagram() {
           var st = currentItem();
-          diagramKicker.textContent = st.kicker;
-          diagramLine.textContent = st.line;
+          var localizedDiagram = diagramText(st);
+          diagramKicker.textContent = localizedDiagram[0];
+          diagramLine.textContent = localizedDiagram[1];
           diagramRows.innerHTML = st.rows.map(function (row, r) {
             var cells = row.cells.map(function (cell) {
               if (cell === "+" || cell === "→" || cell === "↓") {
@@ -2403,7 +2816,7 @@
         }
         function setupPredict() {
           var st = currentItem();
-          predictKicker.textContent = st.read ? "READ IT" : "WHAT’S MISSING?";
+          predictKicker.textContent = st.read ? ui().readIt : ui().whatsMissing;
           updatePill("?");
           if (st.grid) {
             predictBig.hidden = true;
@@ -2425,7 +2838,7 @@
             b.type = "button";
             b.textContent = opt;
             if (st.read) b.className = "roman-opt";
-            b.setAttribute("aria-label", "Choose " + opt);
+            b.setAttribute("aria-label", formatText(ui().choose, { glyph: opt }));
             b.addEventListener("click", function () { choosePredict(b, opt); });
             predictOptions.appendChild(b);
           });
@@ -2598,16 +3011,7 @@
            shapes. A stick. And a circle. Stick and circle. That's all you
            need." The stick drops in on its line, the circle pops in on its
            line, then both jump together before the cross-directions. */
-        var OPENING_LINES = [
-          { html: 'Hangul, the Korean alphabet,<br>is made of only <span class="hl-two">two shapes</span>.',
-            sub: "", say: "Hangul, the Korean alphabet, is made of only two shapes.", dur: 4400 },
-          { html: 'A <span class="hl-stick">stick</span>.',
-            sub: "", say: "A stick.", dur: 2200, shape: "stick" },
-          { html: 'And a <span class="hl-circle">circle</span>.',
-            sub: "", say: "And a circle.", dur: 2500, shape: "circle" },
-          { html: 'Stick <span class="amp">&amp;</span> Circle',
-            sub: "That’s all you need.", say: "Stick and circle. That's all you need.", dur: 4400, celebrate: true }
-        ];
+        function openingLines() { return ui().opening; }
         function openingAt(ms, fn) { openingTimers.push(setTimeout(fn, ms)); }
         function stopOpening() {
           openingTimers.forEach(function (t) { clearTimeout(t); });
@@ -2640,7 +3044,7 @@
           /* Each line is given room to be spoken slowly, plus silence
              after it, before the next shape appears. */
           var t = reduced ? 150 : 250;
-          OPENING_LINES.forEach(function (line, i) {
+          openingLines().forEach(function (line, i) {
             openingAt(t, function () {
               if (!openingPlaying) return;
               openingLine.innerHTML = line.html;
@@ -2760,13 +3164,13 @@
            stick, then the short stick pointing that way — while its sound
            is heard: up ㅗ 오, down ㅜ 우, left ㅓ 어, right ㅏ 아. */
         var CROSS_DIRS = [
-          { arrow: "↑", word: "UP", say: "Up", glyph: "오", roman: "o",
+          { key: "up", arrow: "↑", glyph: "오", roman: "o",
             long: [155, 300, 365, 300], short: [260, 300, 260, 205], head: "238,202 260,176 282,202" },
-          { arrow: "↓", word: "DOWN", say: "Down", glyph: "우", roman: "u",
+          { key: "down", arrow: "↓", glyph: "우", roman: "u",
             long: [155, 220, 365, 220], short: [260, 220, 260, 315], head: "238,318 260,344 282,318" },
-          { arrow: "←", word: "LEFT", say: "Left", glyph: "어", roman: "eo",
+          { key: "left", arrow: "←", glyph: "어", roman: "eo",
             long: [300, 155, 300, 365], short: [300, 260, 205, 260], head: "202,238 176,260 202,282" },
-          { arrow: "→", word: "RIGHT", say: "Right", glyph: "아", roman: "a",
+          { key: "right", arrow: "→", glyph: "아", roman: "a",
             long: [220, 155, 220, 365], short: [220, 260, 315, 260], head: "318,238 344,260 318,282" }
         ];
         function crossAt(ms, fn) { crossTimers.push(setTimeout(fn, ms)); }
@@ -2837,9 +3241,9 @@
              Up, down, left, right." Then each direction gets room for
              "Up … 오 …" to finish before the next starts. */
           crossWordRow.classList.add("lead");
-          setCrossWord("", "UP · DOWN · LEFT · RIGHT", "", "");
+          setCrossWord("", ui().crossLeadDisplay, "", "");
           crossAt(200, function () {
-            if (crossPlaying) speakOpening("First, the vowels. Up, down, left, right.");
+            if (crossPlaying) speakOpening(ui().crossLeadSay);
           });
           var lead = 3900;
           var stepDur = 4600;
@@ -2856,10 +3260,10 @@
               crossEl.classList.add("beat");
               crossWordRow.classList.remove("lead");
               buildCrossGlyph(dir); /* ㅗ itself, big in the centre */
-              setCrossWord(dir.arrow, dir.word, dir.glyph, dir.roman);
+              setCrossWord(dir.arrow, ui().directions[dir.key][0], dir.glyph, dir.roman);
               /* No chime here: it sat on top of the spoken word and masked
                  the vowel. Speech alone, with silence around it. */
-              speakDirection(dir.say, dir.glyph);
+              speakDirection(ui().directions[dir.key][1], dir.glyph);
             });
             /* the finished glyph pops just as its vowel sound lands */
             crossAt(lead + i * stepDur + 1550, function () {
@@ -2879,7 +3283,7 @@
             crossCenter.classList.remove("pulse");
             void crossCenter.getBoundingClientRect();
             crossCenter.classList.add("pulse");
-            setCrossWord("✎", "YOUR TURN", "오", "o");
+            setCrossWord("✎", ui().yourTurn, "오", "o");
             [523, 659, 784].forEach(function (f, i) { tone(f, i * 0.11, 0.34, "sine", 0.16); });
             react(mascotStick, "jump");
             react(mascotCircle, "jump");
@@ -2919,7 +3323,7 @@
           phraseBoard.classList.add("celebrate");
           badge.classList.toggle("phrase", isPhraseLevel(level));
           badgeGlyph.textContent = lv.glyph;
-          badgeRoman.textContent = isPhraseLevel(level) ? lv.roman + " · " + lv.meaning : lv.roman;
+          badgeRoman.textContent = isPhraseLevel(level) ? lv.roman + " · " + meaningText(lv) : lv.roman;
           badge.hidden = false;
           requestAnimationFrame(function () { badge.classList.add("show"); });
           showTray("complete");
@@ -3132,13 +3536,13 @@
             var syl = currentItem().syllables[Math.min(step, totalSteps() - 1)][0];
             cueShape.textContent = syl;
             cueShape.className = "cue-shape c-syllable";
-            drawCue.setAttribute("aria-label", "Draw " + syl);
+            drawCue.setAttribute("aria-label", formatText(ui().drawSyllable, { glyph: syl }));
           } else if (isDrawLevel(level)) {
             var part = currentItem().parts[Math.min(step, currentItem().parts.length - 1)];
             cueShape.textContent = part.type === "circle" ? "ㅇ" : "ㅣ";
             cueShape.className = "cue-shape " +
               (part.type === "circle" ? "c-circle" : part.cls === "s-short" ? "c-short" : "c-stick");
-            drawCue.setAttribute("aria-label", part.type === "circle" ? "Draw a circle" : "Draw a stick");
+            drawCue.setAttribute("aria-label", part.type === "circle" ? ui().drawCircle : ui().drawStick);
           }
         }
 
@@ -3272,7 +3676,7 @@
           traceGlyph.style.opacity = "0.13";
           tracePad.classList.remove("good");
           tracePad.setAttribute("aria-label",
-            "Draw " + syl + " here, or press Enter to complete it automatically.");
+            formatText(ui().traceAria, { glyph: syl }));
           buildTraceMask(syl);
           updateCue();
           /* 비티에스: hear ㅂ 브~ ㅣ 이~ 비~ while writing 비 big */
@@ -3413,7 +3817,7 @@
         btnSound.addEventListener("click", function () {
           soundOn = !soundOn;
           btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false");
-          btnSound.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+          btnSound.setAttribute("aria-label", soundOn ? ui().soundOff : ui().soundOn);
           var waves = btnSound.querySelectorAll(".wave");
           for (var i = 0; i < waves.length; i++) waves[i].style.opacity = soundOn ? "1" : "0.18";
           if (!soundOn) {
@@ -3433,7 +3837,7 @@
               lastSection = lv.section;
               var lab = document.createElement("div");
               lab.className = "map-label";
-              lab.textContent = lv.section + " · " + SECTIONS[lv.section - 1].title;
+              lab.textContent = lv.section + " · " + sectionText(lv.section)[0];
               mapGrid.appendChild(lab);
             }
             if (lv.kind === "opening" || lv.kind === "sample" || lv.kind === "cross" ||
@@ -3444,17 +3848,20 @@
             b.className = (wide ? "wide " : "") + (i === level ? "current" : "");
             if (lv.kind === "section") {
               var sec = SECTIONS[lv.section - 1];
-              b.setAttribute("aria-label", "Section " + sec.n + ", " + sec.title);
-              b.innerHTML = '<span class="g">' + sec.n + " " + sec.title + '</span>' +
-                '<span class="r">' + sec.line + "</span>";
+              var mapSection = sectionText(sec.n);
+              b.setAttribute("aria-label", formatText(ui().sectionAria,
+                { section: sec.n, title: mapSection[0] }));
+              b.innerHTML = '<span class="g">' + sec.n + " " + mapSection[0] + '</span>' +
+                '<span class="r">' + mapSection[1] + "</span>";
             } else {
-              b.setAttribute("aria-label", "Play " +
-                (lv.kind === "phrase" ? "phrase " : lv.kind === "predict" ? "prediction " : "letter ") +
-                lv.glyph + ", " + lv.roman);
+              b.setAttribute("aria-label", formatText(ui().playAria, {
+                kind: ui().kinds[lv.kind] || ui().kinds.letter,
+                glyph: lv.glyph, roman: lv.roman
+              }));
               b.innerHTML =
                 (done[i] ? '<span class="done-star" aria-hidden="true">★</span>' : "") +
                 '<span class="g">' + (lv.boss ? "★ " : "") + lv.glyph + '</span>' +
-                '<span class="r">' + lv.roman + (lv.boss ? " · boss" : "") + "</span>";
+                '<span class="r">' + lv.roman + (lv.boss ? " · " + ui().bossWord : "") + "</span>";
             }
             b.addEventListener("click", function () {
               ensureAudio();
@@ -3478,6 +3885,130 @@
         });
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape") mapEl.hidden = true;
+        });
+
+
+        /* ---------- Language UI ---------- */
+        var languageSelect = document.getElementById("language-select");
+        function setText(id, text) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = text;
+        }
+        function setAria(id, text) {
+          var el = document.getElementById(id);
+          if (el) el.setAttribute("aria-label", text);
+        }
+        function applyLanguage() {
+          var text = ui();
+          document.documentElement.lang = currentLang === "zh" ? "zh-CN" : currentLang;
+          document.title = text.metaTitle;
+          var description = document.querySelector('meta[name="description"]');
+          if (description) description.setAttribute("content", text.metaDescription);
+          languageSelect.value = currentLang;
+          languageSelect.setAttribute("aria-label", text.language);
+          setAria("btn-map", text.openMap);
+          setAria("progress", text.lettersBuilt);
+          setAria("stars", text.starsEarned);
+          setAria("btn-sound", soundOn ? text.soundOff : text.soundOn);
+          setText("intro-caption", text.caption);
+          document.getElementById("intro-title").innerHTML =
+            text.titleStick + ' <span class="amp">&amp;</span> ' + text.titleCircle;
+          document.getElementById("duo-stick-label").innerHTML =
+            text.stick + ' <span class="kr-stick">ㅣ</span>';
+          document.getElementById("duo-circle-label").innerHTML =
+            text.circle + ' <span class="kr-circle">ㅇ</span>';
+          setAria("duo-stick", text.tapStick);
+          setAria("duo-circle", text.tapCircle);
+          setText("opening-caption", text.hangulCaption);
+          setAria("opening-intro", text.openingAria);
+          document.getElementById("opening-stick-label").innerHTML =
+            text.stick + ' <span class="kr-stick">ㅣ</span>';
+          document.getElementById("opening-circle-label").innerHTML =
+            text.circle + ' <span class="kr-circle">ㅇ</span>';
+          setText("sample-caption", text.seeItBuild);
+          setAria("sample-intro", text.sampleAria);
+          setText("cross-caption", text.firstVowels);
+          setAria("cross-intro", text.crossAria);
+          setAria("board", text.drawingBoard);
+          setAria("letter-svg", text.letterBeingBuilt);
+          setAria("slots", text.phraseBeingBuilt);
+          setText("draw-hint-label", text.draw);
+          setText("final-line", text.finalLine);
+          setAria("parade", text.allLetters);
+          setAria("parade-phrases", text.allPhrases);
+          setAria("btn-say", text.hearIt);
+          setAria("btn-reset", text.startOver);
+          setAria("btn-show", text.showHow);
+          setText("cue-label", text.draw);
+          setText("btn-play-label", text.play);
+          setText("btn-skip-label", text.skip);
+          setText("btn-replay-label", text.again);
+          setText("btn-continue-label", text.continueLabel);
+          setAria("page-nav", text.pageNav);
+          setText("btn-prev-label", text.previous);
+          setText("btn-next-label", text.next);
+          setAria("btn-prev", text.previousAria);
+          setAria("btn-next", text.nextAria);
+          setAria("map", text.letterMap);
+          setAria("btn-map-close", text.closeMap);
+        }
+        function refreshLocalizedStage() {
+          if (level < 0 || level >= TOTAL) return;
+          var st = currentItem();
+          if (!st) return;
+          if (st.kind === "opening" || st.kind === "cross") {
+            goLevel(level); /* restart narration in the new language */
+            return;
+          }
+          updatePill(levelDir.textContent || "");
+          if (st.kind === "section") setupSection();
+          else if (st.kind === "diagram") setupDiagram();
+          else if (st.kind === "predict") {
+            var wasDone = step >= 1;
+            setupPredict();
+            if (wasDone) {
+              var missing = predictGrid.querySelector(".predict-cell.missing");
+              if (missing) {
+                missing.textContent = st.glyph;
+                missing.className = "predict-cell filled";
+              }
+              Array.prototype.forEach.call(predictOptions.children, function (b) {
+                b.disabled = true;
+                if (b.textContent === st.answer) b.classList.add("right");
+              });
+            }
+          } else if (st.kind === "phrase") {
+            phraseMeaning.textContent = meaningText(st);
+            phraseCaption.innerHTML = st.boss
+              ? '<span class="kr">★ ' + ui().boss + '</span> · ' + ui().endSection1
+              : ui().sayIt + ' · <span class="kr">말해요</span>';
+            updateBreakEq();
+            if (step < totalSteps()) {
+              tracePad.setAttribute("aria-label", formatText(ui().traceAria, {
+                glyph: st.syllables[step][0]
+              }));
+            }
+            updateCue();
+          } else if (st.kind === "draw") {
+            renderLevel(false);
+            renderContext();
+          }
+          if (!badge.hidden) {
+            badgeRoman.textContent = isPhraseLevel(level)
+              ? st.roman + " · " + meaningText(st) : st.roman;
+          }
+          if (!mapEl.hidden) renderMap();
+        }
+        languageSelect.addEventListener("change", function () {
+          var next = languageSelect.value;
+          if (SUPPORTED_LANGS.indexOf(next) === -1) return;
+          currentLang = next;
+          currentSpeechLang = LANG_LOCALES[currentLang];
+          try { window.localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (e) {}
+          cancelBreakdown();
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          applyLanguage();
+          refreshLocalizedStage();
         });
 
         /* ---------- Final parade ---------- */
@@ -3504,6 +4035,7 @@
           paradeCount++;
         });
 
+        applyLanguage();
         updateHud();
         goIntro();
       })();
