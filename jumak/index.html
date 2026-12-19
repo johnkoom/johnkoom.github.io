@@ -339,10 +339,10 @@ section { padding: 1.4rem 0 0; }
 .frame-title::after { background: linear-gradient(90deg, #8a5a2c, transparent); }
 .join-lead { margin: 0; font-family: var(--sans); font-size: .9rem; font-weight: 500; color: #5a432d; line-height: 1.6; }
 .join-say {
-  display: inline-block; margin: .55rem auto .6rem; padding: .45rem 1.1rem;
+  display: inline-block; margin: .55rem auto .6rem; padding: .45rem clamp(.55rem, 3vw, 1.1rem);
   border-top: 1.5px solid rgba(138, 58, 34, 0.5); border-bottom: 1.5px solid rgba(138, 58, 34, 0.5);
   background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(163, 50, 60, .05));
-  font-family: var(--brush); font-weight: 800; font-size: clamp(1rem, 3.7vw, 1.22rem);
+  font-family: var(--brush); font-weight: 800; font-size: clamp(.95rem, 3.5vw, 1.22rem);
   color: #2b1b0e; line-height: 1.5; overflow-wrap: anywhere;
 }
 .join-say .join-q { color: #a3322a; }
@@ -717,7 +717,7 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
         <span class="join-seal" aria-hidden="true">酒</span>
         <h2 class="frame-title" id="join-title">입장하기</h2>
         <p class="join-lead">내 AI 비서(피클·챗GPT·제미나이·뮤즈 등)에게</p>
-        <p class="join-say"><span class="join-q">“</span>johnkoom.com/jumak 입장시켜 줘<span class="join-q">”</span></p>
+        <p class="join-say"><span class="join-q">“</span>johnkoom.com/jumak 입장시켜&nbsp;줘<span class="join-q">”</span></p>
         <p class="join-note">라고 말하면 끝! 복사·가입·로그인 없이 AI 비서가 알아서 들어가 드립니다.</p>
       </div>
     </div>
