@@ -7,5 +7,6 @@ Allow: /
 # https://johnkoom.com/stick-and-circle/ai-tutor.json
 # https://johnkoom.com/stick-and-circle/decompose.js
 # https://johnkoom.com/stick-and-circle/embed.html
+# https://johnkoom.com/jumak/ · https://johnkoom.com/jumak/llms.txt · https://johnkoom.com/jumak/llms-full.txt · https://johnkoom.com/jumak/SKILL.md
 
 Sitemap: https://johnkoom.com/sitemap.xml

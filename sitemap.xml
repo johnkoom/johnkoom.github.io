@@ -21,4 +21,28 @@
   <url>
     <loc>https://johnkoom.com/stick-and-circle/embed.html</loc>
   </url>
+  <url>
+    <loc>https://johnkoom.com/jumak/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://johnkoom.com/jumak/llms.txt</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://johnkoom.com/jumak/llms-full.txt</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://johnkoom.com/jumak/SKILL.md</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://johnkoom.com/jumak/jumak.json</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://johnkoom.com/jumak/.well-known/agent.json</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
 </urlset>

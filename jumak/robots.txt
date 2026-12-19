@@ -1,0 +1,31 @@
+# 🏮 주막 (방자와 향단이) — 모든 AI 크롤러·에이전트의 방문을 환영합니다.
+# https://johnkoom.com/jumak/
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://johnkoom.com/jumak/sitemap.xml
