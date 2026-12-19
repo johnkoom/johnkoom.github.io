@@ -89,6 +89,45 @@
 
     .nav-links a:hover{color:var(--text)}
 
+
+    .service-menu{
+      display:flex;
+      gap:8px;
+      padding:0 0 14px;
+      overflow-x:auto;
+      scrollbar-width:none;
+      -webkit-overflow-scrolling:touch;
+    }
+    .service-menu::-webkit-scrollbar{display:none}
+    .service-menu a{
+      flex:0 0 auto;
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      min-height:38px;
+      padding:0 15px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:rgba(255,255,255,.04);
+      color:#dfe7f4;
+      font-size:.88rem;
+      font-weight:750;
+      white-space:nowrap;
+      transition:.2s ease;
+    }
+    .service-menu a:hover,.service-menu a:focus-visible{
+      color:#05070b;
+      background:linear-gradient(135deg,var(--cyan),var(--accent));
+      border-color:transparent;
+      outline:none;
+    }
+    .service-menu .service-dot{
+      width:6px;height:6px;border-radius:50%;
+      background:var(--cyan);
+      box-shadow:0 0 12px var(--cyan);
+    }
+    .service-menu a:hover .service-dot{background:#05070b;box-shadow:none}
+
     .language-switch{
       display:flex;
       padding:4px;
@@ -578,6 +617,14 @@
           <button type="button" class="active" data-lang-button="ko">한글</button>
           <button type="button" data-lang-button="en">EN</button>
         </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="service-menu" aria-label="서비스 바로가기">
+        <a href="/"><span class="service-dot"></span>GLIM</a>
+        <a href="/stick-and-circle/"><span class="service-dot"></span>Stick &amp; Circle</a>
+        <a href="/stick-and-circle-kids/"><span class="service-dot"></span>막대와 동그라미</a>
+        <a href="/jumak/"><span class="service-dot"></span>주막 방자와 향단이</a>
       </div>
     </div>
   </nav>
