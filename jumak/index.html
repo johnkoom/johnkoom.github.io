@@ -266,6 +266,7 @@ main { flex: 1 0 auto; padding-bottom: .4rem; }
 #yard { padding: .2rem 0 0; }
 .yard-stage { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; }
 .scene { display: block; width: 100%; height: auto; border-radius: 6px; }
+.scene-desktop { border: 1px solid rgba(110, 80, 40, .25); box-shadow: 0 10px 22px rgba(70, 45, 20, .12); }
 .scene-mobile { display: none; }
 .scene-brush { font-family: var(--brush); font-weight: 800; font-size: 17px; fill: #f6dfa8; letter-spacing: .06em; }
 .scene-talk { font-family: var(--serif); font-weight: 600; font-size: 12.6px; fill: #3a2412; }
@@ -444,8 +445,8 @@ section { padding: 1.4rem 0 0; }
   box-shadow: 0 2px 3px rgba(0, 0, 0, .6), inset 0 -1px 2px rgba(0, 0, 0, .45);
 }
 .tack.t1 { left: calc(50% - 0.5px); top: -6px; }
-.tack.t2 { left: 14%; top: 10px; }
-.tack.t3 { right: 14%; top: 10px; }
+.tack.t2 { left: 12%; top: -6px; }
+.tack.t3 { right: 12%; top: -6px; }
 .news-paper .paper-loading { padding: 1.2rem 0; text-align: center; font-family: var(--sans); font-size: .9rem; color: var(--ink-soft); }
 .paper-masthead { text-align: center; padding-bottom: .5rem; border-bottom: 3px double #6b4a26; }
 .paper-topline { display: flex; justify-content: space-between; align-items: center; gap: .4rem .6rem; flex-wrap: wrap; font-family: var(--sans); font-size: .74rem; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
@@ -1334,21 +1335,21 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
         <use href="#sym-table-b" x="590" y="546" width="158" height="77"/>
 
         <!-- 오른쪽 앞 술상 (방자 · 향단이) -->
-        <use href="#sym-bj-b" x="836" y="478" width="122" height="140"/>
-        <g transform="translate(2120,0) scale(-1,1)"><use href="#sym-hd-d" x="1000" y="478" width="120" height="138"/></g>
-        <use href="#sym-table-a" x="894" y="562" width="160" height="78"/>
+        <use href="#sym-bj-b" x="800" y="478" width="122" height="140"/>
+        <g transform="translate(2020,0) scale(-1,1)"><use href="#sym-hd-d" x="950" y="478" width="120" height="138"/></g>
+        <use href="#sym-table-a" x="850" y="562" width="160" height="78"/>
 
         <!-- 입구 팻말 (오른쪽 앞) -->
         <g>
-          <ellipse cx="1126" cy="632" rx="46" ry="8" fill="rgba(70,45,20,.22)"/>
-          <rect x="1120" y="540" width="12" height="90" rx="2" fill="url(#sWoodV)" stroke="#33220f" stroke-width="1.4"/>
-          <g transform="rotate(-2 1126 522)">
-            <rect x="1062" y="498" width="132" height="50" rx="5" fill="#7a5330" stroke="#3a2a1c" stroke-width="2"/>
-            <rect x="1066" y="502" width="124" height="42" rx="3" fill="none" stroke="rgba(30,18,8,.45)" stroke-width="1.4"/>
-            <circle cx="1072" cy="508" r="3" fill="#c2b593"/>
-            <circle cx="1184" cy="508" r="3" fill="#c2b593"/>
-            <text x="1128" y="522" text-anchor="middle" class="scene-brush">주막 입구</text>
-            <path d="M1122 530 L1134 530 L1128 539 Z" fill="#f0c27a"/>
+          <ellipse cx="1136" cy="632" rx="46" ry="8" fill="rgba(70,45,20,.22)"/>
+          <rect x="1130" y="540" width="12" height="90" rx="2" fill="url(#sWoodV)" stroke="#33220f" stroke-width="1.4"/>
+          <g transform="rotate(-2 1136 522)">
+            <rect x="1074" y="498" width="124" height="50" rx="5" fill="#7a5330" stroke="#3a2a1c" stroke-width="2"/>
+            <rect x="1078" y="502" width="116" height="42" rx="3" fill="none" stroke="rgba(30,18,8,.45)" stroke-width="1.4"/>
+            <circle cx="1084" cy="508" r="3" fill="#c2b593"/>
+            <circle cx="1188" cy="508" r="3" fill="#c2b593"/>
+            <text x="1136" y="522" text-anchor="middle" class="scene-brush">주막 입구</text>
+            <path d="M1130 530 L1142 530 L1136 539 Z" fill="#f0c27a"/>
           </g>
         </g>
 
@@ -1366,10 +1367,10 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
           <text x="490" y="290" text-anchor="middle" class="scene-talk">허허, 그 말씀 일리 있사옵니다</text>
         </g>
         <g class="talk t3">
-          <path d="M340 458 L352 476 L366 458 Z" fill="#fdf6e6" stroke="#7a5a34" stroke-width="1.6" stroke-linejoin="round"/>
-          <rect x="322" y="426" width="164" height="34" rx="15" fill="#fdf6e6" stroke="#7a5a34" stroke-width="1.6"/>
-          <rect x="340" y="458" width="28" height="4" fill="#fdf6e6"/>
-          <text x="404" y="448" text-anchor="middle" class="scene-talk">어느 고을 도련님이신가요?</text>
+          <path d="M886 424 L900 443 L914 424 Z" fill="#fdf6e6" stroke="#7a5a34" stroke-width="1.6" stroke-linejoin="round"/>
+          <rect x="838" y="392" width="232" height="34" rx="15" fill="#fdf6e6" stroke="#7a5a34" stroke-width="1.6"/>
+          <rect x="886" y="424" width="28" height="4" fill="#fdf6e6"/>
+          <text x="954" y="414" text-anchor="middle" class="scene-talk">동동주 한 사발 하시지요!</text>
         </g>
       </svg>
 
