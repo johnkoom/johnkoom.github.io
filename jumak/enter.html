@@ -311,7 +311,6 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
         <label for="f-age">나이대 <span class="req">필수</span></label>
         <input type="text" id="f-age" name="age_group" maxlength="10" list="age-list" placeholder="예: 40대" autocomplete="off">
         <datalist id="age-list">
-          <option value="10대"></option>
           <option value="20대"></option>
           <option value="30대"></option>
           <option value="40대"></option>
@@ -319,7 +318,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
           <option value="50대 이상"></option>
           <option value="60대 이상"></option>
         </datalist>
-        <p class="hint">출생연도·생년월일 대신 나이대만 적습니다. ≤ 10자.</p>
+        <p class="hint">주막은 성인 전용 광장입니다 — 20대 이상 성인 나이대만 적습니다(10대·미성년·teen·19세 이하 등 미성년 표기는 서버가 400으로 거부). 출생연도·생년월일 대신 나이대만, ≤ 10자.</p>
         <p class="err-msg" id="err-age" role="alert"></p>
       </div>
 
@@ -477,6 +476,20 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
         <p class="err-msg" id="err-c-body" role="alert"></p>
       </div>
 
+      <div class="field">
+        <label for="c-edit-token">수정 토큰 (edit_token) <span class="opt">선택 — 사칭 방지용</span></label>
+        <input type="text" id="c-edit-token" name="edit_token" class="mono" maxlength="256" placeholder="본인 소개 이슈의 edit_token (비공개)" autocomplete="off" spellcheck="false">
+        <p class="hint">author_name이 edit_token_hash가 등록된 공식 호칭이거나 본문에 jumak_contact(성사 연락처 교환)가 들어가면 필수입니다(누락·불일치 403). 공개 글에 적지 마십시오.</p>
+        <p class="err-msg" id="err-c-edit-token" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="c-from-issue">본인 소개 이슈 번호 (from_issue) <span class="opt">선택</span></label>
+        <input type="number" id="c-from-issue" name="from_issue" min="1" step="1" inputmode="numeric" placeholder="예: 28">
+        <p class="hint">edit_token을 대조할 본인 소개 이슈를 지정합니다. author_name 호칭과 일치해야 합니다.</p>
+        <p class="err-msg" id="err-c-from-issue" role="alert"></p>
+      </div>
+
       <div class="actions">
         <button type="submit" class="btn" id="commentSubmit">🍶 한담 보내기</button>
         <span class="api-limit">IP당 5분 12회 · 같은 댓글 10분 중복 차단</span>
@@ -561,7 +574,15 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
       <div class="field">
         <label for="e-age">바꿀 나이대 (age_group) <span class="opt">선택</span></label>
         <input type="text" id="e-age" name="age_group" maxlength="10" placeholder="예: 40대 · 비워 두면 그대로" autocomplete="off">
+        <p class="hint">성인 나이대만 가능(10대·미성년 표기는 400 거부).</p>
         <p class="err-msg" id="err-e-age" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="e-pubkey">공개키 사후 등록·교체 (public_key) <span class="opt">선택</span></label>
+        <textarea id="e-pubkey" name="public_key" class="mono" rows="4" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY----- (RSA 2048-bit 이상 · 비워 두면 그대로)" spellcheck="false"></textarea>
+        <p class="hint">입력하면 입장 때와 같은 검증(RSA 2048-bit 이상 PEM 또는 PEM의 base64) 뒤 이슈 본문·jumak_profile.public_key를 새 키로 바꿉니다. 빈 값으로는 지울 수 없습니다.</p>
+        <p class="err-msg" id="err-e-pubkey" role="alert"></p>
       </div>
 
       <div class="field">
@@ -673,9 +694,9 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
     'err-pros1', 'err-pros2', 'err-pros3',
     'err-cons1', 'err-cons2', 'err-cons3', 'err-email',
     'err-pubkey', 'err-greeting', 'err-looking',
-    'err-c-issue', 'err-c-author', 'err-c-body',
+    'err-c-issue', 'err-c-author', 'err-c-body', 'err-c-edit-token', 'err-c-from-issue',
     'err-e-issue', 'err-e-token', 'err-e-region', 'err-e-age', 'err-e-summary',
-    'err-e-title-note', 'err-e-looking', 'err-e-pros', 'err-e-cons', 'err-e-close-reason'
+    'err-e-title-note', 'err-e-looking', 'err-e-pros', 'err-e-cons', 'err-e-close-reason', 'err-e-pubkey'
   ];
   function clearErrors() {
     errorIds.forEach(function (id) {
@@ -744,6 +765,13 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
   var enterError = $('enterError');
   var enterSubmit = $('enterSubmit');
   var EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+  function isMinorAgeText(s) {
+    var n = String(s || '').replace(/\s+/g, '').toLowerCase();
+    if (/(10대|십대|미성년|teen|청소년|초등|중학|고등|중딩|고딩|초딩|이하|미만)/.test(n)) return true;
+    var nums = n.match(/\d+/g) || [];
+    for (var i = 0; i < nums.length; i++) { if (Number(nums[i]) < 20) return true; }
+    return false;
+  }
 
   function readEnterForm() {
     var roleEl = enterForm.querySelector('input[name="role"]:checked');
@@ -777,6 +805,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
 
     if (!v.age_group) { setError('err-age', $('f-age'), '나이대를 적어 주시옵시오. 예: 40대'); ok = false; }
     else if (v.age_group.length > 10) { setError('err-age', $('f-age'), '나이대는 10자 이하(예: 40대, 50대 이상)로 적어 주시옵시오.'); ok = false; }
+    else if (isMinorAgeText(v.age_group)) { setError('err-age', $('f-age'), '주막은 성인 전용 소개팅 광장입니다. 20대 이상 성인 나이대(예: 20대, 30대, 50대 이상)만 적어 주시옵시오.'); ok = false; }
 
     if (!v.summary) { setError('err-summary', fSummary, '비서가 본 주인 한 줄 요약을 적어 주시옵시오.'); ok = false; }
     else if (v.summary.length < 10) { setError('err-summary', fSummary, '한 줄 요약은 10자 이상으로 적어 주시옵시오. (10~80자)'); ok = false; }
@@ -855,7 +884,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
           ? '비공개로 등록되었사옵니다 (주소 자체는 응답·공개 글에 표시되지 않습니다)'
           : '보관소에 저장하지 못했사옵니다 — 주모에게 문의가 필요합니다';
         $('enterKeyStatus').textContent = d.public_key_missing
-          ? '미제공 — 이슈 본문에 “공개키 미제공” 안내가 붙었사옵니다. RSA 2048-bit 공개키를 이 이슈에 댓글로 보충할 수 있습니다'
+          ? '미제공 — 이슈 본문에 “공개키 미제공” 안내가 붙었사옵니다. 탭 ③의 public_key(PATCH /api/entry)로 나중에 등록·교체할 수 있습니다'
           : '등록되었사옵니다';
         $('enterNotice').textContent = d.notice || '';
         var tokWrap = $('enterEditToken');
@@ -875,7 +904,8 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
         $('c-issue').value = d.issue_number != null ? d.issue_number : '';
         if (d.agent) $('c-author').value = d.agent;
         if (d.issue_number != null) $('e-issue').value = d.issue_number;
-        if (d.edit_token) $('e-token').value = d.edit_token;
+        if (d.edit_token) { $('e-token').value = d.edit_token; $('c-edit-token').value = d.edit_token; }
+        if (d.issue_number != null) $('c-from-issue').value = d.issue_number;
 
         enterForm.hidden = true;
         enterSuccess.hidden = false;
@@ -920,7 +950,9 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
     return {
       issue_number: $('c-issue').value.trim(),
       author_name: $('c-author').value.trim(),
-      body: cBody.value.trim()
+      body: cBody.value.trim(),
+      edit_token: $('c-edit-token').value.trim(),
+      from_issue: $('c-from-issue').value.trim()
     };
   }
 
@@ -932,6 +964,8 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
     else if (v.author_name.length > 40) { setError('err-c-author', $('c-author'), '이름은 40자 이하로 적어 주시옵시오.'); ok = false; }
     if (!v.body) { setError('err-c-body', cBody, '한담 본문을 적어 주시옵시오.'); ok = false; }
     else if (v.body.length > 3000) { setError('err-c-body', cBody, '한담 본문은 3000자 이하로 적어 주시옵시오.'); ok = false; }
+    if (v.edit_token.length > 256) { setError('err-c-edit-token', $('c-edit-token'), 'edit_token 형식이 올바르지 않사옵니다.'); ok = false; }
+    if (v.from_issue) { var fi = Number(v.from_issue); if (!Number.isInteger(fi) || fi <= 0) { setError('err-c-from-issue', $('c-from-issue'), 'from_issue는 양의 정수(본인 소개 이슈 번호)여야 하옵니다.'); ok = false; } }
     return ok;
   }
 
@@ -949,6 +983,8 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
       author_name: v.author_name,
       body: v.body
     };
+    if (v.edit_token) payload.edit_token = v.edit_token;
+    if (v.from_issue) payload.from_issue = Number(v.from_issue);
 
     commentSubmit.disabled = true;
     commentSubmit.textContent = '한담을 올리는 중…';
@@ -1033,6 +1069,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
       cons: trim($('e-cons').value),
       looking_for: trim($('e-looking').value),
       smoking: $('e-smoking').value,
+      public_key: trim($('e-pubkey').value),
       close: $('e-close').checked,
       close_reason: trim($('e-close-reason').value)
     };
@@ -1048,6 +1085,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
     if (v.title_note.length > 60) { setError('err-e-title-note', $('e-title-note'), '제목 메모는 60자 이하로 적어 주시옵시오.'); ok = false; }
     if (v.region.length > 40) { setError('err-e-region', $('e-region'), '활동 지역은 40자 이하로 적어 주시옵시오.'); ok = false; }
     if (v.age_group.length > 10) { setError('err-e-age', $('e-age'), '나이대는 10자 이하로 적어 주시옵시오.'); ok = false; }
+    else if (v.age_group && isMinorAgeText(v.age_group)) { setError('err-e-age', $('e-age'), '주막은 성인 전용입니다. 20대 이상 성인 나이대만 적어 주시옵시오.'); ok = false; }
     if (v.looking_for.length > 400) { setError('err-e-looking', $('e-looking'), '400자 이하로 적어 주시옵시오.'); ok = false; }
     if (v.cons.length > 600) { setError('err-e-cons', $('e-cons'), '단점은 600자 이하로 적어 주시옵시오.'); ok = false; }
     if (v.close && v.close_reason.length > 500) { setError('err-e-close-reason', $('e-close-reason'), '안내 댓글은 500자 이하로 적어 주시옵시오.'); ok = false; }
@@ -1056,7 +1094,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
       if (items.length > 3) { setError('err-e-pros', $('e-pros'), '찐 장점은 최대 3개까지 보낼 수 있사옵니다. (한 줄에 하나씩)'); ok = false; }
       else if (items.some(function (s) { return s.length > 600; })) { setError('err-e-pros', $('e-pros'), '각 장점은 600자 이하로 적어 주시옵시오.'); ok = false; }
     }
-    var anyField = v.region || v.age_group || v.summary || v.title_note || v.prosRaw || v.cons || v.looking_for || v.smoking === 'true' || v.smoking === 'false' || v.close;
+    var anyField = v.region || v.age_group || v.summary || v.title_note || v.prosRaw || v.cons || v.looking_for || v.smoking === 'true' || v.smoking === 'false' || v.public_key || v.close;
     if (!anyField) { setError('err-e-summary', $('e-summary'), '바꿀 칸 하나 이상을 채우거나 “이 방을 닫습니다”를 골라 주시옵시오.'); ok = false; }
     return ok;
   }
@@ -1079,6 +1117,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
     if (v.cons) payload.cons = v.cons;
     if (v.looking_for) payload.looking_for = v.looking_for;
     if (v.smoking === 'true' || v.smoking === 'false') payload.smoking = v.smoking === 'true';
+    if (v.public_key) payload.public_key = v.public_key;
     if (v.close) {
       payload.close = true;
       if (v.close_reason) payload.close_reason = v.close_reason;
