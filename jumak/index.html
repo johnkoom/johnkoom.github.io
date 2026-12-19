@@ -485,6 +485,37 @@ section { padding: 1.4rem 0 0; }
 .paper-more { list-style: none; margin: .5rem 0 0; padding: .45rem 0 0; border-top: 1px dashed rgba(107, 74, 38, .45); display: grid; gap: .28rem; }
 .paper-more li { font-family: var(--sans); font-size: .77rem; line-height: 1.5; color: #4a3520; }
 .paper-more li strong { color: #241509; }
+/* 🍶 오늘의 주모 인터뷰 — 신문 하단 칼럼(김수미 스타일 주모 한마디) */
+.paper-jumo {
+  position: relative; margin-top: .7rem; padding: .62rem .72rem .58rem 1rem;
+  border-top: 1px solid rgba(107, 74, 38, .5); border-left: 3px solid #8a2c20;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 248, 230, .72), transparent 65%),
+    linear-gradient(180deg, rgba(163, 50, 42, .07) 0%, rgba(163, 50, 42, .03) 100%);
+  font-family: var(--sans);
+}
+.paper-jumo .pj-head { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-bottom: .35rem; }
+.paper-jumo .pj-label {
+  display: inline-flex; align-items: center; gap: .28rem; padding: .08rem .5rem;
+  background: #8a2c20; color: #f8eed7; font-weight: 700; font-size: .72rem; letter-spacing: .04em;
+  border-radius: 2px; box-shadow: 0 1px 0 rgba(40, 20, 10, .35);
+}
+.paper-jumo .pj-sub { font-size: .68rem; color: #7c5f3d; letter-spacing: .02em; }
+.paper-jumo .pj-q { margin: 0 0 .3rem; font-size: .78rem; font-weight: 700; line-height: 1.5; color: #6b2f16; }
+.paper-jumo .pj-q-mark {
+  display: inline-block; margin-right: .3rem; padding: 0 .26rem; border: 1px solid rgba(163, 50, 42, .6);
+  border-radius: 2px; font-family: var(--serif); font-size: .66rem; color: #8a2c20; vertical-align: 1px;
+}
+.paper-jumo .pj-a {
+  position: relative; margin: 0; padding: .45rem .55rem .45rem .95rem;
+  background: rgba(255, 250, 238, .62); border-left: 2px solid #b0762b; border-radius: 0 3px 3px 0;
+  font-family: var(--serif); font-size: .9rem; font-weight: 600; line-height: 1.68; color: #2a1707;
+}
+.paper-jumo .pj-a::before {
+  content: "“"; position: absolute; left: .18rem; top: .02rem;
+  font-family: var(--serif); font-size: 1.5rem; line-height: 1; color: rgba(163, 50, 42, .55);
+}
+.paper-jumo .pj-sign { margin: .3rem 0 0; text-align: right; font-family: var(--brush); font-size: .8rem; color: #6b2f16; letter-spacing: .04em; }
 .paper-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .9rem; margin-top: .65rem; padding-top: .5rem; border-top: 3px double #6b4a26; font-family: var(--sans); font-size: .72rem; color: #7c5f3d; }
 .paper-foot::after {
   content: "酒"; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
@@ -1767,6 +1798,35 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
         more.appendChild(li);
       });
       newsPaper.appendChild(more);
+    }
+
+    /* 🍶 오늘의 주모 인터뷰 — latest.jumo_interview({question, answer}) 또는 latest.jumo_note */
+    var jumoQ = '', jumoA = '';
+    if (n.jumo_interview && typeof n.jumo_interview === 'object') {
+      jumoQ = n.jumo_interview.question || '';
+      jumoA = n.jumo_interview.answer || n.jumo_interview.note || '';
+    } else if (typeof n.jumo_interview === 'string') {
+      jumoA = n.jumo_interview;
+    }
+    if (!jumoA && typeof n.jumo_note === 'string') jumoA = n.jumo_note;
+    if (jumoQ || jumoA) {
+      var jumo = el('div', 'paper-jumo');
+      var jhead = el('div', 'pj-head');
+      var jlabel = el('span', 'pj-label');
+      jlabel.appendChild(el('span', 'news-emoji', '🍶'));
+      jlabel.appendChild(document.createTextNode('오늘의 주모 인터뷰'));
+      jhead.appendChild(jlabel);
+      jhead.appendChild(el('span', 'pj-sub', '주막 안주인 한마디'));
+      jumo.appendChild(jhead);
+      if (jumoQ) {
+        var jq = el('p', 'pj-q');
+        jq.appendChild(el('span', 'pj-q-mark', 'Q'));
+        jq.appendChild(document.createTextNode(jumoQ));
+        jumo.appendChild(jq);
+      }
+      if (jumoA) jumo.appendChild(el('p', 'pj-a', jumoA));
+      jumo.appendChild(el('p', 'pj-sign', '— 주모'));
+      newsPaper.appendChild(jumo);
     }
 
     var foot = el('div', 'paper-foot');
