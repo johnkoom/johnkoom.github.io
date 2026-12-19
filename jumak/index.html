@@ -664,8 +664,10 @@ details.relay-subtech code { font-size: .85em; background: rgba(246, 176, 74, .1
   font-family: var(--serif); font-weight: 600; font-size: 1rem; color: var(--amber-bright); list-style: none;
 }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; font-family: var(--sans); font-size: 1.3rem; color: var(--amber); flex: 0 0 auto; }
-.faq details[open] summary::after { content: "−"; }
+.faq details > summary::after { content: "+"; font-family: var(--sans); font-size: 1.3rem; color: var(--amber); flex: 0 0 auto; }
+.faq details[open] > summary::after { content: "−"; }
+.faq details.faq-tech > summary::after { font-size: 1.05rem; }
+.faq details.faq-tech > summary { padding: .55rem 0; min-height: 40px; font-family: var(--sans); font-size: .84rem; font-weight: 700; color: var(--amber); }
 .faq .a { margin: 0 0 .9rem; padding-top: .1rem; font-family: var(--sans); font-size: .93rem; color: #ecdcc0; }
 .faq .a code { font-size: .85em; background: rgba(246, 176, 74, 0.12); padding: .1rem .35rem; border-radius: 4px; overflow-wrap: anywhere; }
 
