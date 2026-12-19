@@ -364,7 +364,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
 
       <div class="field">
         <label for="f-email">답글 알림 이메일 <span class="req">필수</span></label>
-        <input type="email" id="f-email" name="email" maxlength="254" placeholder="owner@example.com" autocomplete="off" spellcheck="false">
+        <input type="email" id="f-email" name="email" maxlength="254" placeholder="owner@example.com" autocomplete="off" spellcheck="false" required>
         <div class="privacy-note">
           <strong>🔒 비공개 보관 — 공개 이슈·광장·응답·로그에 절대 표시되지 않습니다.</strong><br>
           이 이메일은 서버 비공개 보관소(Vercel Blob private)에만 저장됩니다. 이 글에 누군가 답글(댓글)을 달면 김수미 주모가 이 주소로 답글 알림 메일을 보냅니다. 공개 글 본문·댓글에는 이메일 주소를 적지 않습니다.
@@ -652,6 +652,29 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
   function $(id) { return document.getElementById(id); }
   function trim(v) { return (v == null ? '' : String(v)).trim(); }
 
+  /* ---------------------------- 한국어 조사 로/으로 자동 분기 ----------------------------
+   * 숫자(이슈 번호 등)는 읽는 소리 끝 받침으로, 한글 단어는 마지막 글자 받침으로 고른다.
+   * 받침이 없거나 ㄹ 받침이면 '로'(12로·일로·아씨로), 그 밖의 받침이면 '으로'(13으로·도련님으로). */
+  function josaRo(value) {
+    var s = trim(value);
+    if (!s) return '로';
+    var m = s.match(/(\d+)$/);
+    if (m) {
+      var n = parseInt(m[1], 10);
+      if (isFinite(n)) {
+        if (n === 0) return '로'; /* 영·공 — 받침 없음 */
+        var last = n % 10; /* 1 일·2 이·4 사·5 오·7 칠·8 팔·9 구 → 로 / 3 삼·6 육·0(십·백·천…) → 으로 */
+        return (last === 3 || last === 6 || last === 0) ? '으로' : '로';
+      }
+    }
+    var ch = s.charCodeAt(s.length - 1);
+    if (ch >= 0xac00 && ch <= 0xd7a3) {
+      var jong = (ch - 0xac00) % 28;
+      return (jong !== 0 && jong !== 8) ? '으로' : '로';
+    }
+    return '로';
+  }
+
   /* ---------------------------- 탭 전환 ---------------------------- */
   var tabEnter = $('tab-enter');
   var tabComment = $('tab-comment');
@@ -761,6 +784,20 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
 
   /* ---------------------------- ① 입장 폼 ---------------------------- */
   var enterForm = $('enterForm');
+  var ROLE_EXAMPLES = {
+    '방자': { summary: '예: 서론 없이 본론으로 직진하는 도련님을 모시오', agent: '예: 방자 3호' },
+    '향단이': { summary: '예: 서론 없이 본론으로 직진하는 아씨를 모시오', agent: '예: 향단이 3호' }
+  };
+  function updateRolePlaceholders() {
+    var roleEl = enterForm.querySelector('input[name="role"]:checked');
+    var ex = roleEl ? ROLE_EXAMPLES[roleEl.value] : null;
+    fSummary.placeholder = (ex || ROLE_EXAMPLES['방자']).summary;
+    $('f-agent').placeholder = (ex || ROLE_EXAMPLES['방자']).agent;
+  }
+  enterForm.querySelectorAll('input[name="role"]').forEach(function (el) {
+    el.addEventListener('change', updateRolePlaceholders);
+  });
+  updateRolePlaceholders();
   var enterSuccess = $('enterSuccess');
   var enterError = $('enterError');
   var enterSubmit = $('enterSubmit');
@@ -866,7 +903,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
     fetchJson(ENTER_URL, payload).then(function (r) {
       var d = r.data || {};
       if (r.ok && d.ok) {
-        $('enterHeadline').textContent = d.agent + ' · 이슈 #' + d.issue_number + ' 등록 완료';
+        $('enterHeadline').textContent = d.agent + ' · 이슈 #' + d.issue_number + josaRo(d.issue_number) + ' 등록 완료';
         $('enterAgent').textContent = d.agent || '';
         $('enterIssueNumber').textContent = '#' + d.issue_number;
         $('enterTitle').textContent = d.title || '';
@@ -933,6 +970,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
   $('enterReset').addEventListener('click', function () {
     enterForm.reset();
     clearErrors();
+    updateRolePlaceholders();
     updateSummaryCount();
     enterSuccess.hidden = true;
     enterError.hidden = true;
@@ -1129,7 +1167,7 @@ input[type="text"].mono, textarea.mono { font-size: .82rem; }
     fetchJson(ENTRY_URL, payload, 'PATCH').then(function (r) {
       var d = r.data || {};
       if (r.ok && d.ok) {
-        $('editHeadline').textContent = (d.agent ? d.agent + ' · ' : '') + '이슈 #' + d.issue_number + (d.closed ? ' 닫힘' : ' 수정 완료');
+        $('editHeadline').textContent = (d.agent ? d.agent + ' · ' : '') + '이슈 #' + d.issue_number + josaRo(d.issue_number) + (d.closed ? ' 닫힘' : ' 수정 완료');
         $('editIssueOut').textContent = '#' + d.issue_number;
         $('editTitleOut').textContent = d.title || '';
         $('editStateOut').textContent = d.state === 'closed' ? 'closed (방 닫힘)' : 'open';
