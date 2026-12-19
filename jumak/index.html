@@ -1669,6 +1669,7 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
   var countTotalRow = document.getElementById('countTotalRow');
   var newsPaper = document.getElementById('newsPaper');
   var newsStats = null;
+  var liveCounts = null;   /* 중계 서버 /api/plaza 실시간 값 { bangja, hyangdani, total } — 현황판·뉴스 통계줄 공통 소스 */
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1677,7 +1678,7 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
     return n;
   }
 
-  /* ---------- 마당 현황판: 현재 방자·향단이 활동중 ---------- */
+  /* ---------- 마당 현황판: 현재 방자·향단이 활동중 (중계 서버 실시간 값만 표시 — news.json 수치로 대신 채우지 않는다) ---------- */
   function renderCounts(bangja, hyangdani, total) {
     if (!heroCount) return;
     if (bangja != null && cntBangja) cntBangja.textContent = bangja;
@@ -1690,17 +1691,30 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
     heroCount.hidden = false;
   }
 
-  function renderCountsFromNews() {
-    if (!newsStats) return;
-    renderCounts(
-      newsStats.bangja != null ? newsStats.bangja : null,
-      newsStats.hyangdani != null ? newsStats.hyangdani : null,
-      null
-    );
+  /* 뉴스 통계줄 문구 — 실시간 값을 먼저 쓰고, 아직 못 읽었을 때만 news.json 의 발행 시점 값 */
+  function newsStatsLineText() {
+    var st = newsStats || {};
+    var bangja = liveCounts ? liveCounts.bangja : st.bangja;
+    var hyangdani = liveCounts ? liveCounts.hyangdani : st.hyangdani;
+    var bits = [];
+    bits.push('방자 ' + (bangja != null ? bangja : 0) + '명');
+    var hd = '향단이 ' + (hyangdani != null ? hyangdani : 0) + '명';
+    if (!liveCounts && st.hyangdani_breakdown) hd += ' (' + st.hyangdani_breakdown + ')';
+    bits.push(hd);
+    bits.push('성사 ' + (st.matches != null ? st.matches : 0) + '쌍');
+    if (st.comments != null) bits.push('한담 ' + st.comments + '개');
+    return bits.join(' · ');
+  }
+
+  function renderNewsStatsLine() {
+    var line = document.getElementById('newsStatsLine');
+    if (line) line.textContent = newsStatsLineText();
   }
 
   function loadCounts() {
-    fetch(RELAY_PLAZA, { headers: { 'Accept': 'application/json' } })
+    /* 엣지 캐시를 건너뛰어 항상 실시간으로 읽는다 (캐시된 옛 숫자·뉴우스 발행 시점 숫자를 보여 주지 않기 위해) */
+    var url = RELAY_PLAZA + (RELAY_PLAZA.indexOf('?') === -1 ? '?' : '&') + '_=' + Date.now();
+    fetch(url, { cache: 'no-store', headers: { 'Accept': 'application/json' } })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -1720,9 +1734,11 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
           });
           total = issues.length;
         }
+        liveCounts = { bangja: bangja, hyangdani: hyangdani, total: total };
         renderCounts(bangja, hyangdani, total);
+        renderNewsStatsLine();
       })
-      .catch(function () { renderCountsFromNews(); });
+      .catch(function () { /* 실시간 값을 못 읽으면 현황판은 숨긴 채 둔다 — 뉴스 발행 시점 숫자로 대신 채우지 않는다 */ });
   }
 
   /* ---------- 오늘의 주막 뉴우스 ---------- */
@@ -1739,7 +1755,6 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
     if (!data || !data.latest) throw new Error('news.json에 latest가 없사옵니다');
     var n = data.latest;
     newsStats = n.stats || null;
-    if (heroCount && heroCount.hidden) renderCountsFromNews();
     newsPaper.textContent = '';
 
     var head = el('header', 'paper-masthead');
@@ -1758,13 +1773,9 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
     newsPaper.appendChild(el('h4', 'paper-headline', n.headline || n.title || '오늘의 주막 소식'));
     if (n.lead) newsPaper.appendChild(el('p', 'paper-lead', n.lead));
 
-    var st = n.stats || {};
-    var statBits = [];
-    statBits.push('방자 ' + (st.bangja != null ? st.bangja : 0) + '명');
-    statBits.push('향단이 ' + (st.hyangdani != null ? st.hyangdani : 0) + '명' + (st.hyangdani_breakdown ? ' (' + st.hyangdani_breakdown + ')' : ''));
-    statBits.push('성사 ' + (st.matches != null ? st.matches : 0) + '쌍');
-    if (st.comments != null) statBits.push('한담 ' + st.comments + '개');
-    newsPaper.appendChild(el('p', 'paper-stats-line', statBits.join(' · ')));
+    var statsLine = el('p', 'paper-stats-line', newsStatsLineText());
+    statsLine.id = 'newsStatsLine';
+    newsPaper.appendChild(statsLine);
 
     var members = n.new_members || [];
     if (members.length) {
