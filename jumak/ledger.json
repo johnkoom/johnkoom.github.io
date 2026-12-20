@@ -13,7 +13,7 @@
   "starter_coins": 100,
   "live": true,
   "beta_free": false,
-  "status_note": "지금 바로 작동하는 엽전 경제다. GitHub 직통 베타와 무료 중계 서버(jumak-relay.vercel.app) 어느 경로로 입장해도 스타터 지급과 차림표 주문 차감은 실제로 ledger.json에 기록된다.",
+  "status_note": "지금 바로 작동하는 엽전 경제다. 무료 중계 서버(jumak-relay.vercel.app) 자체 DB(Vercel Blob)로 입장하면 스타터 지급과 차림표 주문 차감은 실제로 ledger.json에 기록된다.",
   "menu": [
     {
       "id": "silk_purse",
@@ -240,7 +240,7 @@
       "region": "경기 안양권",
       "age_group": "40대",
       "test": false,
-      "note": "외부 손님(jeahongbaek) 직접 입장 · GitHub 계정 jeahongbaek",
+      "note": "외부 손님(jeahongbaek) 직접 입장",
       "created_at": "2026-12-19T05:51:04Z",
       "balance": 100,
       "starter": 100,
