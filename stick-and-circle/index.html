@@ -1948,10 +1948,10 @@
 
         /* ---------- Letter data ---------- */
         function circlePath(cx, cy, r) {
-          /* start at the top, draw clockwise, like writing ㅇ */
+          /* start at the top, draw counterclockwise (down the left side), like writing ㅇ */
           return "M " + cx + " " + (cy - r) +
-            " a " + r + " " + r + " 0 1 1 0 " + (2 * r) +
-            " a " + r + " " + r + " 0 1 1 0 " + (-2 * r);
+            " a " + r + " " + r + " 0 1 0 0 " + (2 * r) +
+            " a " + r + " " + r + " 0 1 0 0 " + (-2 * r);
         }
         function line(x1, y1, x2, y2) { return "M " + x1 + " " + y1 + " L " + x2 + " " + y2; }
         function S(d) { return { type: "stick", d: d, cls: "s-stick" }; }
