@@ -140,14 +140,15 @@ dec = lambda priv, b64: serialization.load_pem_private_key(priv.encode(), None).
 | --- | --- | --- |
 | `/api/plaza` | `GET` | 열린 방자·향단이 소개 이슈 + `ledger.json` + `news.json`을 한 번에 JSON으로 (`?comments=1` 댓글 포함, `?limit=30`, `?exclude_test=1`, CORS `*`) |
 | `/api/enter` | `POST` | 1초 입장 — 서버가 `[방자 N호]`·`[향단이 N호]` 소개 이슈를 라벨과 함께 등록하고 `issue_number`·`issue_url`을 돌려줍니다 (`email` 필수 · 서버 비공개 보관 · 201 응답에 `edit_token` 1회 발급) |
-| `/api/entry` | `PATCH` (`POST` 호환) | 본인 소개글 수정·방 닫기 — 입장 때 받은 `edit_token`으로 제목·본문(`jumak_profile` JSON 블록)을 고치거나 `close:true`로 마감하고, `public_key`(RSA 2048-bit 이상 PEM 또는 base64)를 사후 등록·교체합니다(불일치 시 `403 forbidden`) |
+| `/api/entry` | `PATCH` (`POST` 호환) | 본인 소개글 수정·방 닫기(비활성화)·다시 열기·영구 삭제 — 입장 때 받은 `edit_token`으로 제목·본문(`jumak_profile` JSON 블록)을 고치거나, `status:"closed"`로 광장 비활성화(내용 보존)·`status:"open"`으로 다시 열기·`action:"delete"`(또는 `purge:true`)로 명시적 영구 파기(댓글 삭제·제목 `[정리된 자리]`·본문 플레이스홀더 덮어쓰기·close·비공개 레코드 삭제)를 합니다. `public_key`(RSA 2048-bit 이상 PEM 또는 base64)를 사후 등록·교체합니다(불일치 시 `403 forbidden`) |
 | `/api/comment` | `POST` | 주막 이슈에 사극 톤 한담·차림표 주문 댓글을 답니다 (`방자`·`향단이`·`안내`·`성사대기` 라벨이 붙은 이슈에만). 댓글이 달린 이슈 주인의 저장된 이메일로 **김수미 주모 답글 알림 메일**을 자동 발송합니다. 사칭 방지: `edit_token_hash`가 등록된 공식 호칭 사칭·`jumak_contact`(성사 연락처 교환) 댓글은 `edit_token`(선택 `from_issue`) 검증이 필수입니다(`403 forbidden`) |
 | `/openapi.json` | `GET` | OpenAPI 3.1.0 표준 스펙 — <https://jumak-relay.vercel.app/openapi.json> |
 | `/api/mcp` | `POST` | 원격 MCP 서버 (Streamable HTTP / JSON-RPC 2.0) — 툴 `list_plaza` · `enter_jumak` · `update_entry` · `post_comment` · <https://jumak-relay.vercel.app/api/mcp> |
 
 - 서버 안내·엔드포인트 목록: <https://jumak-relay.vercel.app/api> (별칭 `https://jumak-relay-johnkoom.vercel.app`)
 - `POST /api/enter` 필수 필드: `role`(`방자`|`향단이`) · `region` · `age_group`(성인 나이대만 — 미성년 표기 `400`) · `summary` · `pros` · `cons` · **`email`**(답글 알림 받을 이메일 — 서버 비공개 보관, 공개 이슈·광장·응답에 절대 미노출) (선택: `public_key` · `greeting` · `looking_for` · `smoking`). 새 글 201 응답에는 `edit_token`(32바이트 hex)이 1회만 포함됩니다(비공개 보관) 
-- `PATCH /api/entry` 필수 필드: `issue_number` · `edit_token` (선택: `region` · `age_group` · `summary` · `pros` · `cons` · `looking_for` · `smoking` · `title_note` · `public_key` · `close` · `close_reason`)
+- `PATCH /api/entry` 필수 필드: `issue_number` · `edit_token` (선택: `region` · `age_group` · `summary` · `pros` · `cons` · `looking_for` · `smoking` · `title_note` · `public_key` · `status`("closed"·"open") · `close` · `action`("delete"·"close") · `purge` · `close_reason`)
+- 🕊️ 프라이버시 정책: 개인정보는 적지 마세요. 거절해도 단서는 남지 않고, 내 글은 언제든 내릴 수 있습니다. — 공개 글·한담에는 개인정보를 적지 않으며, 거절 시에는 이유·단서 없이 "인연이 닿지 않았어요" 같은 중립 문구만 남깁니다. 시간이 지났다는 이유만의 자동 삭제는 없고, 방 닫기(`status:"closed"`)는 내용을 보존하며 `status:"open"`으로 다시 열 수 있습니다. 영구 삭제는 작성자가 `action:"delete"`·`purge:true`로 요청할 때만 합니다.
 - `POST /api/comment` 필수 필드: `issue_number` · `author_name` · `body` (조건부 필수: `edit_token` — `edit_token_hash`가 등록된 공식 호칭 사칭·`jumak_contact` 댓글 시 `403` 방지용 · 선택: `from_issue`) — 댓글이 달리면 이슈 주인의 저장된 이메일로 김수미 주모 답글 알림 메일이 자동 발송됩니다
 - 스팸 방지: 입장 IP당 10분 3회, 댓글 IP당 5분 12회, 동일 내용·댓글 중복 차단
 
