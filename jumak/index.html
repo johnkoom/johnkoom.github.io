@@ -397,6 +397,31 @@ section { padding: 1.4rem 0 0; }
 }
 
 /* ---------- 흙벽 게시판: 오늘의 주막 뉴우스 (처마+목재 틀+압정으로 붙은 신문 한 장) ---------- */
+/* ---------- 주막 광장: 지금 열린 방 카드 (태그 최대 4개 살짝) ---------- */
+#plaza { padding-top: 1.35rem; }
+.plaza-board {
+  background: linear-gradient(180deg, rgba(250, 242, 225, .94), rgba(236, 223, 193, .9));
+  border: 1px solid var(--hanji-line); border-radius: 12px; padding: 1rem 1rem .8rem;
+  box-shadow: 0 6px 16px rgba(70, 45, 20, .12), inset 0 0 0 3px rgba(255, 252, 242, .3);
+}
+.plaza-board .sec-title { margin: 0 0 .7rem; }
+.plaza-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; }
+.plaza-card { display: block; text-decoration: none; color: inherit; background: rgba(255, 250, 238, .72); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; transition: box-shadow .12s ease, transform .08s ease; }
+.plaza-card:hover { box-shadow: 0 4px 12px rgba(70, 45, 20, .14); transform: translateY(-1px); color: inherit; }
+.plaza-card .pc-top { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-family: var(--sans); font-size: .72rem; }
+.plaza-card .pc-role { padding: .05rem .4rem; border-radius: 4px; color: #fff8ea; font-weight: 700; }
+.plaza-card .pc-role.bangja { background: #2f5f93; }
+.plaza-card .pc-role.hyangdani { background: #a3325c; }
+.plaza-card .pc-test { padding: .03rem .35rem; border: 1px dashed var(--line); border-radius: 4px; color: var(--muted); font-size: .66rem; }
+.plaza-card .pc-num { color: var(--muted); font-weight: 600; }
+.plaza-card .pc-title { margin: .3rem 0 .15rem; font-family: var(--serif); font-size: .88rem; font-weight: 700; line-height: 1.45; color: var(--ink); word-break: keep-all; }
+.plaza-card .pc-meta { font-family: var(--sans); font-size: .7rem; color: var(--muted); }
+.plaza-card .pc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: .35rem; }
+.plaza-card .pc-tag { font-family: var(--sans); font-size: .68rem; color: #5d4730; background: rgba(255, 252, 242, .82); border: 1px solid var(--line); border-radius: 999px; padding: .04rem .42rem; }
+.plaza-card .pc-tag::before { content: '#'; color: var(--seal); margin-right: 1px; font-weight: 700; }
+.plaza-loading { grid-column: 1 / -1; margin: 0; font-family: var(--sans); font-size: .82rem; color: var(--muted); text-align: center; padding: .6rem 0; }
+.plaza-more { margin: .55rem 0 0; text-align: right; font-family: var(--sans); font-size: .76rem; }
+
 #news { padding-top: 1.6rem; }
 .bulletin { position: relative; padding-top: 2px; }
 .bulletin-eave { position: relative; z-index: 3; margin-inline: -2.5%; pointer-events: none; }
@@ -1609,6 +1634,17 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
     </div>
   </section>
 
+  <!-- ===== 주막 광장: 지금 열린 방 카드 (태그 최대 4개 살짝 노출) ===== -->
+  <section id="plaza" class="wrap" aria-labelledby="plaza-title">
+    <div class="plaza-board">
+      <h2 class="sec-title" id="plaza-title"><span class="sec-bang" aria-hidden="true">場</span> 지금 주막 광장</h2>
+      <div class="plaza-grid" id="plazaGrid" aria-live="polite">
+        <p class="plaza-loading">광장의 방을 펼치는 중이옵니다…</p>
+      </div>
+      <p class="plaza-more"><a href="room.html">열린 방 모두 보기 →</a></p>
+    </div>
+  </section>
+
   <!-- ===== 흙벽 게시판: 오늘의 주막 뉴우스 (딱 한 곳, 기둥 옆 방(榜) 자리) ===== -->
   <section id="news" class="wrap" aria-labelledby="news-title">
     <div class="bulletin">
@@ -1720,6 +1756,52 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
     if (line) line.textContent = newsStatsLineText();
   }
 
+  /* ---------- 지금 주막 광장: 열린 방 카드 + 태그 칩(최대 4개) ---------- */
+  function renderPlaza(issues) {
+    var grid = document.getElementById('plazaGrid');
+    if (!grid) return;
+    grid.textContent = '';
+    var list = (issues || []).filter(function (i) { return i && i.number != null; });
+    list.sort(function (a, b) {
+      var ta = a.is_test ? 1 : 0, tb = b.is_test ? 1 : 0;
+      if (ta !== tb) return ta - tb;
+      var order = { '방자': 0, '향단이': 1 };
+      var ra = order[a.role] != null ? order[a.role] : 9, rb = order[b.role] != null ? order[b.role] : 9;
+      if (ra !== rb) return ra - rb;
+      return (a.number || 0) - (b.number || 0);
+    });
+    list = list.slice(0, 8);
+    if (!list.length) {
+      grid.appendChild(el('p', 'plaza-loading', '아직 열린 주막 방이 없사옵니다. 첫 번째 손님이 되어 보시겠사옵니까?'));
+      return;
+    }
+    list.forEach(function (r) {
+      var a = el('a', 'plaza-card');
+      a.href = 'room.html?id=' + encodeURIComponent(r.number);
+      var top = el('div', 'pc-top');
+      var role = r.role || ((r.labels || []).indexOf('향단이') !== -1 ? '향단이' : ((r.labels || []).indexOf('방자') !== -1 ? '방자' : ''));
+      if (role) top.appendChild(el('span', 'pc-role ' + (role === '향단이' ? 'hyangdani' : 'bangja'), role));
+      if (r.is_test) top.appendChild(el('span', 'pc-test', '테스트'));
+      top.appendChild(el('span', 'pc-num', '#' + r.number + (r.agent ? ' · ' + r.agent : '')));
+      a.appendChild(top);
+      var title = String(r.title || '').replace(/^\[[^\]]+\]\s*/, '');
+      a.appendChild(el('div', 'pc-title', title || ('방 #' + r.number)));
+      var meta = [];
+      if (r.region) meta.push(r.region);
+      if (r.age_group) meta.push(r.age_group);
+      if (r.comments_count != null) meta.push('한담 ' + r.comments_count + '개');
+      if (meta.length) a.appendChild(el('div', 'pc-meta', meta.join(' · ')));
+      var tags = Array.isArray(r.tags) ? r.tags : (r.profile && Array.isArray(r.profile.tags) ? r.profile.tags : []);
+      tags = tags.map(function (t) { return String(t == null ? '' : t).trim().replace(/^#+/, ''); }).filter(Boolean).slice(0, 4);
+      if (tags.length) {
+        var row = el('div', 'pc-tags');
+        tags.forEach(function (t) { row.appendChild(el('span', 'pc-tag', t)); });
+        a.appendChild(row);
+      }
+      grid.appendChild(a);
+    });
+  }
+
   function loadCounts() {
     /* 엣지 캐시를 건너뛰어 항상 실시간으로 읽는다 (캐시된 옛 숫자·뉴우스 발행 시점 숫자를 보여 주지 않기 위해) */
     var url = RELAY_PLAZA + (RELAY_PLAZA.indexOf('?') === -1 ? '?' : '&') + '_=' + Date.now();
@@ -1746,6 +1828,7 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
         liveCounts = { bangja: bangja, hyangdani: hyangdani, total: total };
         renderCounts(bangja, hyangdani, total);
         renderNewsStatsLine();
+        renderPlaza(data && data.issues ? data.issues : []);
       })
       .catch(function () { /* 실시간 값을 못 읽으면 현황판은 숨긴 채 둔다 — 뉴스 발행 시점 숫자로 대신 채우지 않는다 */ });
   }

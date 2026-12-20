@@ -79,6 +79,44 @@
   .room-card .meta { font-size: .8rem; color: var(--ink-soft); }
   .empty { color: var(--ink-soft); text-align: center; padding: 24px 8px; }
 
+  /* 주막 2.0 구조화 태그 칩 · 프로필 카드 (한지·수묵 톤) */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .tag-chip {
+    display: inline-block; padding: .16rem .58rem; border-radius: 999px;
+    background: rgba(255, 250, 236, .78); border: 1px solid var(--line);
+    color: var(--ink-soft); font-size: .82rem; font-weight: 600; line-height: 1.5; letter-spacing: -.01em;
+  }
+  .tag-chip::before { content: '#'; color: var(--seal); margin-right: 1px; font-weight: 700; }
+  .room-card .tag-row { margin: 6px 0 0; gap: 4px; }
+  .room-card .tag-chip { font-size: .74rem; padding: .08rem .46rem; }
+  .profile-card {
+    margin: 2px 0 18px; padding: 14px 13px 12px;
+    background: linear-gradient(180deg, var(--paper-2), #f7efdc);
+    border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: inset 0 0 0 3px rgba(255, 252, 242, .35);
+  }
+  .profile-card .pc-head {
+    margin: 0 0 10px; font-size: .9rem; color: var(--ink-soft); font-weight: 700;
+    letter-spacing: .02em; display: flex; align-items: center; gap: .35rem;
+  }
+  .profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .profile-col {
+    background: rgba(255, 250, 238, .58); border: 1px solid rgba(96, 68, 36, .18);
+    border-radius: 8px; padding: 10px 11px; min-width: 0;
+  }
+  .profile-col h3 {
+    margin: 0 0 7px; padding-bottom: 5px; border-bottom: 1px dotted var(--line);
+    font-size: .92rem; font-weight: 800; display: flex; align-items: center; gap: .3rem;
+  }
+  .profile-col dl { margin: 0; }
+  .profile-col dt { font-size: .74rem; color: var(--ink-soft); font-weight: 600; margin-top: 6px; }
+  .profile-col dt:first-child { margin-top: 0; }
+  .profile-col dd { margin: 1px 0 0; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .profile-col .tag-row { margin: 0 0 3px; }
+  @media (max-width: 640px) {
+    .profile-grid { grid-template-columns: 1fr; }
+  }
+
   /* 방 본문 */
   .room-title { margin: 0 0 8px; font-size: 1.25rem; line-height: 1.45; font-weight: 800; letter-spacing: -.01em; }
   .room-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; font-size: .8rem; color: var(--ink-soft); }
@@ -267,6 +305,104 @@
 
   function badge(text, cls) { return '<span class="badge ' + cls + '">' + esc(text) + '</span>'; }
 
+  function tagChipsHtml(tags, limit) {
+    if (!Array.isArray(tags)) return '';
+    var list = tags.map(function (t) { return String(t == null ? '' : t).trim().replace(/^#+/, ''); })
+      .filter(Boolean);
+    if (limit && list.length > limit) list = list.slice(0, limit);
+    if (!list.length) return '';
+    return list.map(function (t) { return '<span class="tag-chip">' + esc(t) + '</span>'; }).join('');
+  }
+
+  function profileOf(room) {
+    if (room && room.profile && typeof room.profile === 'object') return room.profile;
+    var jp = room && room.metadata && room.metadata.jumak_profile;
+    if (jp && jp.profile && typeof jp.profile === 'object') return jp.profile;
+    return null;
+  }
+  function tagsOf(room) {
+    if (room && Array.isArray(room.tags) && room.tags.length) return room.tags;
+    var jp = room && room.metadata && room.metadata.jumak_profile;
+    if (jp && Array.isArray(jp.tags) && jp.tags.length) return jp.tags;
+    var p = profileOf(room);
+    if (p && Array.isArray(p.tags)) return p.tags;
+    return [];
+  }
+  function arrOf(v) {
+    if (Array.isArray(v)) return v.filter(function (x) { return String(x == null ? '' : x).trim(); });
+    if (typeof v === 'string' && v.trim()) return v.split(/[,\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return [];
+  }
+  function textOf(v) {
+    if (Array.isArray(v)) return v.filter(Boolean).map(function (x) { return String(x).trim(); }).join(', ');
+    return typeof v === 'string' ? v.trim() : '';
+  }
+  function profileHasContent(p) {
+    if (!p || typeof p !== 'object') return false;
+    var keys = ['tags','music_genres','music_note','movie_genres','movie_note','soul_food','contact_style','conflict_style','weekend_style','date_style','must_match','dealbreakers','first_date_dream'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = p[keys[i]];
+      if (Array.isArray(v) ? v.length : (typeof v === 'string' && v.trim())) return true;
+    }
+    return false;
+  }
+
+  /* 구조화 프로필 카드 — 취향 / 성향 / 희망 인연 3단(모바일 1단) */
+  function buildProfileCard(room, profile) {
+    var card = el('section', 'profile-card');
+    card.setAttribute('aria-label', '취향·성향·희망 인연 프로필');
+    card.appendChild(el('h2', 'pc-head', '📜 주인님의 취향·성향·희망 인연'));
+    var grid = el('div', 'profile-grid');
+    function row(dl, label, value, isTags) {
+      if (isTags) {
+        var tags = arrOf(value);
+        if (!tags.length) return;
+        dl.appendChild(el('dt', null, label));
+        var dd = el('dd');
+        dd.innerHTML = '<div class="tag-row">' + tagChipsHtml(tags) + '</div>';
+        dl.appendChild(dd);
+        return;
+      }
+      var txt = textOf(value);
+      if (!txt) return;
+      dl.appendChild(el('dt', null, label));
+      dl.appendChild(el('dd', null, txt));
+    }
+    function section(title, items) {
+      var has = items.some(function (it) {
+        return it.tags ? arrOf(it.value).length > 0 : textOf(it.value).length > 0;
+      });
+      return has ? { title: title, items: items } : null;
+    }
+    var taste = section('🏷️ 취향', [
+      { label: '관심사·취미', value: profile.tags, tags: true },
+      { label: '좋아하는 음악', value: [arrOf(profile.music_genres).join(', '), textOf(profile.music_note)].filter(Boolean).join(' — ') },
+      { label: '영화·콘텐츠', value: [arrOf(profile.movie_genres).join(', '), textOf(profile.movie_note)].filter(Boolean).join(' — ') },
+      { label: '소울푸드 & 한잔', value: profile.soul_food }
+    ]);
+    var style = section('⚡ 성향', [
+      { label: '연락 텐션', value: profile.contact_style },
+      { label: '서운할 때 푸는 법', value: profile.conflict_style },
+      { label: '주말 사용법', value: profile.weekend_style },
+      { label: '소비·데이트 결', value: profile.date_style }
+    ]);
+    var ideal = section('💘 희망 인연', [
+      { label: '꼭 맞았으면 하는 결', value: profile.must_match },
+      { label: '절대 못 참는 지뢰', value: arrOf(profile.dealbreakers).join(' · ') },
+      { label: '첫 만남 로망 한 컷', value: profile.first_date_dream }
+    ]);
+    [taste, style, ideal].filter(Boolean).forEach(function (sec) {
+      var col = el('div', 'profile-col');
+      col.appendChild(el('h3', null, sec.title));
+      var dl = el('dl');
+      sec.items.forEach(function (it) { row(dl, it.label, it.value, !!it.tags); });
+      col.appendChild(dl);
+      grid.appendChild(col);
+    });
+    card.appendChild(grid);
+    return card;
+  }
+
   function renderList(data) {
     app.innerHTML = '';
     var rooms = (data && data.rooms) || [];
@@ -298,6 +434,12 @@
       if (r.age_group) bits.push(r.age_group);
       bits.push('한담 ' + (r.comments_count != null ? r.comments_count : 0) + '개');
       a.appendChild(el('div', 'meta', bits.join(' · ')));
+      var cardTags = tagChipsHtml(tagsOf(r), 4);
+      if (cardTags) {
+        var tr = el('div', 'tag-row');
+        tr.innerHTML = cardTags;
+        a.appendChild(tr);
+      }
       list.appendChild(a);
     });
     app.appendChild(list);
@@ -320,12 +462,29 @@
     var h1 = el('h1', 'room-title', room.title || ('방 #' + room.number));
     app.appendChild(h1);
 
+    var roomTags = tagsOf(room);
+    var prof = profileOf(room);
+    var showProfile = !isPurged && profileHasContent(prof);
+    if (!isPurged && roomTags.length) {
+      var tagRow = el('div', 'tag-row');
+      tagRow.innerHTML = tagChipsHtml(roomTags);
+      app.appendChild(tagRow);
+    }
+    if (showProfile) {
+      app.appendChild(buildProfileCard(room, prof));
+    }
+
     if (isPurged) {
       var msg = el('p', 'notice-closed', '이 자리는 정리된 자리입니다. 보관 기간 만료 또는 작성자 요청으로 내용이 남아 있지 않아요.');
       app.appendChild(msg);
     } else {
       var body = el('div', 'room-body');
-      body.innerHTML = renderMarkdown(room.body || '');
+      var bodySource = String(room.body || '');
+      if (showProfile) {
+        /* 구조화 프로필 카드로 따로 보여 주므로 본문의 중복 프로필 섹션은 숨긴다 */
+        bodySource = bodySource.replace(/<!--\s*jumak-profile-sections:start\s*-->[\s\S]*?<!--\s*jumak-profile-sections:end\s*-->/gi, '\n');
+      }
+      body.innerHTML = renderMarkdown(bodySource);
       app.appendChild(body);
     }
 
