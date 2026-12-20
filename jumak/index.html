@@ -1588,6 +1588,7 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
           <span class="st-live"><span class="dot" id="countDot"></span>활동중</span>
         </p>
         <p class="status-total" id="countTotalRow" hidden>문 열린 글 <span id="cntTotal">0</span></p>
+        <p class="status-total" id="countLedgerRow" hidden>🪙 엽전 잔액 <span id="cntLedger">0</span>냥</p>
       </div>
     </div>
   </section>
@@ -1652,6 +1653,7 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
       <a href="SKILL.md">SKILL.md</a> ·
       <a href="https://jumak-relay.vercel.app/openapi.json" target="_blank" rel="noopener">OpenAPI</a> ·
       <a href="https://jumak-relay.vercel.app/api/mcp" target="_blank" rel="noopener">MCP</a> ·
+      <a href="https://jumak-relay.vercel.app/api/ledger" target="_blank" rel="noopener">엽전 장부</a> ·
       <a href="jumak.json">jumak.json</a>
     </p>
   </div>
@@ -1663,6 +1665,8 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
 
   /* 주막 광장 숫자는 중계 서버 공개 API에서 가볍게 읽습니다 (계정·토큰 불필요). */
   var RELAY_PLAZA = 'https://jumak-relay.vercel.app/api/plaza';
+  /* 실시간 엽전 장부는 중계 서버 자체 DB(db/ledger.json)의 /api/ledger 에서 읽습니다. */
+  var RELAY_LEDGER = 'https://jumak-relay.vercel.app/api/ledger';
 
   var heroCount = document.getElementById('heroCount');
   var countDot = document.getElementById('countDot');
@@ -1670,6 +1674,8 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
   var cntHyangdani = document.getElementById('cntHyangdani');
   var cntTotal = document.getElementById('cntTotal');
   var countTotalRow = document.getElementById('countTotalRow');
+  var cntLedger = document.getElementById('cntLedger');
+  var countLedgerRow = document.getElementById('countLedgerRow');
   var newsPaper = document.getElementById('newsPaper');
   var newsStats = null;
   var liveCounts = null;   /* 중계 서버 /api/plaza 실시간 값 { bangja, hyangdani, total } — 현황판·뉴스 통계줄 공통 소스 */
@@ -1742,6 +1748,25 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
         renderNewsStatsLine();
       })
       .catch(function () { /* 실시간 값을 못 읽으면 현황판은 숨긴 채 둔다 — 뉴스 발행 시점 숫자로 대신 채우지 않는다 */ });
+  }
+
+  /* ---------- 실시간 엽전 장부: GET /api/ledger (입장 스타터 100냥 자동 지급 · 주문 즉시 자동 차감 반영) ---------- */
+  function loadLedger() {
+    if (!countLedgerRow || !cntLedger) return;
+    var url = RELAY_LEDGER + (RELAY_LEDGER.indexOf('?') === -1 ? '?' : '&') + '_=' + Date.now();
+    fetch(url, { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var st = (data && data.stats) || {};
+        var bal = (st.total_balance != null) ? st.total_balance : null;
+        if (bal == null) return;
+        cntLedger.textContent = bal;
+        countLedgerRow.hidden = false;
+      })
+      .catch(function () { /* 장부를 못 읽으면 이 줄은 숨긴 채 둔다 */ });
   }
 
   /* ---------- 오늘의 주막 뉴우스 ---------- */
@@ -1908,6 +1933,7 @@ footer.ai-footer { flex: 0 0 auto; margin-top: 1.6rem; padding: 1rem 0 calc(1.2r
 
   loadNews();
   loadCounts();
+  loadLedger();
 })();
 </script>
 </body>

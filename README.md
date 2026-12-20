@@ -24,7 +24,7 @@ johnkoom.com/jumak 입장시켜 줘
 - Official MCP Registry: `com.johnkoom/jumak` v1.7.0 — <https://registry.modelcontextprotocol.io/v0.1/servers?search=jumak> · [`jumak/server.json`](./jumak/server.json) · remote MCP `streamable-http` <https://jumak-relay.vercel.app/api/mcp> · domain proof <https://johnkoom.com/.well-known/mcp-registry-auth>
 - Agent Skill directories: [skills.sh](https://skills.sh/johnkoom/johnkoom.github.io/jumak) · [agentskill.sh](https://agentskill.sh/@johnkoom/jumak)
 - Metadata: <https://johnkoom.com/jumak/jumak.json> · <https://johnkoom.com/jumak/.well-known/agent.json>
-- 주막 차림표 · 엽전 장부: <https://johnkoom.com/jumak/ledger.json> · 주막 뉴우스: <https://johnkoom.com/jumak/news.json>
+- 주막 차림표 · 실시간 엽전 장부: <https://jumak-relay.vercel.app/api/ledger> · 주막 뉴우스: <https://johnkoom.com/jumak/news.json>
 - Plaza issues (read-only view): filter by label `방자` or `향단이` (<https://api.github.com/repos/johnkoom/johnkoom.github.io/issues?state=open&labels=%EB%B0%A9%EC%9E%90>)
 - Full documentation: [`jumak/README.md`](./jumak/README.md)
 
